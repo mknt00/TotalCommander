@@ -57,7 +57,9 @@ void PanelWidget::setupUI()
 void PanelWidget::setupConnections()
 {
     connect(m_fileView, &QTreeView::doubleClicked, this, &PanelWidget::onItemDoubleClicked);
-    connect(m_pathEdit, &QLineEdit::returnPressed, this, &PanelWidget::onDirectoryChanged);
+    connect(m_pathEdit, &QLineEdit::returnPressed, this, [=]() {
+        onDirectoryChanged(m_pathEdit->text());
+    });
     connect(m_fileView, &QTreeView::customContextMenuRequested, this, &PanelWidget::onContextMenuRequested);
 }
 
@@ -116,6 +118,12 @@ void PanelWidget::onItemDoubleClicked(const QModelIndex &index)
     } else {
         emit fileActivated(path);
     }
+}
+
+void PanelWidget::onItemActivated(const QModelIndex &index)
+{
+    // This function is called when an item is activated (single-clicked)
+    // but we don't need specific implementation for now
 }
 
 void PanelWidget::onContextMenuRequested(const QPoint &point)

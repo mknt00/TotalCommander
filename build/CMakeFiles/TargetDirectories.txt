@@ -1,0 +1,10 @@
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_lupdate.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/update_translations.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_lrelease.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/release_translations.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_other_files.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/edit_cache.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/rebuild_cache.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen_timestamp_deps.dir
+/home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir
