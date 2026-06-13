@@ -83,7 +83,6 @@ private:
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
-    class PapirusIconProvider *m_iconProvider;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
     QMenu *m_contextMenu;

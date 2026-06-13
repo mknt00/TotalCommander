@@ -483,7 +483,4 @@ CMakeFiles/TotalCommander.dir/src/panelwidget.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QStyleFactory \
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qstylefactory.h \
  /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QAbstractButton \
- /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qabstractbutton.h \
- /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QFileIconProvider \
- /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qfileiconprovider.h \
- /usr/include/x86_64-linux-gnu/qt6/QtGui/qabstractfileiconprovider.h
+ /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qabstractbutton.h
