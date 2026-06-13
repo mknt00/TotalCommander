@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="folder">folder.png</file>
+        <file alias="folder-open">folder-open.png</file>
+        <file alias="image">image.png</file>
+        <file alias="text">text.png</file>
+        <file alias="pdf">pdf.png</file>
+        <file alias="archive">archive.png</file>
+        <file alias="executable">executable.png</file>
+        <file alias="audio">audio.png</file>
+        <file alias="video">video.png</file>
+        <file alias="code">code.png</file>
+        <file alias="file">file.png</file>
+    </qresource>
+</RCC>

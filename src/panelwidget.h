@@ -50,6 +50,7 @@ private slots:
     void onContextMenuRequested(const QPoint &point);
     void copySelected();
     void moveSelected();
+    void pasteClipboard();
     void deleteSelected();
     void createDirectory();
     void refreshDirectory();
@@ -81,6 +82,8 @@ private:
     void addNavigationHistory(const QString &path);
     bool canNavigateBack();
     bool canNavigateForward();
+    void copyDirRecursive(const QString &src, const QString &dst);
+    void updateNavButtonState();
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
@@ -89,6 +92,7 @@ private:
     QMenu *m_contextMenu;
     QAction *m_copyAction;
     QAction *m_moveAction;
+    QAction *m_pasteAction;
     QAction *m_deleteAction;
     QAction *m_createDirAction;
     QAction *m_refreshAction;

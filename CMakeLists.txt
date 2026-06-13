@@ -21,6 +21,7 @@ qt6_add_executable(TotalCommander
     src/pluginmanager.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
+    resources/icons/icons.qrc
 )
 
 qt6_add_translations(TotalCommander

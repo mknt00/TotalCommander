@@ -11,7 +11,15 @@
       "Bash(make)",
       "Bash(./TotalCommander)",
       "Bash(echo \"Exit code: $?\")",
-      "Bash(echo \"Exit: $?\")"
+      "Bash(echo \"Exit: $?\")",
+      "Bash(apt list *)",
+      "Bash(sudo apt-get install -y libqt6svg6-dev)",
+      "Bash(python3 -c \"import cairosvg; print\\('cairosvg available'\\)\")",
+      "Bash(python3 -c \"from PIL import Image; print\\('Pillow available'\\)\")",
+      "Bash(dpkg -l)",
+      "Bash(pip3 install *)",
+      "Bash(python3 -c ' *)",
+      "Bash(make *)"
     ]
   }
 }

@@ -3,6 +3,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/TotalCommander_autogen.dir/AutogenUsed.txt"
   "CMakeFiles/TotalCommander_autogen.dir/ParseCache.txt"
   "TotalCommander_autogen"
+  "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o"
+  "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o.d"
   "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o"
   "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o.d"
   "CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o"
@@ -25,6 +27,7 @@ file(REMOVE_RECURSE
   "CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.o.d"
   "TotalCommander"
   "TotalCommander.pdb"
+  "TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp"
   "TotalCommander_autogen/mocs_compilation.cpp"
   "TotalCommander_autogen/timestamp"
 )

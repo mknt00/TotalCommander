@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "" "TotalCommander_autogen/timestamp" "custom" "TotalCommander_autogen/deps"
+  "/home/frank/Public/TotalCommander/build/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp" "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o" "gcc" "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o.d"
   "/home/frank/Public/TotalCommander/build/TotalCommander_autogen/mocs_compilation.cpp" "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o" "gcc" "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o.d"
   "/home/frank/Public/TotalCommander/build/.rcc/qrc_TotalCommander_translations.cpp" "CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o" "gcc" "CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o.d"
   "/home/frank/Public/TotalCommander/src/filesystemmanager.cpp" "CMakeFiles/TotalCommander.dir/src/filesystemmanager.cpp.o" "gcc" "CMakeFiles/TotalCommander.dir/src/filesystemmanager.cpp.o.d"

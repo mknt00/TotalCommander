@@ -27,7 +27,7 @@ QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
 namespace {
 struct qt_meta_stringdata_PanelWidget_t {
-    uint offsetsAndSizes[48];
+    uint offsetsAndSizes[50];
     char stringdata0[12];
     char stringdata1[17];
     char stringdata2[1];
@@ -43,15 +43,16 @@ struct qt_meta_stringdata_PanelWidget_t {
     char stringdata12[13];
     char stringdata13[13];
     char stringdata14[15];
-    char stringdata15[16];
-    char stringdata16[17];
-    char stringdata17[11];
+    char stringdata15[15];
+    char stringdata16[16];
+    char stringdata17[17];
     char stringdata18[11];
     char stringdata19[11];
     char stringdata20[11];
-    char stringdata21[18];
-    char stringdata22[13];
-    char stringdata23[16];
+    char stringdata21[11];
+    char stringdata22[18];
+    char stringdata23[13];
+    char stringdata24[16];
 };
 #define QT_MOC_LITERAL(ofs, len) \
     uint(sizeof(qt_meta_stringdata_PanelWidget_t::offsetsAndSizes) + ofs), len 
@@ -71,16 +72,17 @@ Q_CONSTINIT static const qt_meta_stringdata_PanelWidget_t qt_meta_stringdata_Pan
         QT_MOC_LITERAL(145, 5),  // "point"
         QT_MOC_LITERAL(151, 12),  // "copySelected"
         QT_MOC_LITERAL(164, 12),  // "moveSelected"
-        QT_MOC_LITERAL(177, 14),  // "deleteSelected"
-        QT_MOC_LITERAL(192, 15),  // "createDirectory"
-        QT_MOC_LITERAL(208, 16),  // "refreshDirectory"
-        QT_MOC_LITERAL(225, 10),  // "sortByName"
-        QT_MOC_LITERAL(236, 10),  // "sortBySize"
-        QT_MOC_LITERAL(247, 10),  // "sortByType"
-        QT_MOC_LITERAL(258, 10),  // "sortByDate"
-        QT_MOC_LITERAL(269, 17),  // "toggleHiddenFiles"
-        QT_MOC_LITERAL(287, 12),  // "navigateBack"
-        QT_MOC_LITERAL(300, 15)   // "navigateForward"
+        QT_MOC_LITERAL(177, 14),  // "pasteClipboard"
+        QT_MOC_LITERAL(192, 14),  // "deleteSelected"
+        QT_MOC_LITERAL(207, 15),  // "createDirectory"
+        QT_MOC_LITERAL(223, 16),  // "refreshDirectory"
+        QT_MOC_LITERAL(240, 10),  // "sortByName"
+        QT_MOC_LITERAL(251, 10),  // "sortBySize"
+        QT_MOC_LITERAL(262, 10),  // "sortByType"
+        QT_MOC_LITERAL(273, 10),  // "sortByDate"
+        QT_MOC_LITERAL(284, 17),  // "toggleHiddenFiles"
+        QT_MOC_LITERAL(302, 12),  // "navigateBack"
+        QT_MOC_LITERAL(315, 15)   // "navigateForward"
     },
     "PanelWidget",
     "directoryChanged",
@@ -96,6 +98,7 @@ Q_CONSTINIT static const qt_meta_stringdata_PanelWidget_t qt_meta_stringdata_Pan
     "point",
     "copySelected",
     "moveSelected",
+    "pasteClipboard",
     "deleteSelected",
     "createDirectory",
     "refreshDirectory",
@@ -116,7 +119,7 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
       10,       // revision
        0,       // classname
        0,    0, // classinfo
-      18,   14, // methods
+      19,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -124,26 +127,27 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
        2,       // signalCount
 
  // signals: name, argc, parameters, tag, flags, initial metatype offsets
-       1,    1,  122,    2, 0x06,    1 /* Public */,
-       4,    1,  125,    2, 0x06,    3 /* Public */,
+       1,    1,  128,    2, 0x06,    1 /* Public */,
+       4,    1,  131,    2, 0x06,    3 /* Public */,
 
  // slots: name, argc, parameters, tag, flags, initial metatype offsets
-       5,    1,  128,    2, 0x08,    5 /* Private */,
-       6,    1,  131,    2, 0x08,    7 /* Private */,
-       9,    1,  134,    2, 0x08,    9 /* Private */,
-      10,    1,  137,    2, 0x08,   11 /* Private */,
-      12,    0,  140,    2, 0x08,   13 /* Private */,
-      13,    0,  141,    2, 0x08,   14 /* Private */,
-      14,    0,  142,    2, 0x08,   15 /* Private */,
-      15,    0,  143,    2, 0x08,   16 /* Private */,
-      16,    0,  144,    2, 0x08,   17 /* Private */,
-      17,    0,  145,    2, 0x08,   18 /* Private */,
-      18,    0,  146,    2, 0x08,   19 /* Private */,
-      19,    0,  147,    2, 0x08,   20 /* Private */,
-      20,    0,  148,    2, 0x08,   21 /* Private */,
-      21,    0,  149,    2, 0x08,   22 /* Private */,
-      22,    0,  150,    2, 0x08,   23 /* Private */,
-      23,    0,  151,    2, 0x08,   24 /* Private */,
+       5,    1,  134,    2, 0x08,    5 /* Private */,
+       6,    1,  137,    2, 0x08,    7 /* Private */,
+       9,    1,  140,    2, 0x08,    9 /* Private */,
+      10,    1,  143,    2, 0x08,   11 /* Private */,
+      12,    0,  146,    2, 0x08,   13 /* Private */,
+      13,    0,  147,    2, 0x08,   14 /* Private */,
+      14,    0,  148,    2, 0x08,   15 /* Private */,
+      15,    0,  149,    2, 0x08,   16 /* Private */,
+      16,    0,  150,    2, 0x08,   17 /* Private */,
+      17,    0,  151,    2, 0x08,   18 /* Private */,
+      18,    0,  152,    2, 0x08,   19 /* Private */,
+      19,    0,  153,    2, 0x08,   20 /* Private */,
+      20,    0,  154,    2, 0x08,   21 /* Private */,
+      21,    0,  155,    2, 0x08,   22 /* Private */,
+      22,    0,  156,    2, 0x08,   23 /* Private */,
+      23,    0,  157,    2, 0x08,   24 /* Private */,
+      24,    0,  158,    2, 0x08,   25 /* Private */,
 
  // signals: parameters
     QMetaType::Void, QMetaType::QString,    3,
@@ -154,6 +158,7 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
     QMetaType::Void, 0x80000000 | 7,    8,
     QMetaType::Void, 0x80000000 | 7,    8,
     QMetaType::Void, QMetaType::QPoint,   11,
+    QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
@@ -201,6 +206,8 @@ Q_CONSTINIT const QMetaObject PanelWidget::staticMetaObject = { {
         QtPrivate::TypeAndForceComplete<void, std::false_type>,
         // method 'moveSelected'
         QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'pasteClipboard'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
         // method 'deleteSelected'
         QtPrivate::TypeAndForceComplete<void, std::false_type>,
         // method 'createDirectory'
@@ -239,16 +246,17 @@ void PanelWidget::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         case 5: _t->onContextMenuRequested((*reinterpret_cast< std::add_pointer_t<QPoint>>(_a[1]))); break;
         case 6: _t->copySelected(); break;
         case 7: _t->moveSelected(); break;
-        case 8: _t->deleteSelected(); break;
-        case 9: _t->createDirectory(); break;
-        case 10: _t->refreshDirectory(); break;
-        case 11: _t->sortByName(); break;
-        case 12: _t->sortBySize(); break;
-        case 13: _t->sortByType(); break;
-        case 14: _t->sortByDate(); break;
-        case 15: _t->toggleHiddenFiles(); break;
-        case 16: _t->navigateBack(); break;
-        case 17: _t->navigateForward(); break;
+        case 8: _t->pasteClipboard(); break;
+        case 9: _t->deleteSelected(); break;
+        case 10: _t->createDirectory(); break;
+        case 11: _t->refreshDirectory(); break;
+        case 12: _t->sortByName(); break;
+        case 13: _t->sortBySize(); break;
+        case 14: _t->sortByType(); break;
+        case 15: _t->sortByDate(); break;
+        case 16: _t->toggleHiddenFiles(); break;
+        case 17: _t->navigateBack(); break;
+        case 18: _t->navigateForward(); break;
         default: ;
         }
     } else if (_c == QMetaObject::IndexOfMethod) {
@@ -289,13 +297,13 @@ int PanelWidget::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 18)
+        if (_id < 19)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 18;
+        _id -= 19;
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 18)
+        if (_id < 19)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 18;
+        _id -= 19;
     }
     return _id;
 }

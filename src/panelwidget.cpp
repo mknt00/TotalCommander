@@ -22,9 +22,11 @@
 #include <QClipboard>
 #include <QMimeData>
 #include <QUrl>
+#include <QProcess>
+#include <QStyleFactory>
+#include <QAbstractButton>
 
 // Custom delegate for color-coded file names only
-// Does NOT paint over columns 1-3 (Size, Type, Date) - lets QFileSystemModel handle those
 class FileItemDelegate : public QStyledItemDelegate
 {
 public:
@@ -32,27 +34,51 @@ public:
 
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
-        // Only handle color for column 0 (Name column)
-        // Let QFileSystemModel handle columns 1-3 (Size, Type, Date) natively
         if (index.column() == 0) {
             QStyleOptionViewItem opt = option;
             initStyleOption(&opt, index);
 
-            // Get file path
             QFileInfo fileInfo = m_panel->getFileInfoForIndex(index);
-
-            // Apply color based on file type
             QColor textColor = m_panel->getFileColor(fileInfo.absoluteFilePath());
+
             if (option.state & QStyle::State_Selected) {
-                opt.palette.setColor(QPalette::Text, option.palette.highlightedText().color());
+                // Draw selection background with rounded look
+                QColor selBg = QColor(0, 120, 215);
+                painter->save();
+                painter->setRenderHint(QPainter::Antialiasing);
+                painter->setBrush(selBg);
+                painter->setPen(Qt::NoPen);
+                painter->drawRoundedRect(option.rect.adjusted(2, 1, -2, -1), 4, 4);
+                painter->restore();
+                opt.palette.setColor(QPalette::Text, Qt::white);
             } else {
+                // Alternating row colors (macOS style - subtle alternating)
+                if (option.features & QStyleOptionViewItem::Alternate) {
+                    painter->fillRect(option.rect, QColor(245, 246, 247));
+                }
                 opt.palette.setColor(QPalette::Text, textColor);
             }
 
-            // Draw with color applied
-            QStyledItemDelegate::paint(painter, opt, index);
+            // Draw icon
+            QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
+            if (!icon.isNull()) {
+                int iconSize = 20;
+                QRect iconRect(option.rect.x() + 6, option.rect.y() + (option.rect.height() - iconSize) / 2, iconSize, iconSize);
+                icon.paint(painter, iconRect);
+            }
+
+            // Draw file name text
+            QFont font = opt.font;
+            if (fileInfo.isDir()) {
+                font.setBold(true);
+            }
+            painter->setFont(font);
+
+            QRect textRect = option.rect.adjusted(32, 0, -4, 0);
+            QString text = index.data(Qt::DisplayRole).toString();
+            painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, text);
+
         } else {
-            // For columns 1-3, draw normally without extra painting
             QStyledItemDelegate::paint(painter, option, index);
         }
     }
@@ -77,7 +103,12 @@ PanelWidget::PanelWidget(QWidget *parent)
     setupItemDelegate();
 
     // Set initial directory to home
-    setDirectory(QDir::homePath());
+    QString home = QDir::homePath();
+    m_fileModel->setRootPath(home);
+    m_fileView->setRootIndex(m_fileModel->index(home));
+    m_pathEdit->setText(home);
+    // Initialize navigation history
+    m_navigationBackHistory.push(home);
 }
 
 PanelWidget::~PanelWidget()
@@ -89,6 +120,7 @@ void PanelWidget::setupUI()
     m_fileModel = new QFileSystemModel(this);
     m_fileModel->setRootPath(QDir::rootPath());
     m_fileModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
+    m_fileModel->setResolveSymlinks(true);
 
     m_fileView = new QTreeView(this);
     m_fileView->setModel(m_fileModel);
@@ -98,18 +130,34 @@ void PanelWidget::setupUI()
     m_fileView->setSortingEnabled(true);
     m_fileView->setIndentation(15);
     m_fileView->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    m_fileView->setAlternatingRowColors(true);
+    m_fileView->setAnimated(true);
+    m_fileView->setAllColumnsShowFocus(true);
+
+    // macOS style: no grid lines
+    // macOS style - clean look
 
     // Set column widths
-    m_fileView->setColumnWidth(0, 220);
-    m_fileView->setColumnWidth(1, 80);
-    m_fileView->setColumnWidth(2, 80);
-    m_fileView->setColumnWidth(3, 100);
+    m_fileView->setColumnWidth(0, 260);
+    m_fileView->setColumnWidth(1, 90);
+    m_fileView->setColumnWidth(2, 90);
+    m_fileView->setColumnWidth(3, 130);
 
     m_pathEdit = new QLineEdit(this);
     m_pathEdit->setText(QDir::homePath());
+    m_pathEdit->setStyleSheet(
+        "QLineEdit {"
+        "  border: 1px solid #d0d0d0;"
+        "  border-radius: 4px;"
+        "  padding: 4px 8px;"
+        "  background: white;"
+        "  font-size: 13px;"
+        "}"
+    );
 
     m_layout = new QVBoxLayout(this);
     m_layout->setContentsMargins(0, 0, 0, 0);
+    m_layout->setSpacing(0);
     m_layout->addWidget(m_pathEdit);
     m_layout->addWidget(m_fileView);
 
@@ -127,38 +175,50 @@ void PanelWidget::setupColumnHeaders()
     m_fileModel->setHeaderData(0, Qt::Horizontal, tr("Name"));
     m_fileModel->setHeaderData(1, Qt::Horizontal, tr("Size"));
     m_fileModel->setHeaderData(2, Qt::Horizontal, tr("Type"));
-    m_fileModel->setHeaderData(3, Qt::Horizontal, tr("Date"));
+    m_fileModel->setHeaderData(3, Qt::Horizontal, tr("Date Modified"));
 
-    m_fileView->header()->setSectionResizeMode(QHeaderView::Interactive);
-    m_fileView->header()->setStretchLastSection(true);
+    QHeaderView *header = m_fileView->header();
+    header->setSectionResizeMode(QHeaderView::Interactive);
+    header->setStretchLastSection(true);
+    header->setStyleSheet(
+        "QHeaderView::section {"
+        "  background: #f0f0f0;"
+        "  color: #555;"
+        "  padding: 4px 8px;"
+        "  border: none;"
+        "  border-bottom: 1px solid #d0d0d0;"
+        "  font-weight: normal;"
+        "  font-size: 12px;"
+        "}"
+    );
 }
 
 void PanelWidget::setupFileIcons()
 {
-    // Use system icons for file types
-    m_fileIcons["directory"] = style()->standardIcon(QStyle::SP_DirIcon);
-    m_fileIcons["file"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["image"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["document"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["archive"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["executable"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["audio"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["video"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["code"] = style()->standardIcon(QStyle::SP_FileIcon);
+    // Use real icons from Papirus icon theme
+    m_fileIcons["directory"] = QIcon(":/icons/folder.png");
+    m_fileIcons["file"] = QIcon(":/icons/file.png");
+    m_fileIcons["image"] = QIcon(":/icons/image.png");
+    m_fileIcons["document"] = QIcon(":/icons/text.png");
+    m_fileIcons["pdf"] = QIcon(":/icons/pdf.png");
+    m_fileIcons["archive"] = QIcon(":/icons/archive.png");
+    m_fileIcons["executable"] = QIcon(":/icons/executable.png");
+    m_fileIcons["audio"] = QIcon(":/icons/audio.png");
+    m_fileIcons["video"] = QIcon(":/icons/video.png");
+    m_fileIcons["code"] = QIcon(":/icons/code.png");
 }
 
 void PanelWidget::setupFileColorCoding()
 {
-    // Color coding for different file types
-    m_fileTypeColors["directory"] = QColor(70, 150, 255);
-    m_fileTypeColors["image"] = QColor(255, 160, 60);
-    m_fileTypeColors["document"] = QColor(60, 220, 140);
-    m_fileTypeColors["archive"] = QColor(255, 80, 160);
-    m_fileTypeColors["executable"] = QColor(160, 80, 240);
-    m_fileTypeColors["audio"] = QColor(255, 190, 70);
-    m_fileTypeColors["video"] = QColor(70, 230, 230);
-    m_fileTypeColors["code"] = QColor(180, 240, 80);
-    m_fileTypeColors["file"] = QColor(180, 180, 180);
+    m_fileTypeColors["directory"] = QColor(0, 122, 255);
+    m_fileTypeColors["image"] = QColor(255, 149, 0);
+    m_fileTypeColors["document"] = QColor(52, 199, 89);
+    m_fileTypeColors["archive"] = QColor(255, 45, 85);
+    m_fileTypeColors["executable"] = QColor(175, 82, 222);
+    m_fileTypeColors["audio"] = QColor(255, 69, 0);
+    m_fileTypeColors["video"] = QColor(90, 200, 250);
+    m_fileTypeColors["code"] = QColor(0, 200, 83);
+    m_fileTypeColors["file"] = QColor(142, 142, 147);
 }
 
 void PanelWidget::setupConnections()
@@ -176,13 +236,20 @@ void PanelWidget::setupContextMenu()
 
     m_copyAction = m_contextMenu->addAction(tr("Copy"));
     m_copyAction->setShortcut(QKeySequence::Copy);
+
     m_moveAction = m_contextMenu->addAction(tr("Cut"));
     m_moveAction->setShortcut(QKeySequence::Cut);
+
+    m_pasteAction = m_contextMenu->addAction(tr("Paste"));
+    m_pasteAction->setShortcut(QKeySequence::Paste);
+
     m_deleteAction = m_contextMenu->addAction(tr("Delete"));
     m_deleteAction->setShortcut(QKeySequence::Delete);
+
     m_contextMenu->addSeparator();
     m_createDirAction = m_contextMenu->addAction(tr("New Directory"));
     m_contextMenu->addSeparator();
+
     m_sortByNameAction = m_contextMenu->addAction(tr("Sort by Name"));
     m_sortBySizeAction = m_contextMenu->addAction(tr("Sort by Size"));
     m_sortByTypeAction = m_contextMenu->addAction(tr("Sort by Type"));
@@ -193,6 +260,7 @@ void PanelWidget::setupContextMenu()
 
     connect(m_copyAction, &QAction::triggered, this, &PanelWidget::copySelected);
     connect(m_moveAction, &QAction::triggered, this, &PanelWidget::moveSelected);
+    connect(m_pasteAction, &QAction::triggered, this, &PanelWidget::pasteClipboard);
     connect(m_deleteAction, &QAction::triggered, this, &PanelWidget::deleteSelected);
     connect(m_createDirAction, &QAction::triggered, this, &PanelWidget::createDirectory);
     connect(m_sortByNameAction, &QAction::triggered, this, &PanelWidget::sortByName);
@@ -207,32 +275,53 @@ void PanelWidget::setupToolBar()
 {
     m_toolBar = new QToolBar(this);
     m_toolBar->setWindowTitle(tr("Panel Toolbar"));
+    m_toolBar->setMovable(false);
+    m_toolBar->setIconSize(QSize(16, 16));
+    m_toolBar->setStyleSheet(
+        "QToolBar {"
+        "  background: #f5f5f5;"
+        "  border-bottom: 1px solid #ddd;"
+        "  padding: 2px;"
+        "  spacing: 2px;"
+        "}"
+        "QToolButton {"
+        "  border: 1px solid transparent;"
+        "  border-radius: 4px;"
+        "  padding: 4px 8px;"
+        "  font-size: 12px;"
+        "  color: #333;"
+        "}"
+        "QToolButton:hover {"
+        "  background: #e0e0e0;"
+        "  border: 1px solid #ccc;"
+        "}"
+        "QToolButton:pressed {"
+        "  background: #d0d0d0;"
+        "}"
+    );
 
-    // Add navigation arrows
-    m_backAction = m_toolBar->addAction(tr("◀"));
-    m_backAction->setToolTip(tr("Go back"));
+    // Navigation arrows with text
+    m_backAction = m_toolBar->addAction(tr("◀ Back"));
+    m_backAction->setToolTip(tr("Go back to previous directory"));
+    m_backAction->setEnabled(false);
 
-    m_forwardAction = m_toolBar->addAction(tr("▶"));
-    m_forwardAction->setToolTip(tr("Go forward"));
+    m_forwardAction = m_toolBar->addAction(tr("Forward ▶"));
+    m_forwardAction->setToolTip(tr("Go forward to next directory"));
+    m_forwardAction->setEnabled(false);
 
     m_toolBar->addSeparator();
 
     QAction *copyAction = m_toolBar->addAction(tr("Copy"));
-    copyAction->setToolTip(tr("Copy"));
-
     QAction *moveAction = m_toolBar->addAction(tr("Cut"));
-    moveAction->setToolTip(tr("Cut"));
-
+    QAction *pasteAction = m_toolBar->addAction(tr("Paste"));
     QAction *deleteAction = m_toolBar->addAction(tr("Delete"));
-    deleteAction->setToolTip(tr("Delete"));
-
     QAction *refreshAction = m_toolBar->addAction(tr("Refresh"));
-    refreshAction->setToolTip(tr("Refresh"));
 
     connect(m_backAction, &QAction::triggered, this, &PanelWidget::navigateBack);
     connect(m_forwardAction, &QAction::triggered, this, &PanelWidget::navigateForward);
     connect(copyAction, &QAction::triggered, this, &PanelWidget::copySelected);
     connect(moveAction, &QAction::triggered, this, &PanelWidget::moveSelected);
+    connect(pasteAction, &QAction::triggered, this, &PanelWidget::pasteClipboard);
     connect(deleteAction, &QAction::triggered, this, &PanelWidget::deleteSelected);
     connect(refreshAction, &QAction::triggered, this, &PanelWidget::refreshDirectory);
 
@@ -243,11 +332,7 @@ void PanelWidget::onDirectoryChanged(const QString &path)
 {
     QDir dir(path);
     if (dir.exists()) {
-        addNavigationHistory(path);
-        m_fileModel->setRootPath(path);
-        m_fileView->setRootIndex(m_fileModel->index(path));
-        m_pathEdit->setText(path);
-        emit directoryChanged(path);
+        setDirectory(path);
     }
 }
 
@@ -298,8 +383,6 @@ void PanelWidget::copySelected()
     }
     mimeData->setUrls(urls);
     clipboard->setMimeData(mimeData);
-
-    m_statusMessage = tr("Copied %1 file(s)").arg(m_clipboardPaths.size());
 }
 
 void PanelWidget::moveSelected()
@@ -314,7 +397,6 @@ void PanelWidget::moveSelected()
         m_clipboardPaths.append(m_fileModel->filePath(idx));
     }
 
-    // Store in system clipboard
     QClipboard *clipboard = QApplication::clipboard();
     QMimeData *mimeData = new QMimeData();
     QList<QUrl> urls;
@@ -323,8 +405,77 @@ void PanelWidget::moveSelected()
     }
     mimeData->setUrls(urls);
     clipboard->setMimeData(mimeData);
+}
 
-    m_statusMessage = tr("Cut %1 file(s)").arg(m_clipboardPaths.size());
+void PanelWidget::pasteClipboard()
+{
+    if (m_clipboardPaths.isEmpty()) {
+        // Try system clipboard
+        QClipboard *clipboard = QApplication::clipboard();
+        const QMimeData *mimeData = clipboard->mimeData();
+        if (mimeData && mimeData->hasUrls()) {
+            m_clipboardPaths.clear();
+            for (const QUrl &url : mimeData->urls()) {
+                if (url.isLocalFile()) {
+                    m_clipboardPaths.append(url.toLocalFile());
+                }
+            }
+        }
+    }
+
+    if (m_clipboardPaths.isEmpty()) return;
+
+    QString destDir = currentDirectory();
+
+    for (const QString &srcPath : m_clipboardPaths) {
+        QFileInfo fi(srcPath);
+        QString destPath = QDir(destDir).absoluteFilePath(fi.fileName());
+
+        if (m_cutMode) {
+            // Move file
+            if (fi.isDir()) {
+                QDir dir(srcPath);
+                QDir().mkpath(destPath);
+                copyDirRecursive(srcPath, destPath);
+                dir.removeRecursively();
+            } else {
+                QFile::rename(srcPath, destPath);
+            }
+        } else {
+            // Copy file
+            if (fi.isDir()) {
+                QDir().mkpath(destPath);
+                copyDirRecursive(srcPath, destPath);
+            } else {
+                QFile::copy(srcPath, destPath);
+            }
+        }
+    }
+
+    if (m_cutMode) {
+        m_clipboardPaths.clear();
+        m_cutMode = false;
+    }
+
+    refreshDirectory();
+}
+
+void PanelWidget::copyDirRecursive(const QString &src, const QString &dst)
+{
+    QDir srcDir(src);
+    QDir dstDir(dst);
+    QStringList entries = srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
+
+    for (const QString &entry : entries) {
+        QString srcEntry = srcDir.absoluteFilePath(entry);
+        QString dstEntry = dstDir.absoluteFilePath(entry);
+        if (QFileInfo(srcEntry).isDir()) {
+            QDir().mkpath(dstEntry);
+            copyDirRecursive(srcEntry, dstEntry);
+        } else {
+            QFile::copy(srcEntry, dstEntry);
+        }
+    }
 }
 
 void PanelWidget::deleteSelected()
@@ -333,15 +484,52 @@ void PanelWidget::deleteSelected()
     if (selected.isEmpty()) return;
 
     QStringList paths;
+    qint64 totalSize = 0;
+    int dirCount = 0;
+    int fileCount = 0;
+
     for (const QModelIndex &idx : selected) {
-        paths.append(m_fileModel->filePath(idx));
+        QString path = m_fileModel->filePath(idx);
+        paths.append(path);
+        QFileInfo fi(path);
+        if (fi.isDir()) {
+            dirCount++;
+        } else {
+            fileCount++;
+            totalSize += fi.size();
+        }
     }
 
-    QString msg = tr("Delete %1 file(s)?").arg(paths.size());
-    QMessageBox::StandardButton reply = QMessageBox::question(this, tr("Delete"), msg,
-                                                              QMessageBox::Yes | QMessageBox::No);
-    if (reply != QMessageBox::Yes) return;
+    // Build confirmation message
+    QString msg;
+    if (paths.size() == 1) {
+        QFileInfo fi(paths[0]);
+        msg = tr("Are you sure you want to delete \"%1\"?").arg(fi.fileName());
+        if (fi.isDir()) {
+            msg += tr("\n\nThis will permanently delete this folder and all its contents.");
+        }
+    } else {
+        msg = tr("Are you sure you want to delete %1 item(s)?\n").arg(paths.size());
+        if (dirCount > 0) {
+            msg += tr("\n%1 folder(s)").arg(dirCount);
+        }
+        if (fileCount > 0) {
+            msg += tr("\n%1 file(s)").arg(fileCount);
+        }
+        msg += tr("\n\nThis action cannot be undone.");
+    }
 
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle(tr("Delete"));
+    msgBox.setText(msg);
+    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+    msgBox.setDefaultButton(QMessageBox::No);
+    msgBox.button(QMessageBox::Yes)->setText(tr("Delete"));
+
+    if (msgBox.exec() != QMessageBox::Yes) return;
+
+    // Delete files/folders
     for (const QString &path : paths) {
         QFileInfo fi(path);
         if (fi.isDir()) {
@@ -353,7 +541,6 @@ void PanelWidget::deleteSelected()
     }
 
     refreshDirectory();
-    m_statusMessage = tr("Deleted %1 file(s)").arg(paths.size());
 }
 
 void PanelWidget::createDirectory()
@@ -376,27 +563,41 @@ void PanelWidget::createDirectory()
 void PanelWidget::refreshDirectory()
 {
     QString currentPath = currentDirectory();
-    setDirectory(currentPath);
+    m_fileModel->setRootPath(currentPath);
+    m_fileView->setRootIndex(m_fileModel->index(currentPath));
 }
 
 void PanelWidget::navigateBack()
 {
     if (canNavigateBack()) {
-        // Pop current directory (the top is the current dir)
+        m_navigationForwardHistory.push(currentDirectory());
         m_navigationBackHistory.pop();
         QString path = m_navigationBackHistory.top();
-        m_navigationForwardHistory.push(currentDirectory());
-        setDirectory(path);
+        m_fileModel->setRootPath(path);
+        m_fileView->setRootIndex(m_fileModel->index(path));
+        m_pathEdit->setText(path);
+        emit directoryChanged(path);
+        updateNavButtonState();
     }
 }
 
 void PanelWidget::navigateForward()
 {
     if (canNavigateForward()) {
-        QString path = m_navigationForwardHistory.pop();
         m_navigationBackHistory.push(currentDirectory());
-        setDirectory(path);
+        QString path = m_navigationForwardHistory.pop();
+        m_fileModel->setRootPath(path);
+        m_fileView->setRootIndex(m_fileModel->index(path));
+        m_pathEdit->setText(path);
+        emit directoryChanged(path);
+        updateNavButtonState();
     }
+}
+
+void PanelWidget::updateNavButtonState()
+{
+    if (m_backAction) m_backAction->setEnabled(canNavigateBack());
+    if (m_forwardAction) m_forwardAction->setEnabled(canNavigateForward());
 }
 
 void PanelWidget::sortByName()
@@ -406,7 +607,7 @@ void PanelWidget::sortByName()
 
 void PanelWidget::sortBySize()
 {
-    m_fileView->sortByColumn(1, Qt::AscendingOrder);
+    m_fileView->sortByColumn(1, Qt::DescendingOrder);
 }
 
 void PanelWidget::sortByType()
@@ -416,7 +617,7 @@ void PanelWidget::sortByType()
 
 void PanelWidget::sortByDate()
 {
-    m_fileView->sortByColumn(3, Qt::AscendingOrder);
+    m_fileView->sortByColumn(3, Qt::DescendingOrder);
 }
 
 void PanelWidget::toggleHiddenFiles()
@@ -425,6 +626,7 @@ void PanelWidget::toggleHiddenFiles()
     m_fileModel->setFilter(m_showHiddenFiles ?
         QDir::AllEntries | QDir::NoDotAndDotDot :
         QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
+    refreshDirectory();
 }
 
 void PanelWidget::addNavigationHistory(const QString &path)
@@ -432,8 +634,8 @@ void PanelWidget::addNavigationHistory(const QString &path)
     if (m_navigationBackHistory.isEmpty() || m_navigationBackHistory.top() != path) {
         m_navigationBackHistory.push(path);
     }
-    // Clear forward history when navigating to a new directory
     m_navigationForwardHistory.clear();
+    updateNavButtonState();
 }
 
 bool PanelWidget::canNavigateBack()
@@ -450,10 +652,18 @@ void PanelWidget::setDirectory(const QString &path)
 {
     QDir dir(path);
     if (dir.exists()) {
+        // Record current directory in history before changing
+        QString current = currentDirectory();
+        if (current != path) {
+            addNavigationHistory(current);
+        }
+        addNavigationHistory(path);
+
         m_fileModel->setRootPath(path);
         m_fileView->setRootIndex(m_fileModel->index(path));
         m_pathEdit->setText(path);
         emit directoryChanged(path);
+        updateNavButtonState();
     }
 }
 
@@ -487,19 +697,21 @@ QIcon PanelWidget::getFileIcon(const QString &filePath)
         return m_fileIcons["directory"];
     }
 
-    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp") {
+    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp" || extension == "svg") {
         return m_fileIcons["image"];
-    } else if (extension == "pdf" || extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf") {
+    } else if (extension == "pdf") {
+        return m_fileIcons["pdf"];
+    } else if (extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf" || extension == "odt") {
         return m_fileIcons["document"];
-    } else if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar") {
+    } else if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar" || extension == "gz" || extension == "bz2") {
         return m_fileIcons["archive"];
-    } else if (extension == "sh" || extension == "exe" || extension == "bin") {
+    } else if (extension == "sh" || extension == "exe" || extension == "bin" || extension == "AppImage") {
         return m_fileIcons["executable"];
-    } else if (extension == "mp3" || extension == "wav" || extension == "ogg") {
+    } else if (extension == "mp3" || extension == "wav" || extension == "ogg" || extension == "flac" || extension == "aac") {
         return m_fileIcons["audio"];
-    } else if (extension == "mp4" || extension == "avi" || extension == "mkv") {
+    } else if (extension == "mp4" || extension == "avi" || extension == "mkv" || extension == "mov" || extension == "wmv") {
         return m_fileIcons["video"];
-    } else if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js") {
+    } else if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js" || extension == "ts" || extension == "java" || extension == "rs" || extension == "go") {
         return m_fileIcons["code"];
     } else {
         return m_fileIcons["file"];

@@ -220,6 +220,30 @@ TotalCommander_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander_autogen.dir/build.make CMakeFiles/TotalCommander_autogen.dir/build
 .PHONY : TotalCommander_autogen/fast
 
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.o: TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.o
+
+# target to build an object file
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o
+
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.i: TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.i
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.i
+
+# target to preprocess a source file
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.i
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.i
+
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.s: TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.s
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.s
+
+# target to generate assembly for a file
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.s
+.PHONY : TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.s
+
 TotalCommander_autogen/mocs_compilation.o: TotalCommander_autogen/mocs_compilation.cpp.o
 .PHONY : TotalCommander_autogen/mocs_compilation.o
 
@@ -476,6 +500,9 @@ help:
 	@echo "... release_translations"
 	@echo "... update_translations"
 	@echo "... TotalCommander"
+	@echo "... TotalCommander_autogen/F5S6UDLBXB/qrc_icons.o"
+	@echo "... TotalCommander_autogen/F5S6UDLBXB/qrc_icons.i"
+	@echo "... TotalCommander_autogen/F5S6UDLBXB/qrc_icons.s"
 	@echo "... TotalCommander_autogen/mocs_compilation.o"
 	@echo "... TotalCommander_autogen/mocs_compilation.i"
 	@echo "... TotalCommander_autogen/mocs_compilation.s"
