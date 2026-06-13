@@ -11,9 +11,6 @@
 #include <QMenu>
 #include <QAction>
 #include <QContextMenuEvent>
-#include <QStyledItemDelegate>
-#include <QPainter>
-#include <QPixmap>
 #include <QIcon>
 #include <QColor>
 #include <QVariant>
@@ -22,6 +19,7 @@
 #include <QStringList>
 
 class FileSystemManager;
+class ColorFileSystemModel;
 
 class PanelWidget : public QWidget
 {
@@ -38,6 +36,7 @@ public:
     void clearClipboard();
     QFileInfo getFileInfoForIndex(const QModelIndex &index) const;
     QColor getFileColor(const QString &filePath);
+    QIcon getFileIcon(const QString &filePath);
 
 signals:
     void directoryChanged(const QString &path);
@@ -70,9 +69,7 @@ private:
     void setupColumnHeaders();
     void setupFileIcons();
     void setupFileColorCoding();
-    void setupItemDelegate();
     void updatePathEdit();
-    QIcon getFileIcon(const QString &filePath);
     QString getFileType(const QString &filePath);
     QString getFormattedFileSize(qint64 size);
     QString getFormattedDateTime(const QDateTime &dateTime);
@@ -87,6 +84,7 @@ private:
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
+    ColorFileSystemModel *m_colorModel;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
     QMenu *m_contextMenu;

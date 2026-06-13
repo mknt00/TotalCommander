@@ -26,65 +26,90 @@
 #include <QStyleFactory>
 #include <QAbstractButton>
 
-// Custom delegate for color-coded file names only
-class FileItemDelegate : public QStyledItemDelegate
+// Custom file system model that provides colored names and custom icons
+class ColorFileSystemModel : public QFileSystemModel
 {
 public:
-    FileItemDelegate(PanelWidget *panel) : QStyledItemDelegate(panel), m_panel(panel) {}
+    ColorFileSystemModel(QObject *parent = nullptr) : QFileSystemModel(parent) {}
 
-    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    void setColorMap(const QMap<QString, QColor> &colors) { m_typeColors = colors; }
+    void setIconMap(const QMap<QString, QIcon> &icons) { m_typeIcons = icons; }
+
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override
     {
-        if (index.column() == 0) {
-            QStyleOptionViewItem opt = option;
-            initStyleOption(&opt, index);
-
-            QFileInfo fileInfo = m_panel->getFileInfoForIndex(index);
-            QColor textColor = m_panel->getFileColor(fileInfo.absoluteFilePath());
-
-            if (option.state & QStyle::State_Selected) {
-                // Draw selection background with rounded look
-                QColor selBg = QColor(0, 120, 215);
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing);
-                painter->setBrush(selBg);
-                painter->setPen(Qt::NoPen);
-                painter->drawRoundedRect(option.rect.adjusted(2, 1, -2, -1), 4, 4);
-                painter->restore();
-                opt.palette.setColor(QPalette::Text, Qt::white);
-            } else {
-                // Alternating row colors (macOS style - subtle alternating)
-                if (option.features & QStyleOptionViewItem::Alternate) {
-                    painter->fillRect(option.rect, QColor(245, 246, 247));
-                }
-                opt.palette.setColor(QPalette::Text, textColor);
-            }
-
-            // Draw icon
-            QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
-            if (!icon.isNull()) {
-                int iconSize = 20;
-                QRect iconRect(option.rect.x() + 6, option.rect.y() + (option.rect.height() - iconSize) / 2, iconSize, iconSize);
-                icon.paint(painter, iconRect);
-            }
-
-            // Draw file name text
-            QFont font = opt.font;
-            if (fileInfo.isDir()) {
-                font.setBold(true);
-            }
-            painter->setFont(font);
-
-            QRect textRect = option.rect.adjusted(32, 0, -4, 0);
-            QString text = index.data(Qt::DisplayRole).toString();
-            painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, text);
-
-        } else {
-            QStyledItemDelegate::paint(painter, option, index);
+        if (role == Qt::ForegroundRole && index.column() == 0) {
+            QFileInfo info = fileInfo(index);
+            QString path = info.absoluteFilePath();
+            QColor color = getColorForPath(path);
+            return color;
         }
+
+        if (role == Qt::DecorationRole && index.column() == 0) {
+            QFileInfo info = fileInfo(index);
+            QString path = info.absoluteFilePath();
+            QIcon icon = getIconForPath(path);
+            if (!icon.isNull())
+                return QVariant::fromValue(icon);
+        }
+
+        return QFileSystemModel::data(index, role);
     }
 
 private:
-    PanelWidget *m_panel;
+    QColor getColorForPath(const QString &path) const
+    {
+        QFileInfo fi(path);
+        if (fi.isDir()) return m_typeColors.value("directory", QColor(0, 122, 255));
+
+        QString ext = fi.suffix().toLower();
+        if (ext == "jpg" || ext == "jpeg" || ext == "png" || ext == "gif" || ext == "bmp" || ext == "svg")
+            return m_typeColors.value("image", QColor(255, 149, 0));
+        if (ext == "pdf")
+            return m_typeColors.value("pdf", QColor(255, 45, 85));
+        if (ext == "doc" || ext == "docx" || ext == "txt" || ext == "rtf" || ext == "odt")
+            return m_typeColors.value("document", QColor(52, 199, 89));
+        if (ext == "zip" || ext == "rar" || ext == "7z" || ext == "tar" || ext == "gz" || ext == "bz2")
+            return m_typeColors.value("archive", QColor(255, 45, 85));
+        if (ext == "sh" || ext == "exe" || ext == "bin" || ext == "AppImage")
+            return m_typeColors.value("executable", QColor(175, 82, 222));
+        if (ext == "mp3" || ext == "wav" || ext == "ogg" || ext == "flac" || ext == "aac")
+            return m_typeColors.value("audio", QColor(255, 69, 0));
+        if (ext == "mp4" || ext == "avi" || ext == "mkv" || ext == "mov" || ext == "wmv")
+            return m_typeColors.value("video", QColor(90, 200, 250));
+        if (ext == "cpp" || ext == "c" || ext == "h" || ext == "py" || ext == "js" || ext == "ts" || ext == "java" || ext == "rs" || ext == "go")
+            return m_typeColors.value("code", QColor(0, 200, 83));
+
+        return m_typeColors.value("file", QColor(142, 142, 147));
+    }
+
+    QIcon getIconForPath(const QString &path) const
+    {
+        QFileInfo fi(path);
+        if (fi.isDir()) return m_typeIcons.value("directory");
+
+        QString ext = fi.suffix().toLower();
+        if (ext == "jpg" || ext == "jpeg" || ext == "png" || ext == "gif" || ext == "bmp" || ext == "svg")
+            return m_typeIcons.value("image");
+        if (ext == "pdf")
+            return m_typeIcons.value("pdf");
+        if (ext == "doc" || ext == "docx" || ext == "txt" || ext == "rtf" || ext == "odt")
+            return m_typeIcons.value("document");
+        if (ext == "zip" || ext == "rar" || ext == "7z" || ext == "tar" || ext == "gz" || ext == "bz2")
+            return m_typeIcons.value("archive");
+        if (ext == "sh" || ext == "exe" || ext == "bin" || ext == "AppImage")
+            return m_typeIcons.value("executable");
+        if (ext == "mp3" || ext == "wav" || ext == "ogg" || ext == "flac" || ext == "aac")
+            return m_typeIcons.value("audio");
+        if (ext == "mp4" || ext == "avi" || ext == "mkv" || ext == "mov" || ext == "wmv")
+            return m_typeIcons.value("video");
+        if (ext == "cpp" || ext == "c" || ext == "h" || ext == "py" || ext == "js" || ext == "ts" || ext == "java" || ext == "rs" || ext == "go")
+            return m_typeIcons.value("code");
+
+        return m_typeIcons.value("file");
+    }
+
+    QMap<QString, QColor> m_typeColors;
+    QMap<QString, QIcon> m_typeIcons;
 };
 
 PanelWidget::PanelWidget(QWidget *parent)
@@ -93,14 +118,13 @@ PanelWidget::PanelWidget(QWidget *parent)
     , m_showHiddenFiles(false)
     , m_cutMode(false)
 {
+    setupFileIcons();
+    setupFileColorCoding();
     setupUI();
     setupConnections();
     setupContextMenu();
     setupToolBar();
     setupColumnHeaders();
-    setupFileIcons();
-    setupFileColorCoding();
-    setupItemDelegate();
 
     // Set initial directory to home
     QString home = QDir::homePath();
@@ -117,10 +141,13 @@ PanelWidget::~PanelWidget()
 
 void PanelWidget::setupUI()
 {
-    m_fileModel = new QFileSystemModel(this);
-    m_fileModel->setRootPath(QDir::rootPath());
-    m_fileModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
-    m_fileModel->setResolveSymlinks(true);
+    m_colorModel = new ColorFileSystemModel(this);
+    m_colorModel->setRootPath(QDir::rootPath());
+    m_colorModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
+    m_colorModel->setResolveSymlinks(true);
+    m_colorModel->setColorMap(m_fileTypeColors);
+    m_colorModel->setIconMap(m_fileIcons);
+    m_fileModel = m_colorModel;
 
     m_fileView = new QTreeView(this);
     m_fileView->setModel(m_fileModel);
@@ -133,9 +160,7 @@ void PanelWidget::setupUI()
     m_fileView->setAlternatingRowColors(true);
     m_fileView->setAnimated(true);
     m_fileView->setAllColumnsShowFocus(true);
-
-    // macOS style: no grid lines
-    // macOS style - clean look
+    m_fileView->setIconSize(QSize(24, 24));
 
     // Set column widths
     m_fileView->setColumnWidth(0, 260);
@@ -164,12 +189,6 @@ void PanelWidget::setupUI()
     setLayout(m_layout);
 }
 
-void PanelWidget::setupItemDelegate()
-{
-    FileItemDelegate *delegate = new FileItemDelegate(this);
-    m_fileView->setItemDelegate(delegate);
-}
-
 void PanelWidget::setupColumnHeaders()
 {
     m_fileModel->setHeaderData(0, Qt::Horizontal, tr("Name"));
@@ -195,7 +214,7 @@ void PanelWidget::setupColumnHeaders()
 
 void PanelWidget::setupFileIcons()
 {
-    // Use real icons from Papirus icon theme
+    // Real icons from Papirus icon theme
     m_fileIcons["directory"] = QIcon(":/icons/folder.png");
     m_fileIcons["file"] = QIcon(":/icons/file.png");
     m_fileIcons["image"] = QIcon(":/icons/image.png");
@@ -300,7 +319,6 @@ void PanelWidget::setupToolBar()
         "}"
     );
 
-    // Navigation arrows with text
     m_backAction = m_toolBar->addAction(tr("◀ Back"));
     m_backAction->setToolTip(tr("Go back to previous directory"));
     m_backAction->setEnabled(false);
@@ -340,6 +358,7 @@ void PanelWidget::onItemDoubleClicked(const QModelIndex &index)
 {
     QString path = m_fileModel->filePath(index);
     if (m_fileModel->isDir(index)) {
+        addNavigationHistory(path);
         setDirectory(path);
     } else {
         emit fileActivated(path);
@@ -374,7 +393,6 @@ void PanelWidget::copySelected()
         m_clipboardPaths.append(m_fileModel->filePath(idx));
     }
 
-    // Store in system clipboard
     QClipboard *clipboard = QApplication::clipboard();
     QMimeData *mimeData = new QMimeData();
     QList<QUrl> urls;
@@ -410,7 +428,6 @@ void PanelWidget::moveSelected()
 void PanelWidget::pasteClipboard()
 {
     if (m_clipboardPaths.isEmpty()) {
-        // Try system clipboard
         QClipboard *clipboard = QApplication::clipboard();
         const QMimeData *mimeData = clipboard->mimeData();
         if (mimeData && mimeData->hasUrls()) {
@@ -432,7 +449,6 @@ void PanelWidget::pasteClipboard()
         QString destPath = QDir(destDir).absoluteFilePath(fi.fileName());
 
         if (m_cutMode) {
-            // Move file
             if (fi.isDir()) {
                 QDir dir(srcPath);
                 QDir().mkpath(destPath);
@@ -442,7 +458,6 @@ void PanelWidget::pasteClipboard()
                 QFile::rename(srcPath, destPath);
             }
         } else {
-            // Copy file
             if (fi.isDir()) {
                 QDir().mkpath(destPath);
                 copyDirRecursive(srcPath, destPath);
@@ -484,7 +499,6 @@ void PanelWidget::deleteSelected()
     if (selected.isEmpty()) return;
 
     QStringList paths;
-    qint64 totalSize = 0;
     int dirCount = 0;
     int fileCount = 0;
 
@@ -496,11 +510,9 @@ void PanelWidget::deleteSelected()
             dirCount++;
         } else {
             fileCount++;
-            totalSize += fi.size();
         }
     }
 
-    // Build confirmation message
     QString msg;
     if (paths.size() == 1) {
         QFileInfo fi(paths[0]);
@@ -509,13 +521,9 @@ void PanelWidget::deleteSelected()
             msg += tr("\n\nThis will permanently delete this folder and all its contents.");
         }
     } else {
-        msg = tr("Are you sure you want to delete %1 item(s)?\n").arg(paths.size());
-        if (dirCount > 0) {
-            msg += tr("\n%1 folder(s)").arg(dirCount);
-        }
-        if (fileCount > 0) {
-            msg += tr("\n%1 file(s)").arg(fileCount);
-        }
+        msg = tr("Are you sure you want to delete %1 item(s)?").arg(paths.size());
+        if (dirCount > 0) msg += tr("\n%1 folder(s)").arg(dirCount);
+        if (fileCount > 0) msg += tr("\n%1 file(s)").arg(fileCount);
         msg += tr("\n\nThis action cannot be undone.");
     }
 
@@ -529,7 +537,6 @@ void PanelWidget::deleteSelected()
 
     if (msgBox.exec() != QMessageBox::Yes) return;
 
-    // Delete files/folders
     for (const QString &path : paths) {
         QFileInfo fi(path);
         if (fi.isDir()) {
@@ -570,7 +577,8 @@ void PanelWidget::refreshDirectory()
 void PanelWidget::navigateBack()
 {
     if (canNavigateBack()) {
-        m_navigationForwardHistory.push(currentDirectory());
+        QString current = currentDirectory();
+        m_navigationForwardHistory.push(current);
         m_navigationBackHistory.pop();
         QString path = m_navigationBackHistory.top();
         m_fileModel->setRootPath(path);
@@ -584,7 +592,8 @@ void PanelWidget::navigateBack()
 void PanelWidget::navigateForward()
 {
     if (canNavigateForward()) {
-        m_navigationBackHistory.push(currentDirectory());
+        QString current = currentDirectory();
+        addNavigationHistory(current);
         QString path = m_navigationForwardHistory.pop();
         m_fileModel->setRootPath(path);
         m_fileView->setRootIndex(m_fileModel->index(path));
@@ -652,13 +661,6 @@ void PanelWidget::setDirectory(const QString &path)
 {
     QDir dir(path);
     if (dir.exists()) {
-        // Record current directory in history before changing
-        QString current = currentDirectory();
-        if (current != path) {
-            addNavigationHistory(current);
-        }
-        addNavigationHistory(path);
-
         m_fileModel->setRootPath(path);
         m_fileView->setRootIndex(m_fileModel->index(path));
         m_pathEdit->setText(path);
@@ -693,104 +695,89 @@ QIcon PanelWidget::getFileIcon(const QString &filePath)
     QFileInfo fileInfo(filePath);
     QString extension = fileInfo.suffix().toLower();
 
-    if (fileInfo.isDir()) {
-        return m_fileIcons["directory"];
-    }
+    if (fileInfo.isDir())
+        return m_fileIcons.value("directory");
 
-    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp" || extension == "svg") {
-        return m_fileIcons["image"];
-    } else if (extension == "pdf") {
-        return m_fileIcons["pdf"];
-    } else if (extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf" || extension == "odt") {
-        return m_fileIcons["document"];
-    } else if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar" || extension == "gz" || extension == "bz2") {
-        return m_fileIcons["archive"];
-    } else if (extension == "sh" || extension == "exe" || extension == "bin" || extension == "AppImage") {
-        return m_fileIcons["executable"];
-    } else if (extension == "mp3" || extension == "wav" || extension == "ogg" || extension == "flac" || extension == "aac") {
-        return m_fileIcons["audio"];
-    } else if (extension == "mp4" || extension == "avi" || extension == "mkv" || extension == "mov" || extension == "wmv") {
-        return m_fileIcons["video"];
-    } else if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js" || extension == "ts" || extension == "java" || extension == "rs" || extension == "go") {
-        return m_fileIcons["code"];
-    } else {
-        return m_fileIcons["file"];
-    }
+    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp" || extension == "svg")
+        return m_fileIcons.value("image");
+    if (extension == "pdf")
+        return m_fileIcons.value("pdf");
+    if (extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf" || extension == "odt")
+        return m_fileIcons.value("document");
+    if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar" || extension == "gz" || extension == "bz2")
+        return m_fileIcons.value("archive");
+    if (extension == "sh" || extension == "exe" || extension == "bin" || extension == "AppImage")
+        return m_fileIcons.value("executable");
+    if (extension == "mp3" || extension == "wav" || extension == "ogg" || extension == "flac" || extension == "aac")
+        return m_fileIcons.value("audio");
+    if (extension == "mp4" || extension == "avi" || extension == "mkv" || extension == "mov" || extension == "wmv")
+        return m_fileIcons.value("video");
+    if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js" || extension == "ts" || extension == "java" || extension == "rs" || extension == "go")
+        return m_fileIcons.value("code");
+
+    return m_fileIcons.value("file");
 }
 
 QColor PanelWidget::getFileColor(const QString &filePath)
 {
     QFileInfo fileInfo(filePath);
-
-    if (fileInfo.isDir()) {
-        return m_fileTypeColors["directory"];
-    }
+    if (fileInfo.isDir()) return m_fileTypeColors.value("directory");
 
     QString extension = fileInfo.suffix().toLower();
 
-    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp") {
-        return m_fileTypeColors["image"];
-    } else if (extension == "pdf" || extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf") {
-        return m_fileTypeColors["document"];
-    } else if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar") {
-        return m_fileTypeColors["archive"];
-    } else if (extension == "sh" || extension == "exe" || extension == "bin") {
-        return m_fileTypeColors["executable"];
-    } else if (extension == "mp3" || extension == "wav" || extension == "ogg") {
-        return m_fileTypeColors["audio"];
-    } else if (extension == "mp4" || extension == "avi" || extension == "mkv") {
-        return m_fileTypeColors["video"];
-    } else if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js") {
-        return m_fileTypeColors["code"];
-    } else {
-        return m_fileTypeColors["file"];
-    }
+    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp" || extension == "svg")
+        return m_fileTypeColors.value("image");
+    if (extension == "pdf")
+        return m_fileTypeColors.value("archive");
+    if (extension == "doc" || extension == "docx" || extension == "txt" || extension == "rtf" || extension == "odt")
+        return m_fileTypeColors.value("document");
+    if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar" || extension == "gz" || extension == "bz2")
+        return m_fileTypeColors.value("archive");
+    if (extension == "sh" || extension == "exe" || extension == "bin" || extension == "AppImage")
+        return m_fileTypeColors.value("executable");
+    if (extension == "mp3" || extension == "wav" || extension == "ogg" || extension == "flac" || extension == "aac")
+        return m_fileTypeColors.value("audio");
+    if (extension == "mp4" || extension == "avi" || extension == "mkv" || extension == "mov" || extension == "wmv")
+        return m_fileTypeColors.value("video");
+    if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js" || extension == "ts" || extension == "java" || extension == "rs" || extension == "go")
+        return m_fileTypeColors.value("code");
+
+    return m_fileTypeColors.value("file");
 }
 
 QString PanelWidget::getFileType(const QString &filePath)
 {
     QFileInfo fileInfo(filePath);
 
-    if (fileInfo.isDir()) {
-        return tr("Directory");
-    }
+    if (fileInfo.isDir()) return tr("Directory");
 
     QString extension = fileInfo.suffix().toLower();
 
-    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp") {
+    if (extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "gif" || extension == "bmp")
         return tr("Image");
-    } else if (extension == "pdf") {
-        return tr("PDF");
-    } else if (extension == "doc" || extension == "docx") {
-        return tr("Document");
-    } else if (extension == "txt") {
-        return tr("Text");
-    } else if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar") {
+    if (extension == "pdf") return tr("PDF");
+    if (extension == "doc" || extension == "docx") return tr("Document");
+    if (extension == "txt") return tr("Text");
+    if (extension == "zip" || extension == "rar" || extension == "7z" || extension == "tar")
         return tr("Archive");
-    } else if (extension == "sh" || extension == "exe" || extension == "bin") {
+    if (extension == "sh" || extension == "exe" || extension == "bin")
         return tr("Executable");
-    } else if (extension == "mp3" || extension == "wav" || extension == "ogg") {
+    if (extension == "mp3" || extension == "wav" || extension == "ogg")
         return tr("Audio");
-    } else if (extension == "mp4" || extension == "avi" || extension == "mkv") {
+    if (extension == "mp4" || extension == "avi" || extension == "mkv")
         return tr("Video");
-    } else if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js") {
+    if (extension == "cpp" || extension == "c" || extension == "h" || extension == "py" || extension == "js")
         return tr("Code");
-    } else {
-        return tr("File");
-    }
+
+    return tr("File");
 }
 
 QString PanelWidget::getFormattedFileSize(qint64 size)
 {
-    if (size < 1024) {
-        return QString::number(size) + " B";
-    } else if (size < 1024 * 1024) {
-        return QString::number(size / 1024.0, 'f', 1) + " KB";
-    } else if (size < 1024 * 1024 * 1024) {
-        return QString::number(size / (1024.0 * 1024.0), 'f', 1) + " MB";
-    } else {
-        return QString::number(size / (1024.0 * 1024.0 * 1024.0), 'f', 1) + " GB";
-    }
+    if (size < 1024) return QString::number(size) + " B";
+    if (size < 1024 * 1024) return QString::number(size / 1024.0, 'f', 1) + " KB";
+    if (size < 1024 * 1024 * 1024) return QString::number(size / (1024.0 * 1024.0), 'f', 1) + " MB";
+    return QString::number(size / (1024.0 * 1024.0 * 1024.0), 'f', 1) + " GB";
 }
 
 QString PanelWidget::getFormattedDateTime(const QDateTime &dateTime)

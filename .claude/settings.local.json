@@ -19,7 +19,11 @@
       "Bash(dpkg -l)",
       "Bash(pip3 install *)",
       "Bash(python3 -c ' *)",
-      "Bash(make *)"
+      "Bash(make *)",
+      "Bash(file *)",
+      "Bash(nm -C /home/frank/Public/TotalCommander/build/TotalCommander)",
+      "Bash(objdump -t /home/frank/Public/TotalCommander/build/TotalCommander)",
+      "Bash(readelf -s /home/frank/Public/TotalCommander/build/TotalCommander)"
     ]
   }
 }
