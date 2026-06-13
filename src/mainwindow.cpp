@@ -105,16 +105,7 @@ void MainWindow::setupMenuBar()
 
 void MainWindow::setupToolBar()
 {
-    m_toolBar = new QToolBar(this);
-    m_toolBar->setWindowTitle(tr("Main Toolbar"));
-
-    // Add toolbar actions
-    QAction *refreshAction = m_toolBar->addAction(tr("Refresh"));
-    QAction *copyAction = m_toolBar->addAction(tr("Copy"));
-    QAction *cutAction = m_toolBar->addAction(tr("Cut"));
-    QAction *pasteAction = m_toolBar->addAction(tr("Paste"));
-
-    addToolBar(m_toolBar);
+    // No toolbar - removed as requested
 }
 
 void MainWindow::setupStatusBar()

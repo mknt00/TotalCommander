@@ -2376,12 +2376,14 @@
  mdp:/usr/include/x86_64-linux-gnu/c++/13/bits/time_members.h
  mdp:/usr/include/x86_64-linux-gnu/gnu/stubs-64.h
  mdp:/usr/include/x86_64-linux-gnu/gnu/stubs.h
+ mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QFileInfo
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QList
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QObject
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QRect
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QSize
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QSizeF
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QStack
+ mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QStringList
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/QVariant
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/qabstractitemmodel.h
  mdp:/usr/include/x86_64-linux-gnu/qt6/QtCore/qalgorithms.h

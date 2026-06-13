@@ -6,8 +6,8 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 #include <QLineEdit>
-#include <QToolBar>
 #include <QHeaderView>
+#include <QToolBar>
 #include <QMenu>
 #include <QAction>
 #include <QContextMenuEvent>
@@ -18,6 +18,8 @@
 #include <QColor>
 #include <QVariant>
 #include <QStack>
+#include <QFileInfo>
+#include <QStringList>
 
 class FileSystemManager;
 
@@ -31,6 +33,11 @@ public:
 
     void setDirectory(const QString &path);
     QString currentDirectory() const;
+    QStringList getClipboardPaths() const;
+    bool isCutMode() const;
+    void clearClipboard();
+    QFileInfo getFileInfoForIndex(const QModelIndex &index) const;
+    QColor getFileColor(const QString &filePath);
 
 signals:
     void directoryChanged(const QString &path);
@@ -65,7 +72,6 @@ private:
     void setupItemDelegate();
     void updatePathEdit();
     QIcon getFileIcon(const QString &filePath);
-    QColor getFileColor(const QString &filePath);
     QString getFileType(const QString &filePath);
     QString getFormattedFileSize(qint64 size);
     QString getFormattedDateTime(const QDateTime &dateTime);
@@ -98,6 +104,9 @@ private:
     QMap<QString, QIcon> m_fileIcons;
     QMap<QString, QColor> m_fileTypeColors;
     bool m_showHiddenFiles;
+    bool m_cutMode;
+    QStringList m_clipboardPaths;
+    QString m_statusMessage;
     QStack<QString> m_navigationBackHistory;
     QStack<QString> m_navigationForwardHistory;
 };
