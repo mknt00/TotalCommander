@@ -25,71 +25,59 @@
 #include <QProcess>
 #include <QStyleFactory>
 #include <QAbstractButton>
-// Delegate that paints custom icons + colored text for column 0
-class FileViewDelegate : public QStyledItemDelegate
+#include <QAbstractFileIconProvider>
+
+// Custom icon provider using our PNG resources
+class AppIconProvider : public QAbstractFileIconProvider
 {
 public:
-    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    QIcon icon(IconType type) const override {
+        if (type == Folder) return QIcon(":/icons/folder.png");
+        return QIcon(":/icons/file.png");
+    }
+    QIcon icon(const QFileInfo &info) const override {
+        if (info.isDir()) return QIcon(":/icons/folder.png");
+        QString ext = info.suffix().toLower();
+        if (ext=="jpg"||ext=="jpeg"||ext=="png"||ext=="gif"||ext=="bmp"||ext=="svg") return QIcon(":/icons/image.png");
+        if (ext=="pdf") return QIcon(":/icons/pdf.png");
+        if (ext=="doc"||ext=="docx"||ext=="txt"||ext=="rtf"||ext=="odt") return QIcon(":/icons/text.png");
+        if (ext=="zip"||ext=="rar"||ext=="7z"||ext=="tar"||ext=="gz"||ext=="bz2") return QIcon(":/icons/archive.png");
+        if (ext=="sh"||ext=="exe"||ext=="bin"||ext=="AppImage") return QIcon(":/icons/executable.png");
+        if (ext=="mp3"||ext=="wav"||ext=="ogg"||ext=="flac"||ext=="aac") return QIcon(":/icons/audio.png");
+        if (ext=="mp4"||ext=="avi"||ext=="mkv"||ext=="mov"||ext=="wmv") return QIcon(":/icons/video.png");
+        if (ext=="cpp"||ext=="c"||ext=="h"||ext=="py"||ext=="js"||ext=="ts"||ext=="java"||ext=="rs"||ext=="go") return QIcon(":/icons/code.png");
+        return QIcon(":/icons/file.png");
+    }
+};
+
+// Model with icon provider + foreground colors
+class ColoredFSModel : public QFileSystemModel
+{
+public:
+    ColoredFSModel(QObject *parent = nullptr) : QFileSystemModel(parent) {
+        setIconProvider(new AppIconProvider());
+    }
+    QVariant data(const QModelIndex &index, int role) const override
     {
-        if (index.column() != 0) {
-            QStyledItemDelegate::paint(painter, option, index);
-            return;
+        if (index.column() == 0) {
+            if (role == Qt::ForegroundRole) {
+                QFileInfo fi = fileInfo(index);
+                if (fi.isDir()) return QColor(0,122,255);
+                QString ext = fi.suffix().toLower();
+                if (ext=="jpg"||ext=="jpeg"||ext=="png"||ext=="gif"||ext=="bmp"||ext=="svg") return QColor(255,149,0);
+                if (ext=="pdf"||ext=="zip"||ext=="rar"||ext=="7z"||ext=="tar"||ext=="gz"||ext=="bz2") return QColor(255,45,85);
+                if (ext=="doc"||ext=="docx"||ext=="txt"||ext=="rtf"||ext=="odt") return QColor(52,199,89);
+                if (ext=="sh"||ext=="exe"||ext=="bin"||ext=="AppImage") return QColor(175,82,222);
+                if (ext=="mp3"||ext=="wav"||ext=="ogg"||ext=="flac"||ext=="aac") return QColor(255,69,0);
+                if (ext=="mp4"||ext=="avi"||ext=="mkv"||ext=="mov"||ext=="wmv") return QColor(90,200,250);
+                if (ext=="cpp"||ext=="c"||ext=="h"||ext=="py"||ext=="js"||ext=="ts"||ext=="java"||ext=="rs"||ext=="go") return QColor(0,200,83);
+                return QColor(142,142,147);
+            }
+            if (role == Qt::FontRole) {
+                QFont f; if (fileInfo(index).isDir()) f.setBold(true); return f;
+            }
         }
-        painter->save();
-        QFileSystemModel *model = const_cast<QFileSystemModel*>(
-            static_cast<const QFileSystemModel*>(index.model()));
-        QString path = model ? model->filePath(index) : QString();
-        QFileInfo fi(path);
-
-        // Background
-        if (option.state & QStyle::State_Selected) {
-            painter->fillRect(option.rect, QColor(0,120,215));
-        } else if (option.features & QStyleOptionViewItem::Alternate) {
-            painter->fillRect(option.rect, QColor(245,246,247));
-        }
-
-        // Icon from QRC
-        QIcon icon;
-        if (fi.isDir()) icon = QIcon(":/icons/folder.png");
-        else {
-            QString ext = fi.suffix().toLower();
-            if (ext=="jpg"||ext=="jpeg"||ext=="png"||ext=="gif"||ext=="bmp"||ext=="svg") icon = QIcon(":/icons/image.png");
-            else if (ext=="pdf") icon = QIcon(":/icons/pdf.png");
-            else if (ext=="doc"||ext=="docx"||ext=="txt"||ext=="rtf"||ext=="odt") icon = QIcon(":/icons/text.png");
-            else if (ext=="zip"||ext=="rar"||ext=="7z"||ext=="tar"||ext=="gz"||ext=="bz2") icon = QIcon(":/icons/archive.png");
-            else if (ext=="sh"||ext=="exe"||ext=="bin"||ext=="AppImage") icon = QIcon(":/icons/executable.png");
-            else if (ext=="mp3"||ext=="wav"||ext=="ogg"||ext=="flac"||ext=="aac") icon = QIcon(":/icons/audio.png");
-            else if (ext=="mp4"||ext=="avi"||ext=="mkv"||ext=="mov"||ext=="wmv") icon = QIcon(":/icons/video.png");
-            else if (ext=="cpp"||ext=="c"||ext=="h"||ext=="py"||ext=="js"||ext=="ts"||ext=="java"||ext=="rs"||ext=="go") icon = QIcon(":/icons/code.png");
-            else icon = QIcon(":/icons/file.png");
-        }
-        if (!icon.isNull()) {
-            int sz = 24;
-            QRect ir(option.rect.x()+4, option.rect.y()+(option.rect.height()-sz)/2, sz, sz);
-            icon.paint(painter, ir);
-        }
-
-        // Colored text
-        if (option.state & QStyle::State_Selected) painter->setPen(Qt::white);
-        else if (fi.isDir()) painter->setPen(QColor(0,122,255));
-        else {
-            QString ext = fi.suffix().toLower();
-            if (ext=="jpg"||ext=="jpeg"||ext=="png"||ext=="gif"||ext=="bmp"||ext=="svg") painter->setPen(QColor(255,149,0));
-            else if (ext=="pdf"||ext=="zip"||ext=="rar"||ext=="7z"||ext=="tar"||ext=="gz"||ext=="bz2") painter->setPen(QColor(255,45,85));
-            else if (ext=="doc"||ext=="docx"||ext=="txt"||ext=="rtf"||ext=="odt") painter->setPen(QColor(52,199,89));
-            else if (ext=="sh"||ext=="exe"||ext=="bin"||ext=="AppImage") painter->setPen(QColor(175,82,222));
-            else if (ext=="mp3"||ext=="wav"||ext=="ogg"||ext=="flac"||ext=="aac") painter->setPen(QColor(255,69,0));
-            else if (ext=="mp4"||ext=="avi"||ext=="mkv"||ext=="mov"||ext=="wmv") painter->setPen(QColor(90,200,250));
-            else if (ext=="cpp"||ext=="c"||ext=="h"||ext=="py"||ext=="js"||ext=="ts"||ext=="java"||ext=="rs"||ext=="go") painter->setPen(QColor(0,200,83));
-            else painter->setPen(QColor(142,142,147));
-        }
-
-        QFont font = option.font;
-        if (fi.isDir()) font.setBold(true);
-        painter->setFont(font);
-        painter->drawText(option.rect.adjusted(34,0,-4,0), Qt::AlignLeft|Qt::AlignVCenter,
-                         index.data(Qt::DisplayRole).toString());
-        painter->restore();
+        return QFileSystemModel::data(index, role);
     }
 };
 
@@ -119,7 +107,7 @@ PanelWidget::~PanelWidget() {}
 
 void PanelWidget::setupUI()
 {
-    m_fileModel = new QFileSystemModel(this);
+    m_fileModel = new ColoredFSModel(this);
     m_fileModel->setRootPath(QDir::rootPath());
     m_fileModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
     m_fileModel->setResolveSymlinks(true);
@@ -137,8 +125,7 @@ void PanelWidget::setupUI()
     m_fileView->setAllColumnsShowFocus(true);
     m_fileView->setIconSize(QSize(24, 24));
 
-    // Custom delegate paints our icons and colored text
-    m_fileView->setItemDelegate(new FileViewDelegate());
+    // No custom delegate needed - model provides icons via icon provider + colors via ForegroundRole
 
     // Column widths
     m_fileView->setColumnWidth(0, 260);

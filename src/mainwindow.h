@@ -9,6 +9,7 @@
 #include <QAction>
 #include <QMenu>
 #include <QApplication>
+#include <QCloseEvent>
 
 class PanelWidget;
 class FileSystemManager;
@@ -34,6 +35,13 @@ private:
     void setupLocalization();
     void setupComponents();
     void setupSettings();
+    void saveWindowState();
+    void restoreWindowState();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
+private:
 
     QSplitter *m_splitter;
     PanelWidget *m_leftPanel;

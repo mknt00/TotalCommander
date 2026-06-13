@@ -219,6 +219,32 @@ void MainWindow::setupLocalization()
 
 void MainWindow::setupSettings()
 {
-    // Load settings if any
     m_settingsManager->loadSettings();
+    restoreWindowState();
+}
+
+void MainWindow::saveWindowState()
+{
+    m_settingsManager->setSetting("window/geometry", saveGeometry());
+    m_settingsManager->setSetting("window/state", saveState());
+    m_settingsManager->setSetting("window/splitter", m_splitter->saveState());
+}
+
+void MainWindow::restoreWindowState()
+{
+    QVariant geom = m_settingsManager->getSetting("window/geometry");
+    if (geom.isValid()) restoreGeometry(geom.toByteArray());
+    else resize(900, 600);
+
+    QVariant state = m_settingsManager->getSetting("window/state");
+    if (state.isValid()) restoreState(state.toByteArray());
+
+    QVariant splitter = m_settingsManager->getSetting("window/splitter");
+    if (splitter.isValid()) m_splitter->restoreState(splitter.toByteArray());
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    saveWindowState();
+    QMainWindow::closeEvent(event);
 }
