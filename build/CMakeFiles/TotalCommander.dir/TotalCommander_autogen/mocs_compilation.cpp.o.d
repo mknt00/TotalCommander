@@ -522,6 +522,8 @@ CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o: \
  /usr/include/x86_64-linux-gnu/qt6/QtGui/QColor \
  /usr/include/x86_64-linux-gnu/qt6/QtGui/qcolor.h \
  /usr/include/x86_64-linux-gnu/qt6/QtCore/QVariant \
+ /usr/include/x86_64-linux-gnu/qt6/QtCore/QStack \
+ /usr/include/x86_64-linux-gnu/qt6/QtCore/qstack.h \
  /home/frank/Public/TotalCommander/build/TotalCommander_autogen/UVLADIE3JM/moc_pluginmanager.cpp \
  /home/frank/Public/TotalCommander/build/TotalCommander_autogen/UVLADIE3JM/../../../src/pluginmanager.h \
  /usr/include/x86_64-linux-gnu/qt6/QtCore/QPluginLoader \

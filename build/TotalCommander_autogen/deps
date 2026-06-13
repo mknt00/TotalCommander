@@ -337,6 +337,7 @@ TotalCommander_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSharedDataPointer \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSize \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QSizeF \
+	/usr/include/x86_64-linux-gnu/qt6/QtCore/QStack \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QString \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QStringList \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/QTranslator \
@@ -432,6 +433,7 @@ TotalCommander_autogen/timestamp: \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qsharedpointer_impl.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qsize.h \
+	/usr/include/x86_64-linux-gnu/qt6/QtCore/qstack.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qstring.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringalgorithms.h \
 	/usr/include/x86_64-linux-gnu/qt6/QtCore/qstringconverter_base.h \

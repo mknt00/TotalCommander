@@ -18,6 +18,8 @@
 #include <QStyle>
 #include <QPainter>
 #include <QStyledItemDelegate>
+#include <QStandardPaths>
+#include <QIcon>
 
 // Custom delegate for enhanced file listing
 class FileItemDelegate : public QStyledItemDelegate
@@ -48,8 +50,8 @@ public:
         QRect iconRect = option.rect.adjusted(2, 2, -2, -2);
         icon.paint(painter, iconRect, Qt::AlignLeft | Qt::AlignVCenter);
 
-        // Draw text
-        QRect textRect = option.rect.adjusted(25, 0, 0, 0);
+        // Draw text with better spacing to avoid overlap
+        QRect textRect = option.rect.adjusted(25, 0, -5, 0);  // Reduced right margin to prevent overlap
         painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, index.data(Qt::DisplayRole).toString());
 
         // Draw additional columns for size, type, and date
@@ -100,10 +102,11 @@ public:
                 }
                 break;
             case 3: // Date column
-                text = fileInfo.lastModified().toString("yyyy-MM-dd hh:mm");
+                text = fileInfo.lastModified().toString("yyyy-MM-dd");
                 break;
             }
-            painter->drawText(option.rect.adjusted(25, 0, 0, 0), Qt::AlignRight | Qt::AlignVCenter, text);
+            // Use right-aligned text with reduced padding to prevent overlap
+            painter->drawText(option.rect.adjusted(25, 0, -5, 0), Qt::AlignRight | Qt::AlignVCenter, text);
         }
     }
 };
@@ -141,12 +144,13 @@ void PanelWidget::setupUI()
     m_fileView->setContextMenuPolicy(Qt::CustomContextMenu);
     m_fileView->setHeaderHidden(false);
     m_fileView->setSortingEnabled(true);
+    m_fileView->setIndentation(15); // Better indentation for tree view
 
-    // Set column widths
-    m_fileView->setColumnWidth(0, 250); // Name column
-    m_fileView->setColumnWidth(1, 100); // Size column
-    m_fileView->setColumnWidth(2, 100); // Type column
-    m_fileView->setColumnWidth(3, 150); // Date column
+    // Set column widths - with better spacing to prevent overlap
+    m_fileView->setColumnWidth(0, 200); // Name column
+    m_fileView->setColumnWidth(1, 80); // Size column
+    m_fileView->setColumnWidth(2, 80); // Type column
+    m_fileView->setColumnWidth(3, 120); // Date column
 
     m_pathEdit = new QLineEdit(this);
     m_pathEdit->setText(QDir::homePath());
@@ -170,24 +174,25 @@ void PanelWidget::setupColumnHeaders()
     m_fileModel->setHeaderData(0, Qt::Horizontal, tr("Name"));
     m_fileModel->setHeaderData(1, Qt::Horizontal, tr("Size"));
     m_fileModel->setHeaderData(2, Qt::Horizontal, tr("Type"));
-    m_fileModel->setHeaderData(3, Qt::Horizontal, tr("Date & Time"));
+    m_fileModel->setHeaderData(3, Qt::Horizontal, tr("Date"));
 
-    // Hide the default header for the first column since we're using custom headers
-    m_fileView->header()->setHidden(false);
+    // Set headers to be more compact
+    m_fileView->header()->setSectionResizeMode(QHeaderView::Stretch);
+    m_fileView->header()->setStretchLastSection(false);
 }
 
 void PanelWidget::setupFileIcons()
 {
-    // Set up icons for common file types
+    // Set up icons for common file types - using system icons
     m_fileIcons["directory"] = style()->standardIcon(QStyle::SP_DirIcon);
     m_fileIcons["file"] = style()->standardIcon(QStyle::SP_FileIcon);
-    m_fileIcons["image"] = QIcon(":/icons/image.png");
-    m_fileIcons["document"] = QIcon(":/icons/document.png");
-    m_fileIcons["archive"] = QIcon(":/icons/archive.png");
-    m_fileIcons["executable"] = QIcon(":/icons/executable.png");
-    m_fileIcons["audio"] = QIcon(":/icons/audio.png");
-    m_fileIcons["video"] = QIcon(":/icons/video.png");
-    m_fileIcons["code"] = QIcon(":/icons/code.png");
+    m_fileIcons["image"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["document"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["archive"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["executable"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["audio"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["video"] = style()->standardIcon(QStyle::SP_FileIcon);
+    m_fileIcons["code"] = style()->standardIcon(QStyle::SP_FileIcon);
 }
 
 void PanelWidget::setupFileColorCoding()
@@ -248,11 +253,35 @@ void PanelWidget::setupToolBar()
     m_toolBar = new QToolBar(this);
     m_toolBar->setWindowTitle(tr("Panel Toolbar"));
 
-    QAction *copyAction = m_toolBar->addAction(tr("Copy"));
-    QAction *moveAction = m_toolBar->addAction(tr("Move"));
-    QAction *deleteAction = m_toolBar->addAction(tr("Delete"));
-    QAction *refreshAction = m_toolBar->addAction(tr("Refresh"));
+    // Add navigation arrows
+    m_backAction = m_toolBar->addAction(tr("Back"));
+    m_backAction->setIcon(style()->standardIcon(QStyle::SP_ArrowBack));
+    m_backAction->setToolTip(tr("Go back"));
 
+    m_forwardAction = m_toolBar->addAction(tr("Forward"));
+    m_forwardAction->setIcon(style()->standardIcon(QStyle::SP_ArrowForward));
+    m_forwardAction->setToolTip(tr("Go forward"));
+
+    m_toolBar->addSeparator();
+
+    QAction *copyAction = m_toolBar->addAction(tr("Copy"));
+    copyAction->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    copyAction->setToolTip(tr("Copy"));
+
+    QAction *moveAction = m_toolBar->addAction(tr("Move"));
+    moveAction->setIcon(style()->standardIcon(QStyle::SP_DialogSaveButton));
+    moveAction->setToolTip(tr("Move"));
+
+    QAction *deleteAction = m_toolBar->addAction(tr("Delete"));
+    deleteAction->setIcon(style()->standardIcon(QStyle::SP_DialogCancelButton));
+    deleteAction->setToolTip(tr("Delete"));
+
+    QAction *refreshAction = m_toolBar->addAction(tr("Refresh"));
+    refreshAction->setIcon(style()->standardIcon(QStyle::SP_BrowserReload));
+    refreshAction->setToolTip(tr("Refresh"));
+
+    connect(m_backAction, &QAction::triggered, this, &PanelWidget::navigateBack);
+    connect(m_forwardAction, &QAction::triggered, this, &PanelWidget::navigateForward);
     connect(copyAction, &QAction::triggered, this, &PanelWidget::copySelected);
     connect(moveAction, &QAction::triggered, this, &PanelWidget::moveSelected);
     connect(deleteAction, &QAction::triggered, this, &PanelWidget::deleteSelected);
@@ -265,6 +294,7 @@ void PanelWidget::onDirectoryChanged(const QString &path)
 {
     QDir dir(path);
     if (dir.exists()) {
+        addNavigationHistory(path);
         m_fileModel->setRootPath(path);
         m_fileView->setRootIndex(m_fileModel->index(path));
         m_pathEdit->setText(path);
@@ -337,6 +367,24 @@ void PanelWidget::refreshDirectory()
     setDirectory(currentPath);
 }
 
+void PanelWidget::navigateBack()
+{
+    if (canNavigateBack()) {
+        QString path = m_navigationBackHistory.pop();
+        m_navigationForwardHistory.push(currentDirectory());
+        setDirectory(path);
+    }
+}
+
+void PanelWidget::navigateForward()
+{
+    if (canNavigateForward()) {
+        QString path = m_navigationForwardHistory.pop();
+        m_navigationBackHistory.push(currentDirectory());
+        setDirectory(path);
+    }
+}
+
 void PanelWidget::sortByName()
 {
     m_fileView->sortByColumn(0, Qt::AscendingOrder);
@@ -361,6 +409,25 @@ void PanelWidget::toggleHiddenFiles()
 {
     m_showHiddenFiles = !m_showHiddenFiles;
     m_fileModel->setFilter(m_showHiddenFiles ? QDir::AllEntries : QDir::AllEntries | QDir::Hidden);
+}
+
+void PanelWidget::addNavigationHistory(const QString &path)
+{
+    m_navigationBackHistory.push(path);
+    // Clear forward history when going to a new directory
+    while (!m_navigationForwardHistory.isEmpty()) {
+        m_navigationForwardHistory.pop();
+    }
+}
+
+bool PanelWidget::canNavigateBack()
+{
+    return !m_navigationBackHistory.isEmpty() && m_navigationBackHistory.size() > 1;
+}
+
+bool PanelWidget::canNavigateForward()
+{
+    return !m_navigationForwardHistory.isEmpty();
 }
 
 void PanelWidget::setDirectory(const QString &path)

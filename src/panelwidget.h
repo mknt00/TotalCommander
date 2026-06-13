@@ -17,6 +17,7 @@
 #include <QIcon>
 #include <QColor>
 #include <QVariant>
+#include <QStack>
 
 class FileSystemManager;
 
@@ -50,6 +51,8 @@ private slots:
     void sortByType();
     void sortByDate();
     void toggleHiddenFiles();
+    void navigateBack();
+    void navigateForward();
 
 private:
     void setupUI();
@@ -69,6 +72,9 @@ private:
     void setupFilePreview();
     void setupSorting();
     void setupVisualIndicators();
+    void addNavigationHistory(const QString &path);
+    bool canNavigateBack();
+    bool canNavigateForward();
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
@@ -85,11 +91,15 @@ private:
     QAction *m_sortByTypeAction;
     QAction *m_sortByDateAction;
     QAction *m_toggleHiddenAction;
+    QAction *m_backAction;
+    QAction *m_forwardAction;
     QVBoxLayout *m_layout;
     FileSystemManager *m_fileSystemManager;
     QMap<QString, QIcon> m_fileIcons;
     QMap<QString, QColor> m_fileTypeColors;
     bool m_showHiddenFiles;
+    QStack<QString> m_navigationBackHistory;
+    QStack<QString> m_navigationForwardHistory;
 };
 
 #endif // PANELWIDGET_H
