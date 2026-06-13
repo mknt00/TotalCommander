@@ -80,7 +80,7 @@ TotalCommander_autogen/timestamp: /usr/lib/qt6/libexec/moc
 TotalCommander_autogen/timestamp: /usr/lib/qt6/libexec/uic
 TotalCommander_autogen/timestamp: CMakeFiles/TotalCommander.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Automatic MOC and UIC for target TotalCommander"
-	/usr/bin/cmake -E cmake_autogen /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutogenInfo.json ""
+	/usr/bin/cmake -E cmake_autogen /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutogenInfo.json Debug
 	/usr/bin/cmake -E touch /home/frank/Public/TotalCommander/build/TotalCommander_autogen/timestamp
 
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/icons.qrc
@@ -98,7 +98,7 @@ TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommand
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/pdf.png
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /usr/lib/qt6/libexec/rcc
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Automatic RCC for resources/icons/icons.qrc"
-	/usr/bin/cmake -E cmake_autorcc /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutoRcc_icons_F5S6UDLBXB_Info.json 
+	/usr/bin/cmake -E cmake_autorcc /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutoRcc_icons_F5S6UDLBXB_Info.json Debug
 
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o: TotalCommander_autogen/mocs_compilation.cpp

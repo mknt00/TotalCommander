@@ -19,7 +19,6 @@
 #include <QStringList>
 
 class FileSystemManager;
-class ColorFileSystemModel;
 
 class PanelWidget : public QWidget
 {
@@ -84,7 +83,7 @@ private:
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
-    ColorFileSystemModel *m_colorModel;
+    class PapirusIconProvider *m_iconProvider;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
     QMenu *m_contextMenu;

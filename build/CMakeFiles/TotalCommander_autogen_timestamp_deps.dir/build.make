@@ -67,8 +67,8 @@ include CMakeFiles/TotalCommander_autogen_timestamp_deps.dir/compiler_depend.mak
 include CMakeFiles/TotalCommander_autogen_timestamp_deps.dir/progress.make
 
 CMakeFiles/TotalCommander_autogen_timestamp_deps: /usr/lib/x86_64-linux-gnu/libQt6Network.so.6.4.2
-CMakeFiles/TotalCommander_autogen_timestamp_deps: /usr/lib/qt6/libexec/uic
 CMakeFiles/TotalCommander_autogen_timestamp_deps: /usr/lib/qt6/libexec/moc
+CMakeFiles/TotalCommander_autogen_timestamp_deps: /usr/lib/qt6/libexec/uic
 CMakeFiles/TotalCommander_autogen_timestamp_deps: /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.4.2
 
 TotalCommander_autogen_timestamp_deps: CMakeFiles/TotalCommander_autogen_timestamp_deps

@@ -23,7 +23,12 @@
       "Bash(file *)",
       "Bash(nm -C /home/frank/Public/TotalCommander/build/TotalCommander)",
       "Bash(objdump -t /home/frank/Public/TotalCommander/build/TotalCommander)",
-      "Bash(readelf -s /home/frank/Public/TotalCommander/build/TotalCommander)"
+      "Bash(readelf -s /home/frank/Public/TotalCommander/build/TotalCommander)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(cmake -DCMAKE_BUILD_TYPE=Debug ..)",
+      "Bash(gdb *)",
+      "Bash(g++ -fPIC -o /tmp/test_qrc /tmp/test_qrc.cpp TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp -I/usr/include/x86_64-linux-gnu/qt6 -I/usr/include/x86_64-linux-gnu/qt6/QtCore -I/usr/include/x86_64-linux-gnu/qt6/QtGui -I/usr/include/x86_64-linux-gnu/qt6/QtWidgets -lQt6Core -lQt6Gui -lQt6Widgets)",
+      "Bash(/tmp/test_qrc)"
     ]
   }
 }
