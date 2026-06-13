@@ -26,6 +26,9 @@ MainWindow::MainWindow(QWidget *parent)
     setupConnections();
     setupLocalization();
     setupSettings();
+
+    // Set window title to "Total Commander"
+    setWindowTitle(tr("Total Commander"));
 }
 
 MainWindow::~MainWindow()

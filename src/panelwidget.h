@@ -11,6 +11,12 @@
 #include <QMenu>
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QStyledItemDelegate>
+#include <QPainter>
+#include <QPixmap>
+#include <QIcon>
+#include <QColor>
+#include <QVariant>
 
 class FileSystemManager;
 
@@ -39,13 +45,30 @@ private slots:
     void deleteSelected();
     void createDirectory();
     void refreshDirectory();
+    void sortByName();
+    void sortBySize();
+    void sortByType();
+    void sortByDate();
+    void toggleHiddenFiles();
 
 private:
     void setupUI();
     void setupConnections();
     void setupContextMenu();
     void setupToolBar();
+    void setupColumnHeaders();
+    void setupFileIcons();
+    void setupFileColorCoding();
+    void setupItemDelegate();
     void updatePathEdit();
+    QIcon getFileIcon(const QString &filePath);
+    QColor getFileColor(const QString &filePath);
+    QString getFileType(const QString &filePath);
+    QString getFormattedFileSize(qint64 size);
+    QString getFormattedDateTime(const QDateTime &dateTime);
+    void setupFilePreview();
+    void setupSorting();
+    void setupVisualIndicators();
 
     QTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
@@ -57,8 +80,16 @@ private:
     QAction *m_deleteAction;
     QAction *m_createDirAction;
     QAction *m_refreshAction;
+    QAction *m_sortByNameAction;
+    QAction *m_sortBySizeAction;
+    QAction *m_sortByTypeAction;
+    QAction *m_sortByDateAction;
+    QAction *m_toggleHiddenAction;
     QVBoxLayout *m_layout;
     FileSystemManager *m_fileSystemManager;
+    QMap<QString, QIcon> m_fileIcons;
+    QMap<QString, QColor> m_fileTypeColors;
+    bool m_showHiddenFiles;
 };
 
 #endif // PANELWIDGET_H
