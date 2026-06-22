@@ -110,9 +110,6 @@ void MainWindow::setupUI()
 
     m_leftPanel->setDirectory(leftPath);
     m_rightPanel->setDirectory(rightPath);
-
-    // Update left command line with initial directories
-    m_commandLineLeft->setText(tr("Left: ") + leftPath + " | Right: " + rightPath);
 }
 
 void MainWindow::setupMenuBar()
@@ -234,14 +231,12 @@ void MainWindow::setupConnections()
     // Connect panel navigation
     connect(m_leftPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setLeftPanelPath(path);
-        // Update left command line with new directory
-        m_commandLineLeft->setText(tr("Left: ") + path);
+        // No need to update command line text since they're command inputs
     });
 
     connect(m_rightPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setRightPanelPath(path);
-        // Update left command line with right panel's directory
-        m_commandLineLeft->setText(tr("Left: ") + m_leftPanel->currentDirectory() + " | Right: " + path);
+        // No need to update command line text since they're command inputs
     });
 
     // Connect file operations
