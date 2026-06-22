@@ -24,7 +24,7 @@ This document describes the modification made to the Total Commander UI to chang
 ## Implementation Details
 
 The command line bar now consists of:
-1. **Left Section (QLabel)**: Shows status information like "Current directory: /path/to/directory" with white background and blue text
+1. **Left Section (QLabel)**: Shows directory information for both panels - "Left: /left/path | Right: /right/path" with white background and blue text
 2. **Right Section (QLineEdit)**: Command input field with white background and blue text, maintaining full functionality
 
 ## Benefits
