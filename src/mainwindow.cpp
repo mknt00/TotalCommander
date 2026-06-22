@@ -165,10 +165,11 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
     commandLineLayout->setContentsMargins(0, 0, 0, 0);
     commandLineLayout->setSpacing(0);
 
-    // Left section - display left panel's current directory
-    m_commandLineLeft = new QLabel(this);
+    // Left section - command input for left panel
+    m_commandLineLeft = new QLineEdit(this);
+    m_commandLineLeft->setPlaceholderText(tr("Left panel command..."));
     m_commandLineLeft->setStyleSheet(
-        "QLabel {"
+        "QLineEdit {"
         "  background: white;"
         "  color: blue;"
         "  border: 1px solid #d0d0d0;"
@@ -178,12 +179,10 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
         "  font-size: 13px;"
         "}"
     );
-    m_commandLineLeft->setText(tr("Left: ") + m_leftPanel->currentDirectory());
-    m_commandLineLeft->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
-    // Right section - command input
+    // Right section - command input for right panel
     m_commandLine = new QLineEdit(this);
-    m_commandLine->setPlaceholderText(tr("Type command and press Enter to execute..."));
+    m_commandLine->setPlaceholderText(tr("Right panel command..."));
     m_commandLine->setStyleSheet(
         "QLineEdit {"
         "  background: white;"
@@ -196,16 +195,25 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
         "}"
     );
 
+    connect(m_commandLineLeft, &QLineEdit::returnPressed, this, [this]() {
+        QString cmd = m_commandLineLeft->text().trimmed();
+        if (cmd.isEmpty()) return;
+
+        // Execute command on left panel's current directory
+        QString workDir = m_leftPanel->currentDirectory();
+
+        // Execute the command
+        QProcess::startDetached("/bin/sh", QStringList() << "-c" << cmd, workDir);
+
+        m_commandLineLeft->deselect();
+    });
+
     connect(m_commandLine, &QLineEdit::returnPressed, this, [this]() {
         QString cmd = m_commandLine->text().trimmed();
         if (cmd.isEmpty()) return;
 
-        // Determine which panel is "active" (has focus) or default to left
-        PanelWidget *activePanel = m_leftPanel;
-        if (m_rightPanel->isVisible() && m_rightPanel->hasFocus())
-            activePanel = m_rightPanel;
-
-        QString workDir = activePanel->currentDirectory();
+        // Execute command on right panel's current directory
+        QString workDir = m_rightPanel->currentDirectory();
 
         // Execute the command
         QProcess::startDetached("/bin/sh", QStringList() << "-c" << cmd, workDir);

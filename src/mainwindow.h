@@ -56,7 +56,7 @@ private:
     QMenuBar *m_menuBar;
     QToolBar *m_toolBar;
     QLineEdit *m_commandLine;
-    QLabel *m_commandLineLeft;
+    QLineEdit *m_commandLineLeft;
     bool m_syncingColumnWidth;
 
     // Core components
