@@ -9,6 +9,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network LinguistTools)
+find_package(QuaZip-Qt6 REQUIRED)
 
 qt6_standard_project_setup()
 
@@ -21,6 +22,10 @@ qt6_add_executable(TotalCommander
     src/pluginmanager.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
+    src/settingsdialog.cpp
+    src/texteditorwindow.cpp
+    src/largefileviewer.cpp
+    src/markdownrenderer.cpp
     resources/icons/icons.qrc
 )
 
@@ -39,4 +44,4 @@ qt6_add_translations(TotalCommander
         resources/translations/totalcommander_zh.ts
 )
 
-target_link_libraries(TotalCommander PRIVATE Qt6::Core Qt6::Widgets Qt6::Network)
+target_link_libraries(TotalCommander PRIVATE Qt6::Core Qt6::Widgets Qt6::Network QuaZip::QuaZip)

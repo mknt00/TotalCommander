@@ -196,6 +196,52 @@
 		"/usr/lib/x86_64-linux-gnu/cmake/Qt6LinguistTools/Qt6LinguistToolsVersionlessTargets.cmake",
 		"/usr/lib/x86_64-linux-gnu/cmake/Qt6LinguistTools/Qt6LinguistToolsMacros.cmake",
 		"/usr/share/cmake-3.28/Modules/CMakeParseArguments.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/QuaZip-Qt6-1.4/QuaZip-Qt6ConfigVersion.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/QuaZip-Qt6-1.4/QuaZip-Qt6Config.cmake",
+		"/usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/QuaZip-Qt6-1.4/QuaZip-Qt6_SharedTargets.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/QuaZip-Qt6-1.4/QuaZip-Qt6_SharedTargets-none.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6ConfigVersion.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6ConfigVersionImpl.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Config.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6ConfigExtras.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicCMakeVersionHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Targets.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6VersionlessTargets.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtFeature.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtFeatureCommon.cmake",
+		"/usr/share/cmake-3.28/Modules/CheckCXXCompilerFlag.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicAppleHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicFinalizerHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicPluginHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicTargetHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicWalkLibsHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicFindPackageHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicDependencyHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicTestHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicToolHelpers.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/QtPublicCMakeHelpers.cmake",
+		"/usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6/Qt6Dependencies.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatConfigVersion.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatConfigVersionImpl.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatConfig.cmake",
+		"/usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatDependencies.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatTargets.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatTargets-none.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatAdditionalTargetInfo.cmake",
+		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core5Compat/Qt6Core5CompatVersionlessTargets.cmake",
+		"/usr/share/cmake-3.28/Modules/FindBZip2.cmake",
+		"/usr/share/cmake-3.28/Modules/SelectLibraryConfigurations.cmake",
+		"/usr/share/cmake-3.28/Modules/FindPackageHandleStandardArgs.cmake",
+		"/usr/share/cmake-3.28/Modules/FindPackageMessage.cmake",
+		"/usr/share/cmake-3.28/Modules/CheckSymbolExists.cmake",
+		"/usr/share/cmake-3.28/Modules/CMakePushCheckState.cmake",
+		"/usr/share/cmake-3.28/Modules/FindZLIB.cmake",
+		"/usr/share/cmake-3.28/Modules/SelectLibraryConfigurations.cmake",
+		"/usr/share/cmake-3.28/Modules/FindPackageHandleStandardArgs.cmake",
+		"/usr/share/cmake-3.28/Modules/FindPackageMessage.cmake",
 		"/usr/share/cmake-3.28/Modules/GNUInstallDirs.cmake",
 		"/usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreConfigureFileTemplate.in",
 		"/home/frank/Public/TotalCommander/resources/icons/icons.qrc"
@@ -212,6 +258,12 @@
 			null
 		],
 		[
+			"/home/frank/Public/TotalCommander/src/largefileviewer.h",
+			"MU",
+			"UVLADIE3JM/moc_largefileviewer.cpp",
+			null
+		],
+		[
 			"/home/frank/Public/TotalCommander/src/localizationmanager.h",
 			"MU",
 			"UVLADIE3JM/moc_localizationmanager.cpp",
@@ -221,6 +273,12 @@
 			"/home/frank/Public/TotalCommander/src/mainwindow.h",
 			"MU",
 			"UVLADIE3JM/moc_mainwindow.cpp",
+			null
+		],
+		[
+			"/home/frank/Public/TotalCommander/src/markdownrenderer.h",
+			"MU",
+			"UVLADIE3JM/moc_markdownrenderer.cpp",
 			null
 		],
 		[
@@ -242,16 +300,36 @@
 			null
 		],
 		[
+			"/home/frank/Public/TotalCommander/src/settingsdialog.h",
+			"MU",
+			"UVLADIE3JM/moc_settingsdialog.cpp",
+			null
+		],
+		[
 			"/home/frank/Public/TotalCommander/src/settingsmanager.h",
 			"MU",
 			"UVLADIE3JM/moc_settingsmanager.cpp",
+			null
+		],
+		[
+			"/home/frank/Public/TotalCommander/src/texteditorwindow.h",
+			"MU",
+			"UVLADIE3JM/moc_texteditorwindow.cpp",
 			null
 		]
 	],
 	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
 	"INCLUDE_DIR" : "/home/frank/Public/TotalCommander/build/TotalCommander_autogen/include",
 	"MOC_COMPILATION_FILE" : "/home/frank/Public/TotalCommander/build/TotalCommander_autogen/mocs_compilation.cpp",
-	"MOC_DEFINITIONS" : [ "QT_CORE_LIB", "QT_GUI_LIB", "QT_NETWORK_LIB", "QT_WIDGETS_LIB" ],
+	"MOC_DEFINITIONS" : 
+	[
+		"QT_CORE5COMPAT_LIB",
+		"QT_CORE_LIB",
+		"QT_GUI_LIB",
+		"QT_NETWORK_LIB",
+		"QT_NO_DEBUG",
+		"QT_WIDGETS_LIB"
+	],
 	"MOC_DEPEND_FILTERS" : 
 	[
 		[
@@ -267,6 +345,9 @@
 		"/usr/include/x86_64-linux-gnu/qt6/QtWidgets",
 		"/usr/include/x86_64-linux-gnu/qt6/QtGui",
 		"/usr/include/x86_64-linux-gnu/qt6/QtNetwork",
+		"/usr/include/QuaZip-Qt6-1.4",
+		"/usr/include/QuaZip-Qt6-1.4/quazip",
+		"/usr/include/x86_64-linux-gnu/qt6/QtCore5Compat",
 		"/usr/include",
 		"/usr/include/c++/13",
 		"/usr/include/x86_64-linux-gnu/c++/13",
@@ -316,12 +397,22 @@
 			null
 		],
 		[
+			"/home/frank/Public/TotalCommander/src/largefileviewer.cpp",
+			"MU",
+			null
+		],
+		[
 			"/home/frank/Public/TotalCommander/src/localizationmanager.cpp",
 			"MU",
 			null
 		],
 		[ "/home/frank/Public/TotalCommander/src/main.cpp", "MU", null ],
 		[ "/home/frank/Public/TotalCommander/src/mainwindow.cpp", "MU", null ],
+		[
+			"/home/frank/Public/TotalCommander/src/markdownrenderer.cpp",
+			"MU",
+			null
+		],
 		[
 			"/home/frank/Public/TotalCommander/src/networkmanager.cpp",
 			"MU",
@@ -330,7 +421,17 @@
 		[ "/home/frank/Public/TotalCommander/src/panelwidget.cpp", "MU", null ],
 		[ "/home/frank/Public/TotalCommander/src/pluginmanager.cpp", "MU", null ],
 		[
+			"/home/frank/Public/TotalCommander/src/settingsdialog.cpp",
+			"MU",
+			null
+		],
+		[
 			"/home/frank/Public/TotalCommander/src/settingsmanager.cpp",
+			"MU",
+			null
+		],
+		[
+			"/home/frank/Public/TotalCommander/src/texteditorwindow.cpp",
 			"MU",
 			null
 		]

@@ -26,8 +26,139 @@ QT_BEGIN_MOC_NAMESPACE
 QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
 namespace {
+struct qt_meta_stringdata_DragDropTreeView_t {
+    uint offsetsAndSizes[14];
+    char stringdata0[17];
+    char stringdata1[13];
+    char stringdata2[1];
+    char stringdata3[6];
+    char stringdata4[10];
+    char stringdata5[15];
+    char stringdata6[7];
+};
+#define QT_MOC_LITERAL(ofs, len) \
+    uint(sizeof(qt_meta_stringdata_DragDropTreeView_t::offsetsAndSizes) + ofs), len 
+Q_CONSTINIT static const qt_meta_stringdata_DragDropTreeView_t qt_meta_stringdata_DragDropTreeView = {
+    {
+        QT_MOC_LITERAL(0, 16),  // "DragDropTreeView"
+        QT_MOC_LITERAL(17, 12),  // "filesDropped"
+        QT_MOC_LITERAL(30, 0),  // ""
+        QT_MOC_LITERAL(31, 5),  // "paths"
+        QT_MOC_LITERAL(37, 9),  // "targetDir"
+        QT_MOC_LITERAL(47, 14),  // "Qt::DropAction"
+        QT_MOC_LITERAL(62, 6)   // "action"
+    },
+    "DragDropTreeView",
+    "filesDropped",
+    "",
+    "paths",
+    "targetDir",
+    "Qt::DropAction",
+    "action"
+};
+#undef QT_MOC_LITERAL
+} // unnamed namespace
+
+Q_CONSTINIT static const uint qt_meta_data_DragDropTreeView[] = {
+
+ // content:
+      10,       // revision
+       0,       // classname
+       0,    0, // classinfo
+       1,   14, // methods
+       0,    0, // properties
+       0,    0, // enums/sets
+       0,    0, // constructors
+       0,       // flags
+       1,       // signalCount
+
+ // signals: name, argc, parameters, tag, flags, initial metatype offsets
+       1,    3,   20,    2, 0x06,    1 /* Public */,
+
+ // signals: parameters
+    QMetaType::Void, QMetaType::QStringList, QMetaType::QString, 0x80000000 | 5,    3,    4,    6,
+
+       0        // eod
+};
+
+Q_CONSTINIT const QMetaObject DragDropTreeView::staticMetaObject = { {
+    QMetaObject::SuperData::link<QTreeView::staticMetaObject>(),
+    qt_meta_stringdata_DragDropTreeView.offsetsAndSizes,
+    qt_meta_data_DragDropTreeView,
+    qt_static_metacall,
+    nullptr,
+    qt_incomplete_metaTypeArray<qt_meta_stringdata_DragDropTreeView_t,
+        // Q_OBJECT / Q_GADGET
+        QtPrivate::TypeAndForceComplete<DragDropTreeView, std::true_type>,
+        // method 'filesDropped'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        QtPrivate::TypeAndForceComplete<const QStringList &, std::false_type>,
+        QtPrivate::TypeAndForceComplete<const QString &, std::false_type>,
+        QtPrivate::TypeAndForceComplete<Qt::DropAction, std::false_type>
+    >,
+    nullptr
+} };
+
+void DragDropTreeView::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        auto *_t = static_cast<DragDropTreeView *>(_o);
+        (void)_t;
+        switch (_id) {
+        case 0: _t->filesDropped((*reinterpret_cast< std::add_pointer_t<QStringList>>(_a[1])),(*reinterpret_cast< std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast< std::add_pointer_t<Qt::DropAction>>(_a[3]))); break;
+        default: ;
+        }
+    } else if (_c == QMetaObject::IndexOfMethod) {
+        int *result = reinterpret_cast<int *>(_a[0]);
+        {
+            using _t = void (DragDropTreeView::*)(const QStringList & , const QString & , Qt::DropAction );
+            if (_t _q_method = &DragDropTreeView::filesDropped; *reinterpret_cast<_t *>(_a[1]) == _q_method) {
+                *result = 0;
+                return;
+            }
+        }
+    }
+}
+
+const QMetaObject *DragDropTreeView::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->dynamicMetaObject() : &staticMetaObject;
+}
+
+void *DragDropTreeView::qt_metacast(const char *_clname)
+{
+    if (!_clname) return nullptr;
+    if (!strcmp(_clname, qt_meta_stringdata_DragDropTreeView.stringdata0))
+        return static_cast<void*>(this);
+    return QTreeView::qt_metacast(_clname);
+}
+
+int DragDropTreeView::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QTreeView::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 1)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 1)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 1;
+    }
+    return _id;
+}
+
+// SIGNAL 0
+void DragDropTreeView::filesDropped(const QStringList & _t1, const QString & _t2, Qt::DropAction _t3)
+{
+    void *_a[] = { nullptr, const_cast<void*>(reinterpret_cast<const void*>(std::addressof(_t1))), const_cast<void*>(reinterpret_cast<const void*>(std::addressof(_t2))), const_cast<void*>(reinterpret_cast<const void*>(std::addressof(_t3))) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+namespace {
 struct qt_meta_stringdata_PanelWidget_t {
-    uint offsetsAndSizes[50];
+    uint offsetsAndSizes[70];
     char stringdata0[12];
     char stringdata1[17];
     char stringdata2[1];
@@ -53,6 +184,16 @@ struct qt_meta_stringdata_PanelWidget_t {
     char stringdata22[18];
     char stringdata23[13];
     char stringdata24[16];
+    char stringdata25[13];
+    char stringdata26[17];
+    char stringdata27[13];
+    char stringdata28[12];
+    char stringdata29[14];
+    char stringdata30[15];
+    char stringdata31[6];
+    char stringdata32[10];
+    char stringdata33[15];
+    char stringdata34[7];
 };
 #define QT_MOC_LITERAL(ofs, len) \
     uint(sizeof(qt_meta_stringdata_PanelWidget_t::offsetsAndSizes) + ofs), len 
@@ -82,7 +223,17 @@ Q_CONSTINIT static const qt_meta_stringdata_PanelWidget_t qt_meta_stringdata_Pan
         QT_MOC_LITERAL(273, 10),  // "sortByDate"
         QT_MOC_LITERAL(284, 17),  // "toggleHiddenFiles"
         QT_MOC_LITERAL(302, 12),  // "navigateBack"
-        QT_MOC_LITERAL(315, 15)   // "navigateForward"
+        QT_MOC_LITERAL(315, 15),  // "navigateForward"
+        QT_MOC_LITERAL(331, 12),  // "openSelected"
+        QT_MOC_LITERAL(344, 16),  // "openSelectedWith"
+        QT_MOC_LITERAL(361, 12),  // "openInEditor"
+        QT_MOC_LITERAL(374, 11),  // "zipSelected"
+        QT_MOC_LITERAL(386, 13),  // "unzipSelected"
+        QT_MOC_LITERAL(400, 14),  // "onFilesDropped"
+        QT_MOC_LITERAL(415, 5),  // "paths"
+        QT_MOC_LITERAL(421, 9),  // "targetDir"
+        QT_MOC_LITERAL(431, 14),  // "Qt::DropAction"
+        QT_MOC_LITERAL(446, 6)   // "action"
     },
     "PanelWidget",
     "directoryChanged",
@@ -108,7 +259,17 @@ Q_CONSTINIT static const qt_meta_stringdata_PanelWidget_t qt_meta_stringdata_Pan
     "sortByDate",
     "toggleHiddenFiles",
     "navigateBack",
-    "navigateForward"
+    "navigateForward",
+    "openSelected",
+    "openSelectedWith",
+    "openInEditor",
+    "zipSelected",
+    "unzipSelected",
+    "onFilesDropped",
+    "paths",
+    "targetDir",
+    "Qt::DropAction",
+    "action"
 };
 #undef QT_MOC_LITERAL
 } // unnamed namespace
@@ -119,7 +280,7 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
       10,       // revision
        0,       // classname
        0,    0, // classinfo
-      19,   14, // methods
+      25,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -127,27 +288,33 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
        2,       // signalCount
 
  // signals: name, argc, parameters, tag, flags, initial metatype offsets
-       1,    1,  128,    2, 0x06,    1 /* Public */,
-       4,    1,  131,    2, 0x06,    3 /* Public */,
+       1,    1,  164,    2, 0x06,    1 /* Public */,
+       4,    1,  167,    2, 0x06,    3 /* Public */,
 
  // slots: name, argc, parameters, tag, flags, initial metatype offsets
-       5,    1,  134,    2, 0x08,    5 /* Private */,
-       6,    1,  137,    2, 0x08,    7 /* Private */,
-       9,    1,  140,    2, 0x08,    9 /* Private */,
-      10,    1,  143,    2, 0x08,   11 /* Private */,
-      12,    0,  146,    2, 0x08,   13 /* Private */,
-      13,    0,  147,    2, 0x08,   14 /* Private */,
-      14,    0,  148,    2, 0x08,   15 /* Private */,
-      15,    0,  149,    2, 0x08,   16 /* Private */,
-      16,    0,  150,    2, 0x08,   17 /* Private */,
-      17,    0,  151,    2, 0x08,   18 /* Private */,
-      18,    0,  152,    2, 0x08,   19 /* Private */,
-      19,    0,  153,    2, 0x08,   20 /* Private */,
-      20,    0,  154,    2, 0x08,   21 /* Private */,
-      21,    0,  155,    2, 0x08,   22 /* Private */,
-      22,    0,  156,    2, 0x08,   23 /* Private */,
-      23,    0,  157,    2, 0x08,   24 /* Private */,
-      24,    0,  158,    2, 0x08,   25 /* Private */,
+       5,    1,  170,    2, 0x08,    5 /* Private */,
+       6,    1,  173,    2, 0x08,    7 /* Private */,
+       9,    1,  176,    2, 0x08,    9 /* Private */,
+      10,    1,  179,    2, 0x08,   11 /* Private */,
+      12,    0,  182,    2, 0x08,   13 /* Private */,
+      13,    0,  183,    2, 0x08,   14 /* Private */,
+      14,    0,  184,    2, 0x08,   15 /* Private */,
+      15,    0,  185,    2, 0x08,   16 /* Private */,
+      16,    0,  186,    2, 0x08,   17 /* Private */,
+      17,    0,  187,    2, 0x08,   18 /* Private */,
+      18,    0,  188,    2, 0x08,   19 /* Private */,
+      19,    0,  189,    2, 0x08,   20 /* Private */,
+      20,    0,  190,    2, 0x08,   21 /* Private */,
+      21,    0,  191,    2, 0x08,   22 /* Private */,
+      22,    0,  192,    2, 0x08,   23 /* Private */,
+      23,    0,  193,    2, 0x08,   24 /* Private */,
+      24,    0,  194,    2, 0x08,   25 /* Private */,
+      25,    0,  195,    2, 0x08,   26 /* Private */,
+      26,    0,  196,    2, 0x08,   27 /* Private */,
+      27,    0,  197,    2, 0x08,   28 /* Private */,
+      28,    0,  198,    2, 0x08,   29 /* Private */,
+      29,    0,  199,    2, 0x08,   30 /* Private */,
+      30,    3,  200,    2, 0x08,   31 /* Private */,
 
  // signals: parameters
     QMetaType::Void, QMetaType::QString,    3,
@@ -171,6 +338,12 @@ Q_CONSTINIT static const uint qt_meta_data_PanelWidget[] = {
     QMetaType::Void,
     QMetaType::Void,
     QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void,
+    QMetaType::Void, QMetaType::QStringList, QMetaType::QString, 0x80000000 | 33,   31,   32,   34,
 
        0        // eod
 };
@@ -227,7 +400,22 @@ Q_CONSTINIT const QMetaObject PanelWidget::staticMetaObject = { {
         // method 'navigateBack'
         QtPrivate::TypeAndForceComplete<void, std::false_type>,
         // method 'navigateForward'
-        QtPrivate::TypeAndForceComplete<void, std::false_type>
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'openSelected'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'openSelectedWith'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'openInEditor'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'zipSelected'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'unzipSelected'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        // method 'onFilesDropped'
+        QtPrivate::TypeAndForceComplete<void, std::false_type>,
+        QtPrivate::TypeAndForceComplete<const QStringList &, std::false_type>,
+        QtPrivate::TypeAndForceComplete<const QString &, std::false_type>,
+        QtPrivate::TypeAndForceComplete<Qt::DropAction, std::false_type>
     >,
     nullptr
 } };
@@ -257,6 +445,12 @@ void PanelWidget::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         case 16: _t->toggleHiddenFiles(); break;
         case 17: _t->navigateBack(); break;
         case 18: _t->navigateForward(); break;
+        case 19: _t->openSelected(); break;
+        case 20: _t->openSelectedWith(); break;
+        case 21: _t->openInEditor(); break;
+        case 22: _t->zipSelected(); break;
+        case 23: _t->unzipSelected(); break;
+        case 24: _t->onFilesDropped((*reinterpret_cast< std::add_pointer_t<QStringList>>(_a[1])),(*reinterpret_cast< std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast< std::add_pointer_t<Qt::DropAction>>(_a[3]))); break;
         default: ;
         }
     } else if (_c == QMetaObject::IndexOfMethod) {
@@ -297,13 +491,13 @@ int PanelWidget::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 19)
+        if (_id < 25)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 19;
+        _id -= 25;
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 19)
+        if (_id < 25)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 19;
+        _id -= 25;
     }
     return _id;
 }

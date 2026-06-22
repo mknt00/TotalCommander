@@ -17,8 +17,33 @@
 #include <QStack>
 #include <QFileInfo>
 #include <QStringList>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QPoint>
+#include <quazip.h>
+#include <quazipfile.h>
+#include <quazipnewinfo.h>
+#include <JlCompress.h>
+#include <QFileDialog>
+#include <QMessageBox>
 
 class FileSystemManager;
+
+// Custom tree view with drag-and-drop support
+class DragDropTreeView : public QTreeView
+{
+    Q_OBJECT
+public:
+    explicit DragDropTreeView(QWidget *parent = nullptr);
+
+signals:
+    void filesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action);
+
+protected:
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragMoveEvent(QDragMoveEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
+};
 
 class PanelWidget : public QWidget
 {
@@ -36,6 +61,13 @@ public:
     QFileInfo getFileInfoForIndex(const QModelIndex &index) const;
     QColor getFileColor(const QString &filePath);
     QIcon getFileIcon(const QString &filePath);
+    QByteArray headerState() const;
+    void restoreHeaderState(const QByteArray &state);
+    void reloadFileColors(const QMap<QString, QColor> &colors);
+    void reloadFonts(int menuSize, bool menuBold, int toolbarSize, bool toolbarBold,
+                     int fileListSize, bool fileListBold);
+    QHeaderView *headerView() const { return m_fileView->header(); }
+    void setColumnWidth(int section, int size);
 
 signals:
     void directoryChanged(const QString &path);
@@ -59,6 +91,12 @@ private slots:
     void toggleHiddenFiles();
     void navigateBack();
     void navigateForward();
+    void openSelected();
+    void openSelectedWith();
+    void openInEditor();
+    void zipSelected();
+    void unzipSelected();
+    void onFilesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action);
 
 private:
     void setupUI();
@@ -80,8 +118,10 @@ private:
     bool canNavigateForward();
     void copyDirRecursive(const QString &src, const QString &dst);
     void updateNavButtonState();
+    bool extractZipArchive(const QString &archivePath, const QString &targetDir);
+    void addDirectoryToZip(class QuaZip &zip, const QString &dirPath, const QString &basePath);
 
-    QTreeView *m_fileView;
+    DragDropTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
@@ -99,16 +139,21 @@ private:
     QAction *m_toggleHiddenAction;
     QAction *m_backAction;
     QAction *m_forwardAction;
-    QVBoxLayout *m_layout;
-    FileSystemManager *m_fileSystemManager;
-    QMap<QString, QIcon> m_fileIcons;
-    QMap<QString, QColor> m_fileTypeColors;
-    bool m_showHiddenFiles;
-    bool m_cutMode;
-    QStringList m_clipboardPaths;
-    QString m_statusMessage;
-    QStack<QString> m_navigationBackHistory;
-    QStack<QString> m_navigationForwardHistory;
+    QAction *m_openAction;
+    QAction *m_openWithAction;
+     QAction *m_openInEditorAction;
+     QAction *m_zipAction;
+     QAction *m_unzipAction;
+     QVBoxLayout *m_layout;
+     FileSystemManager *m_fileSystemManager;
+     QMap<QString, QIcon> m_fileIcons;
+     QMap<QString, QColor> m_fileTypeColors;
+     bool m_showHiddenFiles;
+     bool m_cutMode;
+     QStringList m_clipboardPaths;
+     QString m_statusMessage;
+     QStack<QString> m_navigationBackHistory;
+     QStack<QString> m_navigationForwardHistory;
 };
 
 #endif // PANELWIDGET_H

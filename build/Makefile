@@ -316,6 +316,30 @@ src/filesystemmanager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/filesystemmanager.cpp.s
 .PHONY : src/filesystemmanager.cpp.s
 
+src/largefileviewer.o: src/largefileviewer.cpp.o
+.PHONY : src/largefileviewer.o
+
+# target to build an object file
+src/largefileviewer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o
+.PHONY : src/largefileviewer.cpp.o
+
+src/largefileviewer.i: src/largefileviewer.cpp.i
+.PHONY : src/largefileviewer.i
+
+# target to preprocess a source file
+src/largefileviewer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.i
+.PHONY : src/largefileviewer.cpp.i
+
+src/largefileviewer.s: src/largefileviewer.cpp.s
+.PHONY : src/largefileviewer.s
+
+# target to generate assembly for a file
+src/largefileviewer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.s
+.PHONY : src/largefileviewer.cpp.s
+
 src/localizationmanager.o: src/localizationmanager.cpp.o
 .PHONY : src/localizationmanager.o
 
@@ -387,6 +411,30 @@ src/mainwindow.s: src/mainwindow.cpp.s
 src/mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/mainwindow.cpp.s
 .PHONY : src/mainwindow.cpp.s
+
+src/markdownrenderer.o: src/markdownrenderer.cpp.o
+.PHONY : src/markdownrenderer.o
+
+# target to build an object file
+src/markdownrenderer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o
+.PHONY : src/markdownrenderer.cpp.o
+
+src/markdownrenderer.i: src/markdownrenderer.cpp.i
+.PHONY : src/markdownrenderer.i
+
+# target to preprocess a source file
+src/markdownrenderer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.i
+.PHONY : src/markdownrenderer.cpp.i
+
+src/markdownrenderer.s: src/markdownrenderer.cpp.s
+.PHONY : src/markdownrenderer.s
+
+# target to generate assembly for a file
+src/markdownrenderer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.s
+.PHONY : src/markdownrenderer.cpp.s
 
 src/networkmanager.o: src/networkmanager.cpp.o
 .PHONY : src/networkmanager.o
@@ -460,6 +508,30 @@ src/pluginmanager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/pluginmanager.cpp.s
 .PHONY : src/pluginmanager.cpp.s
 
+src/settingsdialog.o: src/settingsdialog.cpp.o
+.PHONY : src/settingsdialog.o
+
+# target to build an object file
+src/settingsdialog.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o
+.PHONY : src/settingsdialog.cpp.o
+
+src/settingsdialog.i: src/settingsdialog.cpp.i
+.PHONY : src/settingsdialog.i
+
+# target to preprocess a source file
+src/settingsdialog.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.i
+.PHONY : src/settingsdialog.cpp.i
+
+src/settingsdialog.s: src/settingsdialog.cpp.s
+.PHONY : src/settingsdialog.s
+
+# target to generate assembly for a file
+src/settingsdialog.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.s
+.PHONY : src/settingsdialog.cpp.s
+
 src/settingsmanager.o: src/settingsmanager.cpp.o
 .PHONY : src/settingsmanager.o
 
@@ -483,6 +555,30 @@ src/settingsmanager.s: src/settingsmanager.cpp.s
 src/settingsmanager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.s
 .PHONY : src/settingsmanager.cpp.s
+
+src/texteditorwindow.o: src/texteditorwindow.cpp.o
+.PHONY : src/texteditorwindow.o
+
+# target to build an object file
+src/texteditorwindow.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o
+.PHONY : src/texteditorwindow.cpp.o
+
+src/texteditorwindow.i: src/texteditorwindow.cpp.i
+.PHONY : src/texteditorwindow.i
+
+# target to preprocess a source file
+src/texteditorwindow.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.i
+.PHONY : src/texteditorwindow.cpp.i
+
+src/texteditorwindow.s: src/texteditorwindow.cpp.s
+.PHONY : src/texteditorwindow.s
+
+# target to generate assembly for a file
+src/texteditorwindow.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TotalCommander.dir/build.make CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.s
+.PHONY : src/texteditorwindow.cpp.s
 
 # Help Target
 help:
@@ -512,6 +608,9 @@ help:
 	@echo "... src/filesystemmanager.o"
 	@echo "... src/filesystemmanager.i"
 	@echo "... src/filesystemmanager.s"
+	@echo "... src/largefileviewer.o"
+	@echo "... src/largefileviewer.i"
+	@echo "... src/largefileviewer.s"
 	@echo "... src/localizationmanager.o"
 	@echo "... src/localizationmanager.i"
 	@echo "... src/localizationmanager.s"
@@ -521,6 +620,9 @@ help:
 	@echo "... src/mainwindow.o"
 	@echo "... src/mainwindow.i"
 	@echo "... src/mainwindow.s"
+	@echo "... src/markdownrenderer.o"
+	@echo "... src/markdownrenderer.i"
+	@echo "... src/markdownrenderer.s"
 	@echo "... src/networkmanager.o"
 	@echo "... src/networkmanager.i"
 	@echo "... src/networkmanager.s"
@@ -530,9 +632,15 @@ help:
 	@echo "... src/pluginmanager.o"
 	@echo "... src/pluginmanager.i"
 	@echo "... src/pluginmanager.s"
+	@echo "... src/settingsdialog.o"
+	@echo "... src/settingsdialog.i"
+	@echo "... src/settingsdialog.s"
 	@echo "... src/settingsmanager.o"
 	@echo "... src/settingsmanager.i"
 	@echo "... src/settingsmanager.s"
+	@echo "... src/texteditorwindow.o"
+	@echo "... src/texteditorwindow.i"
+	@echo "... src/texteditorwindow.s"
 .PHONY : help
 
 

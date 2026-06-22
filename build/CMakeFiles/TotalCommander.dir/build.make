@@ -80,25 +80,33 @@ TotalCommander_autogen/timestamp: /usr/lib/qt6/libexec/moc
 TotalCommander_autogen/timestamp: /usr/lib/qt6/libexec/uic
 TotalCommander_autogen/timestamp: CMakeFiles/TotalCommander.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Automatic MOC and UIC for target TotalCommander"
-	/usr/bin/cmake -E cmake_autogen /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutogenInfo.json Debug
+	/usr/bin/cmake -E cmake_autogen /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutogenInfo.json ""
 	/usr/bin/cmake -E touch /home/frank/Public/TotalCommander/build/TotalCommander_autogen/timestamp
 
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/icons.qrc
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: CMakeFiles/TotalCommander_autogen.dir/AutoRcc_icons_F5S6UDLBXB_Info.json
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/audio.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/executable.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/folder-open.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/image.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/file.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/text.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/folder.png
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/archive.png
-TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/video.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_copy.svg
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/code.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/folder.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_paste.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/audio.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/text.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/file.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/app_icon.png
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/pdf.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/executable.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/video.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_back.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_refresh.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_cut.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/folder-open.png
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_forward.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/tool_delete.svg
+TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /home/frank/Public/TotalCommander/resources/icons/image.png
 TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp: /usr/lib/qt6/libexec/rcc
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Automatic RCC for resources/icons/icons.qrc"
-	/usr/bin/cmake -E cmake_autorcc /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutoRcc_icons_F5S6UDLBXB_Info.json Debug
+	/usr/bin/cmake -E cmake_autorcc /home/frank/Public/TotalCommander/build/CMakeFiles/TotalCommander_autogen.dir/AutoRcc_icons_F5S6UDLBXB_Info.json 
 
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/mocs_compilation.cpp.o: TotalCommander_autogen/mocs_compilation.cpp
@@ -226,10 +234,66 @@ CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/frank/Public/TotalCommander/src/settingsmanager.cpp -o CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.s
 
+CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
+CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o: /home/frank/Public/TotalCommander/src/settingsdialog.cpp
+CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o -MF CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o.d -o CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o -c /home/frank/Public/TotalCommander/src/settingsdialog.cpp
+
+CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/frank/Public/TotalCommander/src/settingsdialog.cpp > CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.i
+
+CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/frank/Public/TotalCommander/src/settingsdialog.cpp -o CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.s
+
+CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
+CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o: /home/frank/Public/TotalCommander/src/texteditorwindow.cpp
+CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o -MF CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o.d -o CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o -c /home/frank/Public/TotalCommander/src/texteditorwindow.cpp
+
+CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/frank/Public/TotalCommander/src/texteditorwindow.cpp > CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.i
+
+CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/frank/Public/TotalCommander/src/texteditorwindow.cpp -o CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.s
+
+CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
+CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o: /home/frank/Public/TotalCommander/src/largefileviewer.cpp
+CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o -MF CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o.d -o CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o -c /home/frank/Public/TotalCommander/src/largefileviewer.cpp
+
+CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/frank/Public/TotalCommander/src/largefileviewer.cpp > CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.i
+
+CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/frank/Public/TotalCommander/src/largefileviewer.cpp -o CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.s
+
+CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
+CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o: /home/frank/Public/TotalCommander/src/markdownrenderer.cpp
+CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o -MF CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o.d -o CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o -c /home/frank/Public/TotalCommander/src/markdownrenderer.cpp
+
+CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/frank/Public/TotalCommander/src/markdownrenderer.cpp > CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.i
+
+CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/frank/Public/TotalCommander/src/markdownrenderer.cpp -o CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.s
+
 CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
 CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o: .rcc/qrc_TotalCommander_translations.cpp
 CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o -MF CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o.d -o CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o -c /home/frank/Public/TotalCommander/build/.rcc/qrc_TotalCommander_translations.cpp
 
 CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.i: cmake_force
@@ -243,7 +307,7 @@ CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.s: 
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o: CMakeFiles/TotalCommander.dir/flags.make
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o: TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o: CMakeFiles/TotalCommander.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o -MF CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o.d -o CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o -c /home/frank/Public/TotalCommander/build/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp
 
 CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.i: cmake_force
@@ -265,6 +329,10 @@ TotalCommander_OBJECTS = \
 "CMakeFiles/TotalCommander.dir/src/pluginmanager.cpp.o" \
 "CMakeFiles/TotalCommander.dir/src/localizationmanager.cpp.o" \
 "CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.o" \
+"CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o" \
+"CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o" \
+"CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o" \
+"CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o" \
 "CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o" \
 "CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o"
 
@@ -280,17 +348,25 @@ TotalCommander: CMakeFiles/TotalCommander.dir/src/networkmanager.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/src/pluginmanager.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/src/localizationmanager.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/src/settingsmanager.cpp.o
+TotalCommander: CMakeFiles/TotalCommander.dir/src/settingsdialog.cpp.o
+TotalCommander: CMakeFiles/TotalCommander.dir/src/texteditorwindow.cpp.o
+TotalCommander: CMakeFiles/TotalCommander.dir/src/largefileviewer.cpp.o
+TotalCommander: CMakeFiles/TotalCommander.dir/src/markdownrenderer.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/build/.rcc/qrc_TotalCommander_translations.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/TotalCommander_autogen/F5S6UDLBXB/qrc_icons.cpp.o
 TotalCommander: CMakeFiles/TotalCommander.dir/build.make
 TotalCommander: /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.4.2
 TotalCommander: /usr/lib/x86_64-linux-gnu/libQt6Network.so.6.4.2
+TotalCommander: /usr/lib/x86_64-linux-gnu/libquazip1-qt6.so.1.4
 TotalCommander: /usr/lib/x86_64-linux-gnu/libQt6Gui.so.6.4.2
 TotalCommander: /usr/lib/x86_64-linux-gnu/libGLX.so
 TotalCommander: /usr/lib/x86_64-linux-gnu/libOpenGL.so
+TotalCommander: /usr/lib/x86_64-linux-gnu/libQt6Core5Compat.so.6.4.2
 TotalCommander: /usr/lib/x86_64-linux-gnu/libQt6Core.so.6.4.2
+TotalCommander: /usr/lib/x86_64-linux-gnu/libz.so
+TotalCommander: /usr/lib/x86_64-linux-gnu/libbz2.so
 TotalCommander: CMakeFiles/TotalCommander.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Linking CXX executable TotalCommander"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/frank/Public/TotalCommander/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Linking CXX executable TotalCommander"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/TotalCommander.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -2,6 +2,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QStandardPaths>
+#include <QIcon>
 
 int main(int argc, char *argv[])
 {
@@ -12,6 +13,9 @@ int main(int argc, char *argv[])
     app.setApplicationVersion("1.0.0");
     app.setOrganizationName("TotalCommander");
     app.setOrganizationDomain("totalcommander.org");
+
+    // Set application icon
+    app.setWindowIcon(QIcon(":/icons/app_icon.png"));
 
     MainWindow window;
     window.show();
