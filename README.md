@@ -9,7 +9,7 @@ Total Commander is a file manager application for Linux with a dual-panel interf
 - Network support (FTP/SFTP)
 - Plugin architecture
 - Localization support (English and Chinese)
-- Customizable UI
+- Customizable UI with enhanced command line bar
 
 ## Installation
 

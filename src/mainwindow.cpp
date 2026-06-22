@@ -5,6 +5,7 @@
 #include "pluginmanager.h"
 #include "localizationmanager.h"
 #include "settingsmanager.h"
+#include "settingsdialog.h"
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -14,9 +15,14 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QSettings>
+#include <QFont>
+#include <QVBoxLayout>
+#include <QProcess>
+#include <QHeaderView>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
+    , m_syncingColumnWidth(false)
 {
     setupComponents();
     setupUI();
@@ -30,79 +36,8 @@ MainWindow::MainWindow(QWidget *parent)
     // Set window title to "Total Commander"
     setWindowTitle(tr("Total Commander"));
 
-    // macOS-inspired global stylesheet
-    setStyleSheet(
-        "QMainWindow {"
-        "  background: #ececec;"
-        "}"
-        "QMenuBar {"
-        "  background: #f5f5f5;"
-        "  border-bottom: 1px solid #ddd;"
-        "  padding: 2px 0;"
-        "  font-size: 13px;"
-        "}"
-        "QMenuBar::item {"
-        "  padding: 4px 12px;"
-        "  background: transparent;"
-        "}"
-        "QMenuBar::item:selected {"
-        "  background: #e0e0e0;"
-        "  border-radius: 4px;"
-        "}"
-        "QMenu {"
-        "  background: white;"
-        "  border: 1px solid #d0d0d0;"
-        "  border-radius: 6px;"
-        "  padding: 4px;"
-        "  font-size: 13px;"
-        "}"
-        "QMenu::item {"
-        "  padding: 6px 30px 6px 20px;"
-        "  border-radius: 4px;"
-        "}"
-        "QMenu::item:selected {"
-        "  background: #0078d7;"
-        "  color: white;"
-        "}"
-        "QMenu::separator {"
-        "  height: 1px;"
-        "  background: #e0e0e0;"
-        "  margin: 4px 10px;"
-        "}"
-        "QStatusBar {"
-        "  background: #f5f5f5;"
-        "  border-top: 1px solid #ddd;"
-        "  font-size: 12px;"
-        "  color: #666;"
-        "}"
-        "QSplitter::handle {"
-        "  background: #d0d0d0;"
-        "  width: 2px;"
-        "}"
-        "QTreeView {"
-        "  background: white;"
-        "  border: none;"
-        "  font-size: 13px;"
-        "  outline: none;"
-        "}"
-        "QTreeView::item {"
-        "  padding: 3px 0;"
-        "  border-radius: 4px;"
-        "}"
-        "QTreeView::item:hover {"
-        "  background: #e8f0fe;"
-        "}"
-        "QHeaderView::section {"
-        "  background: #f0f0f0;"
-        "  color: #555;"
-        "  padding: 4px 8px;"
-        "  border: none;"
-        "  border-bottom: 1px solid #d0d0d0;"
-        "  border-right: 1px solid #e0e0e0;"
-        "  font-weight: normal;"
-        "  font-size: 12px;"
-        "}"
-    );
+    // Apply persisted font/color settings
+    applySettingsToUI();
 }
 
 MainWindow::~MainWindow()
@@ -120,14 +55,51 @@ void MainWindow::setupComponents()
 
 void MainWindow::setupUI()
 {
-    m_splitter = new QSplitter(this);
-    m_leftPanel = new PanelWidget(this);
-    m_rightPanel = new PanelWidget(this);
+    // Central widget with vertical layout: splitter on top, command line below
+    QWidget *centralWidget = new QWidget(this);
+    QVBoxLayout *centralLayout = new QVBoxLayout(centralWidget);
+    centralLayout->setContentsMargins(0, 0, 0, 0);
+    centralLayout->setSpacing(0);
+
+    m_splitter = new QSplitter(centralWidget);
+    m_splitter->setHandleWidth(20);
+    m_splitter->setStyleSheet(
+        "QSplitter::handle {"
+        "  background: #d0d0d0;"
+        "  width: 20px;"
+        "}"
+    );
+
+    m_leftPanel = new PanelWidget(m_splitter);
+    m_rightPanel = new PanelWidget(m_splitter);
 
     m_splitter->addWidget(m_leftPanel);
     m_splitter->addWidget(m_rightPanel);
 
-    setCentralWidget(m_splitter);
+    // Sync column widths between panels
+    connect(m_leftPanel->headerView(), &QHeaderView::sectionResized,
+            this, [this](int section, int oldSize, int newSize) {
+        if (!m_syncingColumnWidth) {
+            m_syncingColumnWidth = true;
+            m_rightPanel->setColumnWidth(section, newSize);
+            m_syncingColumnWidth = false;
+        }
+    });
+    connect(m_rightPanel->headerView(), &QHeaderView::sectionResized,
+            this, [this](int section, int oldSize, int newSize) {
+        if (!m_syncingColumnWidth) {
+            m_syncingColumnWidth = true;
+            m_leftPanel->setColumnWidth(section, newSize);
+            m_syncingColumnWidth = false;
+        }
+    });
+
+    centralLayout->addWidget(m_splitter, 1); // stretch factor 1
+
+    // Command line will be inserted after splitter
+    setupCommandLine(centralLayout);
+
+    setCentralWidget(centralWidget);
 
     // Set initial splitter sizes
     m_splitter->setSizes(QList<int>() << 300 << 300);
@@ -138,6 +110,9 @@ void MainWindow::setupUI()
 
     m_leftPanel->setDirectory(leftPath);
     m_rightPanel->setDirectory(rightPath);
+
+    // Update left command line with initial directory
+    m_commandLineLeft->setText(tr("Current directory: ") + leftPath);
 }
 
 void MainWindow::setupMenuBar()
@@ -164,8 +139,11 @@ void MainWindow::setupMenuBar()
 
     // Tools menu actions
     QAction *settingsAction = toolsMenu->addAction(tr("&Settings"));
-    connect(settingsAction, &QAction::triggered, this, [](){
-        // Show settings dialog
+    connect(settingsAction, &QAction::triggered, this, [this](){
+        SettingsDialog *dialog = new SettingsDialog(m_settingsManager, this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        connect(dialog, &SettingsDialog::settingsApplied, this, &MainWindow::applySettingsToUI);
+        dialog->open();
     });
 
     // Help menu actions
@@ -179,7 +157,69 @@ void MainWindow::setupMenuBar()
 
 void MainWindow::setupToolBar()
 {
-    // No toolbar - removed as requested
+    // No main toolbar - panel toolbars handle this
+}
+
+void MainWindow::setupCommandLine(QVBoxLayout *layout)
+{
+    // Create a horizontal layout for the command line bar with two sections
+    QWidget *commandLineWidget = new QWidget(this);
+    QHBoxLayout *commandLineLayout = new QHBoxLayout(commandLineWidget);
+    commandLineLayout->setContentsMargins(0, 0, 0, 0);
+    commandLineLayout->setSpacing(0);
+
+    // Left section - display current directory or status
+    m_commandLineLeft = new QLabel(this);
+    m_commandLineLeft->setStyleSheet(
+        "QLabel {"
+        "  background: white;"
+        "  color: blue;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-top: none;"
+        "  border-radius: 0px;"
+        "  padding: 4px 8px;"
+        "  font-size: 13px;"
+        "}"
+    );
+    m_commandLineLeft->setText(tr("Current directory: "));
+    m_commandLineLeft->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+
+    // Right section - command input
+    m_commandLine = new QLineEdit(this);
+    m_commandLine->setPlaceholderText(tr("Type command and press Enter to execute..."));
+    m_commandLine->setStyleSheet(
+        "QLineEdit {"
+        "  background: white;"
+        "  color: blue;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-top: none;"
+        "  border-radius: 0px;"
+        "  padding: 4px 8px;"
+        "  font-size: 13px;"
+        "}"
+    );
+
+    connect(m_commandLine, &QLineEdit::returnPressed, this, [this]() {
+        QString cmd = m_commandLine->text().trimmed();
+        if (cmd.isEmpty()) return;
+
+        // Determine which panel is "active" (has focus) or default to left
+        PanelWidget *activePanel = m_leftPanel;
+        if (m_rightPanel->isVisible() && m_rightPanel->hasFocus())
+            activePanel = m_rightPanel;
+
+        QString workDir = activePanel->currentDirectory();
+
+        // Execute the command
+        QProcess::startDetached("/bin/sh", QStringList() << "-c" << cmd, workDir);
+
+        m_commandLine->deselect();
+    });
+
+    commandLineLayout->addWidget(m_commandLineLeft);
+    commandLineLayout->addWidget(m_commandLine);
+
+    layout->addWidget(commandLineWidget);
 }
 
 void MainWindow::setupStatusBar()
@@ -194,10 +234,15 @@ void MainWindow::setupConnections()
     // Connect panel navigation
     connect(m_leftPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setLeftPanelPath(path);
+        // Update left command line with new directory
+        m_commandLineLeft->setText(tr("Current directory: ") + path);
     });
 
     connect(m_rightPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setRightPanelPath(path);
+        // Update left command line with new directory (if right panel is active)
+        // For now, we'll update it on any directory change to show the current directory
+        m_commandLineLeft->setText(tr("Current directory: ") + path);
     });
 
     // Connect file operations
@@ -223,11 +268,137 @@ void MainWindow::setupSettings()
     restoreWindowState();
 }
 
+void MainWindow::applySettingsToUI()
+{
+    int menuSize = m_settingsManager->getMenuFontSize();
+    bool menuBold = m_settingsManager->getMenuFontBold();
+    int toolbarSize = m_settingsManager->getToolbarFontSize();
+    bool toolbarBold = m_settingsManager->getToolbarFontBold();
+    int fileListSize = m_settingsManager->getFileListFontSize();
+    bool fileListBold = m_settingsManager->getFileListFontBold();
+
+    // Build stylesheet with current font settings
+    setStyleSheet(
+        "QMainWindow {"
+        "  background: #ececec;"
+        "}"
+        "QMenuBar {"
+        "  background: #f5f5f5;"
+        "  border-bottom: 1px solid #ddd;"
+        "  padding: 2px 0;"
+        "  font-size: " + QString::number(menuSize) + "px;"
+        "  font-weight: " + QString(menuBold ? "bold" : "normal") + ";"
+        "}"
+        "QMenuBar::item {"
+        "  padding: 4px 12px;"
+        "  background: transparent;"
+        "}"
+        "QMenuBar::item:selected {"
+        "  background: #e0e0e0;"
+        "  border-radius: 4px;"
+        "}"
+        "QMenu {"
+        "  background: white;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-radius: 6px;"
+        "  padding: 4px;"
+        "  font-size: " + QString::number(menuSize) + "px;"
+        "  font-weight: " + QString(menuBold ? "bold" : "normal") + ";"
+        "}"
+        "QMenu::item {"
+        "  padding: 6px 30px 6px 20px;"
+        "  border-radius: 4px;"
+        "}"
+        "QMenu::item:selected {"
+        "  background: #0078d7;"
+        "  color: white;"
+        "}"
+        "QMenu::separator {"
+        "  height: 1px;"
+        "  background: #e0e0e0;"
+        "  margin: 4px 10px;"
+        "}"
+        "QStatusBar {"
+        "  background: #f5f5f5;"
+        "  border-top: 1px solid #ddd;"
+        "  font-size: 12px;"
+        "  color: #666;"
+        "}"
+        "QSplitter::handle {"
+        "  background: #d0d0d0;"
+        "  width: 20px;"
+        "}"
+        "QTreeView {"
+        "  background: white;"
+        "  border: none;"
+        "  font-size: " + QString::number(fileListSize) + "px;"
+        "  font-weight: " + QString(fileListBold ? "bold" : "normal") + ";"
+        "  outline: none;"
+        "}"
+        "QTreeView::item {"
+        "  padding: 3px 0;"
+        "  border-radius: 4px;"
+        "}"
+        "QTreeView::item:hover {"
+        "  background: #e8f0fe;"
+        "}"
+        "QHeaderView::section {"
+        "  background: #f0f0f0;"
+        "  color: #555;"
+        "  padding: 4px 8px;"
+        "  border: none;"
+        "  border-bottom: 1px solid #d0d0d0;"
+        "  border-right: 1px solid #e0e0e0;"
+        "  font-weight: normal;"
+        "  font-size: 12px;"
+        "}"
+    );
+
+    // Update command line font and styling
+    m_commandLine->setStyleSheet(
+        "QLineEdit {"
+        "  background: white;"
+        "  color: blue;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-top: none;"
+        "  border-radius: 0px;"
+        "  padding: 4px 8px;"
+        "  font-size: " + QString::number(fileListSize) + "px;"
+        "}"
+    );
+
+    // Update left command line styling
+    m_commandLineLeft->setStyleSheet(
+        "QLabel {"
+        "  background: white;"
+        "  color: blue;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-top: none;"
+        "  border-radius: 0px;"
+        "  padding: 4px 8px;"
+        "  font-size: " + QString::number(fileListSize) + "px;"
+        "}"
+    );
+
+    // Apply toolbar font via the toolbar stylesheet
+    m_leftPanel->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
+    m_rightPanel->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
+
+    // Reload colors
+    QMap<QString, QColor> colors;
+    for (const QString &key : m_settingsManager->getFileTypeKeys())
+        colors[key] = m_settingsManager->getFileTypeColor(key);
+    m_leftPanel->reloadFileColors(colors);
+    m_rightPanel->reloadFileColors(colors);
+}
+
 void MainWindow::saveWindowState()
 {
     m_settingsManager->setSetting("window/geometry", saveGeometry());
     m_settingsManager->setSetting("window/state", saveState());
     m_settingsManager->setSetting("window/splitter", m_splitter->saveState());
+    m_settingsManager->setSetting("leftPanel/header", m_leftPanel->headerState());
+    m_settingsManager->setSetting("rightPanel/header", m_rightPanel->headerState());
 }
 
 void MainWindow::restoreWindowState()
@@ -241,6 +412,12 @@ void MainWindow::restoreWindowState()
 
     QVariant splitter = m_settingsManager->getSetting("window/splitter");
     if (splitter.isValid()) m_splitter->restoreState(splitter.toByteArray());
+
+    QVariant leftHeader = m_settingsManager->getSetting("leftPanel/header");
+    if (leftHeader.isValid()) m_leftPanel->restoreHeaderState(leftHeader.toByteArray());
+
+    QVariant rightHeader = m_settingsManager->getSetting("rightPanel/header");
+    if (rightHeader.isValid()) m_rightPanel->restoreHeaderState(rightHeader.toByteArray());
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

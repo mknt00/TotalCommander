@@ -10,6 +10,9 @@
 #include <QMenu>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QLineEdit>
+#include <QVBoxLayout>
+#include <QLabel>
 
 class PanelWidget;
 class FileSystemManager;
@@ -31,17 +34,20 @@ private:
     void setupMenuBar();
     void setupToolBar();
     void setupStatusBar();
+    void setupCommandLine(QVBoxLayout *layout);
     void setupConnections();
     void setupLocalization();
     void setupComponents();
     void setupSettings();
     void saveWindowState();
     void restoreWindowState();
+    void applySettingsToUI();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
+    void syncColumnWidth(int section, int oldSize, int newSize);
 
     QSplitter *m_splitter;
     PanelWidget *m_leftPanel;
@@ -49,6 +55,9 @@ private:
     QStatusBar *m_statusBar;
     QMenuBar *m_menuBar;
     QToolBar *m_toolBar;
+    QLineEdit *m_commandLine;
+    QLabel *m_commandLineLeft;
+    bool m_syncingColumnWidth;
 
     // Core components
     FileSystemManager *m_fileSystemManager;
