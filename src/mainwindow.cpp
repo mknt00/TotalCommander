@@ -111,8 +111,8 @@ void MainWindow::setupUI()
     m_leftPanel->setDirectory(leftPath);
     m_rightPanel->setDirectory(rightPath);
 
-    // Update left command line with initial directory
-    m_commandLineLeft->setText(tr("Current directory: ") + leftPath);
+    // Update left command line with initial directories
+    m_commandLineLeft->setText(tr("Left: ") + leftPath + " | Right: " + rightPath);
 }
 
 void MainWindow::setupMenuBar()
@@ -168,7 +168,7 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
     commandLineLayout->setContentsMargins(0, 0, 0, 0);
     commandLineLayout->setSpacing(0);
 
-    // Left section - display current directory or status
+    // Left section - display left panel's current directory
     m_commandLineLeft = new QLabel(this);
     m_commandLineLeft->setStyleSheet(
         "QLabel {"
@@ -181,7 +181,7 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
         "  font-size: 13px;"
         "}"
     );
-    m_commandLineLeft->setText(tr("Current directory: "));
+    m_commandLineLeft->setText(tr("Left: ") + m_leftPanel->currentDirectory());
     m_commandLineLeft->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     // Right section - command input
@@ -235,14 +235,13 @@ void MainWindow::setupConnections()
     connect(m_leftPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setLeftPanelPath(path);
         // Update left command line with new directory
-        m_commandLineLeft->setText(tr("Current directory: ") + path);
+        m_commandLineLeft->setText(tr("Left: ") + path);
     });
 
     connect(m_rightPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setRightPanelPath(path);
-        // Update left command line with new directory (if right panel is active)
-        // For now, we'll update it on any directory change to show the current directory
-        m_commandLineLeft->setText(tr("Current directory: ") + path);
+        // Update left command line with right panel's directory
+        m_commandLineLeft->setText(tr("Left: ") + m_leftPanel->currentDirectory() + " | Right: " + path);
     });
 
     // Connect file operations
