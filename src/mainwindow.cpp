@@ -6,6 +6,7 @@
 #include "localizationmanager.h"
 #include "settingsmanager.h"
 #include "settingsdialog.h"
+#include "networkadmindialog.h"
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -19,6 +20,8 @@
 #include <QVBoxLayout>
 #include <QProcess>
 #include <QHeaderView>
+#include <QResizeEvent>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -61,12 +64,16 @@ void MainWindow::setupUI()
     centralLayout->setContentsMargins(0, 0, 0, 0);
     centralLayout->setSpacing(0);
 
-    m_splitter = new QSplitter(centralWidget);
+    m_splitter = new QSplitter(Qt::Horizontal, centralWidget);
     m_splitter->setHandleWidth(20);
+    m_splitter->setChildrenCollapsible(false);
     m_splitter->setStyleSheet(
         "QSplitter::handle {"
-        "  background: #d0d0d0;"
+        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
+        "    stop:0 #c0c0c0, stop:0.5 #e8e8e8, stop:1 #c0c0c0);"
         "  width: 20px;"
+        "  border-left: 1px solid #a0a0a0;"
+        "  border-right: 1px solid #a0a0a0;"
         "}"
     );
 
@@ -75,6 +82,10 @@ void MainWindow::setupUI()
 
     m_splitter->addWidget(m_leftPanel);
     m_splitter->addWidget(m_rightPanel);
+
+    // Equal stretch — keep panels symmetric on resize
+    m_splitter->setStretchFactor(0, 1);
+    m_splitter->setStretchFactor(1, 1);
 
     // Sync column widths between panels
     connect(m_leftPanel->headerView(), &QHeaderView::sectionResized,
@@ -101,8 +112,13 @@ void MainWindow::setupUI()
 
     setCentralWidget(centralWidget);
 
-    // Set initial splitter sizes
-    m_splitter->setSizes(QList<int>() << 300 << 300);
+    // Force center the splitter once the window is shown
+    QTimer::singleShot(0, this, [this]() {
+        int total = m_splitter->width();
+        int handle = m_splitter->handleWidth(); // 20px
+        int half = (total - handle) / 2;
+        m_splitter->setSizes({half, total - handle - half});
+    });
 
     // Set initial directories from settings or default
     QString leftPath = m_settingsManager->getLeftPanelPath();
@@ -143,6 +159,14 @@ void MainWindow::setupMenuBar()
         dialog->open();
     });
 
+    QAction *networkAction = toolsMenu->addAction(tr("&Network Tools"));
+    networkAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N));
+    connect(networkAction, &QAction::triggered, this, [this](){
+        NetworkAdminDialog *dialog = new NetworkAdminDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->show();
+    });
+
     // Help menu actions
     QAction *aboutAction = helpMenu->addAction(tr("&About"));
     connect(aboutAction, &QAction::triggered, this, [](){
@@ -165,35 +189,9 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
     commandLineLayout->setContentsMargins(0, 0, 0, 0);
     commandLineLayout->setSpacing(0);
 
-    // Left section - command input for left panel
-    m_commandLineLeft = new QLineEdit(this);
-    m_commandLineLeft->setPlaceholderText(tr("Left panel command..."));
-    m_commandLineLeft->setStyleSheet(
-        "QLineEdit {"
-        "  background: white;"
-        "  color: blue;"
-        "  border: 1px solid #d0d0d0;"
-        "  border-top: none;"
-        "  border-radius: 0px;"
-        "  padding: 4px 8px;"
-        "  font-size: 13px;"
-        "}"
-    );
-
-    // Right section - command input for right panel
-    m_commandLine = new QLineEdit(this);
-    m_commandLine->setPlaceholderText(tr("Right panel command..."));
-    m_commandLine->setStyleSheet(
-        "QLineEdit {"
-        "  background: white;"
-        "  color: blue;"
-        "  border: 1px solid #d0d0d0;"
-        "  border-top: none;"
-        "  border-radius: 0px;"
-        "  padding: 4px 8px;"
-        "  font-size: 13px;"
-        "}"
-    );
+    // Create command line widgets with unified style
+    m_commandLineLeft = createCommandLineWidget(tr("Left panel command..."));
+    m_commandLine = createCommandLineWidget(tr("Right panel command..."));
 
     connect(m_commandLineLeft, &QLineEdit::returnPressed, this, [this]() {
         QString cmd = m_commandLineLeft->text().trimmed();
@@ -225,6 +223,24 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
     commandLineLayout->addWidget(m_commandLine);
 
     layout->addWidget(commandLineWidget);
+}
+
+QLineEdit* MainWindow::createCommandLineWidget(const QString &placeholderText)
+{
+    QLineEdit *lineEdit = new QLineEdit(this);
+    lineEdit->setPlaceholderText(placeholderText);
+    lineEdit->setStyleSheet(
+        "QLineEdit {"
+        "  background: white;"
+        "  color: blue;"
+        "  border: 1px solid #d0d0d0;"
+        "  border-top: none;"
+        "  border-radius: 0px;"
+        "  padding: 4px 8px;"
+        "  font-size: 13px;"
+        "}"
+    );
+    return lineEdit;
 }
 
 void MainWindow::setupStatusBar()
@@ -356,7 +372,7 @@ void MainWindow::applySettingsToUI()
         "}"
     );
 
-    // Update command line font and styling
+    // Update command line font and styling - use same font size as defined in original code
     m_commandLine->setStyleSheet(
         "QLineEdit {"
         "  background: white;"
@@ -365,20 +381,20 @@ void MainWindow::applySettingsToUI()
         "  border-top: none;"
         "  border-radius: 0px;"
         "  padding: 4px 8px;"
-        "  font-size: " + QString::number(fileListSize) + "px;"
+        "  font-size: 13px;"
         "}"
     );
 
-    // Update left command line styling
+    // Update left command line styling - use same font size as defined in original code
     m_commandLineLeft->setStyleSheet(
-        "QLabel {"
+        "QLineEdit {"
         "  background: white;"
         "  color: blue;"
         "  border: 1px solid #d0d0d0;"
         "  border-top: none;"
         "  border-radius: 0px;"
         "  padding: 4px 8px;"
-        "  font-size: " + QString::number(fileListSize) + "px;"
+        "  font-size: 13px;"
         "}"
     );
 
@@ -426,4 +442,16 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     saveWindowState();
     QMainWindow::closeEvent(event);
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    // Keep splitter handle centered
+    if (m_splitter) {
+        int total = m_splitter->width();
+        int handle = m_splitter->handleWidth();
+        int half = (total - handle) / 2;
+        m_splitter->setSizes({half, total - handle - half});
+    }
 }

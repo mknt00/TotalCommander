@@ -445,7 +445,16 @@ void PanelWidget::unzipSelected()
 
     // Check if it's a supported archive file
     QString ext = fileInfo.suffix().toLower();
-    if (ext != "zip" && ext != "rar" && ext != "7z" && ext != "tar" && ext != "gz" && ext != "bz2") {
+    // Handle compound extensions like .tar.gz, .tar.bz2
+    QString baseName = fileInfo.completeBaseName().toLower();
+    QString compoundExt;
+    if (baseName.endsWith(".tar")) {
+        compoundExt = "tar." + ext;
+    }
+
+    bool isSupported = (ext == "zip" || ext == "rar" || ext == "7z"
+                        || ext == "tar" || compoundExt == "tar.gz" || compoundExt == "tar.bz2");
+    if (!isSupported) {
         QMessageBox::warning(this, tr("Invalid File"), tr("Selected file is not a supported archive format."));
         return;
     }
@@ -464,12 +473,29 @@ void PanelWidget::unzipSelected()
     bool success = false;
     if (ext == "zip") {
         success = extractZipArchive(filePath, targetDir);
-    } else {
-        // For other formats, we'll show a message that it's not implemented yet
-        // In a more complete implementation, we would use QuaZip or similar libraries
-        // to handle RAR, 7Z, etc. formats
-        QMessageBox::warning(this, tr("Not Implemented"), tr("Extraction for %1 format is not implemented yet.").arg(ext));
-        return;
+    } else if (ext == "rar" || ext == "7z") {
+        // Use unrar or 7z command-line tool
+        QString cmd = (ext == "rar") ? "unrar" : "7z";
+        QStringList args;
+        if (ext == "rar") {
+            args << "x" << "-o+" << "-y" << filePath << targetDir + "/";
+        } else {
+            args << "x" << "-o" + targetDir << "-y" << filePath;
+        }
+        QProcess proc;
+        proc.start(cmd, args);
+        proc.waitForFinished(-1);
+        success = (proc.exitCode() == 0);
+    } else if (ext == "tar" || compoundExt == "tar.gz" || compoundExt == "tar.bz2") {
+        // Use tar command-line tool
+        QStringList args;
+        args << "xf" << filePath << "-C" << targetDir;
+        if (compoundExt == "tar.gz") args.prepend("-z");
+        else if (compoundExt == "tar.bz2") args.prepend("-j");
+        QProcess proc;
+        proc.start("tar", args);
+        proc.waitForFinished(-1);
+        success = (proc.exitCode() == 0);
     }
 
     msgBox.close();
@@ -503,6 +529,8 @@ void PanelWidget::setupContextMenu()
     m_pasteAction->setShortcut(QKeySequence::Paste);
     m_deleteAction = m_contextMenu->addAction(tr("Delete"));
     m_deleteAction->setShortcut(QKeySequence::Delete);
+    m_renameAction = m_contextMenu->addAction(tr("Rename"));
+    m_renameAction->setShortcut(QKeySequence(Qt::Key_F2));
     m_contextMenu->addSeparator();
     m_zipAction = m_contextMenu->addAction(tr("Compress to ZIP"));
     m_unzipAction = m_contextMenu->addAction(tr("Extract"));
@@ -517,6 +545,13 @@ void PanelWidget::setupContextMenu()
     m_toggleHiddenAction = m_contextMenu->addAction(tr("Toggle Hidden Files"));
     m_refreshAction = m_contextMenu->addAction(tr("Refresh"));
 
+    // Add actions to widget so keyboard shortcuts work
+    addAction(m_copyAction);
+    addAction(m_moveAction);
+    addAction(m_pasteAction);
+    addAction(m_deleteAction);
+    addAction(m_renameAction);
+
     connect(m_openAction, &QAction::triggered, this, &PanelWidget::openSelected);
     connect(m_openWithAction, &QAction::triggered, this, &PanelWidget::openSelectedWith);
     connect(m_openInEditorAction, &QAction::triggered, this, &PanelWidget::openInEditor);
@@ -524,6 +559,7 @@ void PanelWidget::setupContextMenu()
     connect(m_moveAction, &QAction::triggered, this, &PanelWidget::moveSelected);
     connect(m_pasteAction, &QAction::triggered, this, &PanelWidget::pasteClipboard);
     connect(m_deleteAction, &QAction::triggered, this, &PanelWidget::deleteSelected);
+    connect(m_renameAction, &QAction::triggered, this, &PanelWidget::renameSelected);
     connect(m_zipAction, &QAction::triggered, this, &PanelWidget::zipSelected);
     connect(m_unzipAction, &QAction::triggered, this, &PanelWidget::unzipSelected);
     connect(m_createDirAction, &QAction::triggered, this, &PanelWidget::createDirectory);
@@ -613,14 +649,17 @@ void PanelWidget::onContextMenuRequested(const QPoint &point)
     // Enable/disable ZIP action based on whether we have selected files/directories
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     m_zipAction->setEnabled(!selected.isEmpty());
-    
+    m_renameAction->setEnabled(selected.size() == 1);
+
     // Enable/disable UNZIP action based on whether selected file is an archive
     bool isArchive = false;
     if (!selected.isEmpty()) {
         QString filePath = m_fileModel->filePath(selected.first());
         QFileInfo fileInfo(filePath);
         QString ext = fileInfo.suffix().toLower();
-        isArchive = (ext == "zip" || ext == "rar" || ext == "7z" || ext == "tar" || ext == "gz" || ext == "bz2");
+        QString baseName = fileInfo.completeBaseName().toLower();
+        bool isCompoundTar = (baseName.endsWith(".tar") && (ext == "gz" || ext == "bz2"));
+        isArchive = (ext == "zip" || ext == "rar" || ext == "7z" || ext == "tar" || isCompoundTar);
     }
     m_unzipAction->setEnabled(isArchive);
     
@@ -776,6 +815,23 @@ void PanelWidget::deleteSelected()
     refreshDirectory();
 }
 
+void PanelWidget::renameSelected()
+{
+    QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
+    if (selected.isEmpty()) return;
+    QString oldPath = m_fileModel->filePath(selected.first());
+    QFileInfo fi(oldPath);
+    bool ok;
+    QString newName = QInputDialog::getText(this, tr("Rename"), tr("New name:"), QLineEdit::Normal, fi.fileName(), &ok);
+    if (!ok || newName.isEmpty() || newName == fi.fileName()) return;
+    QString newPath = fi.absolutePath() + "/" + newName;
+    if (QFile::rename(oldPath, newPath)) {
+        refreshDirectory();
+    } else {
+        QMessageBox::warning(this, tr("Error"), tr("Failed to rename \"%1\".").arg(fi.fileName()));
+    }
+}
+
 void PanelWidget::onFilesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action)
 {
     bool isMove = (action == Qt::MoveAction);
@@ -876,9 +932,13 @@ void PanelWidget::toggleHiddenFiles()
 {
     m_showHiddenFiles = !m_showHiddenFiles;
     m_fileModel->setFilter(m_showHiddenFiles
-        ? QDir::AllEntries | QDir::NoDotAndDotDot
-        : QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
-    refreshDirectory();
+        ? QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden
+        : QDir::AllEntries | QDir::NoDotAndDotDot);
+    // Force filter refresh by resetting root path
+    QString path = currentDirectory();
+    m_fileModel->setRootPath("");
+    m_fileModel->setRootPath(path);
+    m_fileView->setRootIndex(m_fileModel->index(path));
 }
 
 void PanelWidget::addNavigationHistory(const QString &path)

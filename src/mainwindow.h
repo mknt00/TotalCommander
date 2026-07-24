@@ -36,6 +36,7 @@ private:
     void setupStatusBar();
     void setupCommandLine(QVBoxLayout *layout);
     void setupConnections();
+    QLineEdit* createCommandLineWidget(const QString &placeholderText);
     void setupLocalization();
     void setupComponents();
     void setupSettings();
@@ -45,6 +46,7 @@ private:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void syncColumnWidth(int section, int oldSize, int newSize);

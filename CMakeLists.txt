@@ -26,6 +26,7 @@ qt6_add_executable(TotalCommander
     src/texteditorwindow.cpp
     src/largefileviewer.cpp
     src/markdownrenderer.cpp
+    src/networkadmindialog.cpp
     resources/icons/icons.qrc
 )
 

@@ -82,6 +82,7 @@ private slots:
     void moveSelected();
     void pasteClipboard();
     void deleteSelected();
+    void renameSelected();
     void createDirectory();
     void refreshDirectory();
     void sortByName();
@@ -130,6 +131,7 @@ private:
     QAction *m_moveAction;
     QAction *m_pasteAction;
     QAction *m_deleteAction;
+    QAction *m_renameAction;
     QAction *m_createDirAction;
     QAction *m_refreshAction;
     QAction *m_sortByNameAction;
