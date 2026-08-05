@@ -7,6 +7,17 @@
 #include "settingsmanager.h"
 #include "settingsdialog.h"
 #include "networkadmindialog.h"
+#include "filesearchdialog.h"
+#include "syncdialog.h"
+#include "batchrenamedialog.h"
+#include "diffdialog.h"
+#include "checksumdialog.h"
+#include "processdialog.h"
+#include "terminalwidget.h"
+#include "splitmergedialog.h"
+#include "permissiondialog.h"
+#include "systeminfodialog.h"
+#include "bookmarkmanager.h"
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -149,6 +160,23 @@ void MainWindow::setupMenuBar()
 
     // View menu actions
     QAction *refreshAction = viewMenu->addAction(tr("&Refresh"));
+    viewMenu->addSeparator();
+    QAction *darkModeAction = viewMenu->addAction(tr("&Dark Mode"));
+    darkModeAction->setCheckable(true);
+    darkModeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
+    connect(darkModeAction, &QAction::triggered, this, [this](bool checked){
+        if (checked) {
+            qApp->setStyleSheet("QMainWindow, QWidget { background: #2d2d2d; color: #eeeeee; }"
+                                "QMenuBar, QMenu { background: #3d3d3d; color: #eeeeee; }"
+                                "QTreeView { background: #1e1e1e; color: #eeeeee; }"
+                                "QHeaderView::section { background: #3d3d3d; color: #eeeeee; }"
+                                "QLineEdit { background: #3d3d3d; color: #eeeeee; }"
+                                "QToolBar { background: #3d3d3d; }"
+                                "QSplitter::handle { background: #555; }");
+        } else {
+            qApp->setStyleSheet("");
+        }
+    });
 
     // Tools menu actions
     QAction *settingsAction = toolsMenu->addAction(tr("&Settings"));
@@ -159,18 +187,120 @@ void MainWindow::setupMenuBar()
         dialog->open();
     });
 
+    toolsMenu->addSeparator();
+
+    QAction *searchAction = toolsMenu->addAction(tr("&Search Files..."));
+    searchAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
+    connect(searchAction, &QAction::triggered, this, [this](){
+        FileSearchDialog *dlg = new FileSearchDialog(
+            m_leftPanel->currentDirectory(), this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *syncAction = toolsMenu->addAction(tr("&Sync Directories..."));
+    connect(syncAction, &QAction::triggered, this, [this](){
+        SyncDialog *dlg = new SyncDialog(
+            m_leftPanel->currentDirectory(),
+            m_rightPanel->currentDirectory(), this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *diffAction = toolsMenu->addAction(tr("&Compare Files..."));
+    connect(diffAction, &QAction::triggered, this, [this](){
+        // Use selected files from both panels if available
+        QString left = m_leftPanel->currentDirectory() + "/";
+        QString right = m_rightPanel->currentDirectory() + "/";
+        DiffDialog *dlg = new DiffDialog(left, right, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *checksumAction = toolsMenu->addAction(tr("&Checksum..."));
+    connect(checksumAction, &QAction::triggered, this, [this](){
+        // Get selected file from active panel
+        QStringList files; // Will be populated from selection
+        ChecksumDialog *dlg = new ChecksumDialog(files, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    toolsMenu->addSeparator();
+
+    QAction *batchRenameAction = toolsMenu->addAction(tr("&Batch Rename..."));
+    batchRenameAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
+    connect(batchRenameAction, &QAction::triggered, this, [this](){
+        QStringList files; // Will be populated from selection
+        BatchRenameDialog *dlg = new BatchRenameDialog(files, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *splitAction = toolsMenu->addAction(tr("Split / &Merge..."));
+    connect(splitAction, &QAction::triggered, this, [this](){
+        SplitMergeDialog *dlg = new SplitMergeDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *permAction = toolsMenu->addAction(tr("&Permissions..."));
+    connect(permAction, &QAction::triggered, this, [this](){
+        QString file = m_leftPanel->currentDirectory();
+        PermissionDialog *dlg = new PermissionDialog(file, this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    toolsMenu->addSeparator();
+
+    QAction *processAction = toolsMenu->addAction(tr("&Process Manager"));
+    processAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_P));
+    connect(processAction, &QAction::triggered, this, [this](){
+        ProcessDialog *dlg = new ProcessDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    QAction *sysInfoAction = toolsMenu->addAction(tr("System &Info"));
+    connect(sysInfoAction, &QAction::triggered, this, [this](){
+        SystemInfoDialog *dlg = new SystemInfoDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
     QAction *networkAction = toolsMenu->addAction(tr("&Network Tools"));
     networkAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N));
     connect(networkAction, &QAction::triggered, this, [this](){
-        NetworkAdminDialog *dialog = new NetworkAdminDialog(this);
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->show();
+        NetworkAdminDialog *dlg = new NetworkAdminDialog(this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
     });
+
+    toolsMenu->addSeparator();
+    QAction *terminalAction = toolsMenu->addAction(tr("&Terminal"));
+    terminalAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_T));
+    connect(terminalAction, &QAction::triggered, this, [this](){
+        QDialog *dlg = new QDialog(this);
+        dlg->setWindowTitle(tr("Terminal"));
+        dlg->setMinimumSize(600, 400);
+        QVBoxLayout *layout = new QVBoxLayout(dlg);
+        TerminalWidget *term = new TerminalWidget(dlg);
+        term->setWorkingDirectory(m_leftPanel->currentDirectory());
+        layout->addWidget(term);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
+    });
+
+    // Bookmarks menu
+    QMenu *bookmarkMenu = m_menuBar->addMenu(tr("&Bookmarks"));
+    // BookmarkManager will be initialized in setupConnections
 
     // Help menu actions
     QAction *aboutAction = helpMenu->addAction(tr("&About"));
     connect(aboutAction, &QAction::triggered, this, [](){
-        // Show about dialog
+        QMessageBox::about(nullptr, tr("About Total Commander"),
+            tr("Total Commander for Linux\nVersion 1.0.0\n\nA dual-panel file manager."));
     });
 
     setMenuBar(m_menuBar);

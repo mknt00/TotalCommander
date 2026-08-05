@@ -27,6 +27,17 @@ qt6_add_executable(TotalCommander
     src/largefileviewer.cpp
     src/markdownrenderer.cpp
     src/networkadmindialog.cpp
+    src/filesearchdialog.cpp
+    src/syncdialog.cpp
+    src/batchrenamedialog.cpp
+    src/diffdialog.cpp
+    src/checksumdialog.cpp
+    src/processdialog.cpp
+    src/terminalwidget.cpp
+    src/splitmergedialog.cpp
+    src/permissiondialog.cpp
+    src/systeminfodialog.cpp
+    src/bookmarkmanager.cpp
     resources/icons/icons.qrc
 )
 

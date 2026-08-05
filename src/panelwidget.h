@@ -73,6 +73,9 @@ signals:
     void directoryChanged(const QString &path);
     void fileActivated(const QString &path);
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private slots:
     void onDirectoryChanged(const QString &path);
     void onItemActivated(const QModelIndex &index);
@@ -121,9 +124,11 @@ private:
     void updateNavButtonState();
     bool extractZipArchive(const QString &archivePath, const QString &targetDir);
     void addDirectoryToZip(class QuaZip &zip, const QString &dirPath, const QString &basePath);
+    QModelIndex mapToSource(const QModelIndex &proxyIndex) const;
 
     DragDropTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
+    class QSortFilterProxyModel *m_proxyModel;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
     QMenu *m_contextMenu;

@@ -35,6 +35,7 @@
 #include <QMimeData>
 #include <QDrag>
 #include <QAbstractItemView>
+#include <QSortFilterProxyModel>
 
 // ============================================================
 // DragDropTreeView — supports internal and cross-panel drag-drop
@@ -172,6 +173,39 @@ public:
     }
 };
 
+// Proxy model that always sorts directories first, then files
+class DirFirstProxyModel : public QSortFilterProxyModel
+{
+public:
+    DirFirstProxyModel(QObject *parent = nullptr) : QSortFilterProxyModel(parent) {}
+
+protected:
+    bool lessThan(const QModelIndex &left, const QModelIndex &right) const override
+    {
+        QFileSystemModel *fsModel = qobject_cast<QFileSystemModel *>(sourceModel());
+        if (!fsModel) return QSortFilterProxyModel::lessThan(left, right);
+
+        QFileInfo leftInfo  = fsModel->fileInfo(left);
+        QFileInfo rightInfo = fsModel->fileInfo(right);
+
+        bool leftIsDir  = leftInfo.isDir();
+        bool rightIsDir = rightInfo.isDir();
+
+        // Directories always come before files
+        if (leftIsDir && !rightIsDir) return sortOrder() == Qt::AscendingOrder;
+        if (!leftIsDir && rightIsDir) return sortOrder() != Qt::AscendingOrder;
+
+        // Both are same type — compare by the active sort column
+        if (leftIsDir && rightIsDir) {
+            // Both directories: sort by name alphabetically
+            return QString::compare(leftInfo.fileName(), rightInfo.fileName(), Qt::CaseInsensitive) < 0;
+        }
+
+        // Both files: use default sorting behavior
+        return QSortFilterProxyModel::lessThan(left, right);
+    }
+};
+
 // Model with icon provider + foreground colors + permissions column
 class ColoredFSModel : public QFileSystemModel
 {
@@ -235,7 +269,7 @@ PanelWidget::PanelWidget(QWidget *parent)
     // Set initial directory to home
     QString home = QDir::homePath();
     m_fileModel->setRootPath(home);
-    m_fileView->setRootIndex(m_fileModel->index(home));
+    m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(home)));
     m_pathEdit->setText(home);
     m_navigationBackHistory.push(home);
 }
@@ -249,9 +283,14 @@ void PanelWidget::setupUI()
     m_fileModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
     m_fileModel->setResolveSymlinks(true);
 
+    // Proxy model to keep directories always sorted at top
+    m_proxyModel = new DirFirstProxyModel(this);
+    m_proxyModel->setSourceModel(m_fileModel);
+    m_proxyModel->setSortCaseSensitivity(Qt::CaseInsensitive);
+
     m_fileView = new DragDropTreeView(this);
-    m_fileView->setModel(m_fileModel);
-    m_fileView->setRootIndex(m_fileModel->index(QDir::homePath()));
+    m_fileView->setModel(m_proxyModel);
+    m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(QDir::homePath())));
     m_fileView->setContextMenuPolicy(Qt::CustomContextMenu);
     m_fileView->setHeaderHidden(false);
     m_fileView->setSortingEnabled(true);
@@ -332,8 +371,44 @@ void PanelWidget::setupFileColorCoding()
     m_fileTypeColors["file"] = QColor(0, 0, 0);
 }
 
+bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_fileView && event->type() == QEvent::KeyPress) {
+        QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+        if (keyEvent->matches(QKeySequence::Copy)) {
+            copySelected();
+            return true;
+        }
+        if (keyEvent->matches(QKeySequence::Cut)) {
+            moveSelected();
+            return true;
+        }
+        if (keyEvent->matches(QKeySequence::Paste)) {
+            pasteClipboard();
+            return true;
+        }
+        if (keyEvent->matches(QKeySequence::Delete)) {
+            deleteSelected();
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_F2) {
+            renameSelected();
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
+            QModelIndex idx = m_fileView->currentIndex();
+            if (idx.isValid()) onItemDoubleClicked(idx);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 void PanelWidget::setupConnections()
 {
+    // Install event filter to intercept keyboard events from QTreeView
+    m_fileView->installEventFilter(this);
+
     connect(m_fileView, &QTreeView::doubleClicked, this, &PanelWidget::onItemDoubleClicked);
     connect(m_pathEdit, &QLineEdit::returnPressed, this, [=]() {
         onDirectoryChanged(m_pathEdit->text());
@@ -356,7 +431,7 @@ void PanelWidget::zipSelected()
 
     QStringList filePaths;
     for (const QModelIndex &idx : selected) {
-        filePaths.append(m_fileModel->filePath(idx));
+        filePaths.append(m_fileModel->filePath(mapToSource(idx)));
     }
 
     QString zipFileName = QFileDialog::getSaveFileName(this, tr("Save ZIP File"), targetDir, tr("ZIP Files (*.zip)"));
@@ -440,7 +515,7 @@ void PanelWidget::unzipSelected()
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     if (selected.isEmpty()) return;
 
-    QString filePath = m_fileModel->filePath(selected.first());
+    QString filePath = m_fileModel->filePath(mapToSource(selected.first()));
     QFileInfo fileInfo(filePath);
 
     // Check if it's a supported archive file
@@ -545,12 +620,17 @@ void PanelWidget::setupContextMenu()
     m_toggleHiddenAction = m_contextMenu->addAction(tr("Toggle Hidden Files"));
     m_refreshAction = m_contextMenu->addAction(tr("Refresh"));
 
-    // Add actions to widget so keyboard shortcuts work
+    // Add actions to widget AND tree view so keyboard shortcuts work
     addAction(m_copyAction);
     addAction(m_moveAction);
     addAction(m_pasteAction);
     addAction(m_deleteAction);
     addAction(m_renameAction);
+    m_fileView->addAction(m_copyAction);
+    m_fileView->addAction(m_moveAction);
+    m_fileView->addAction(m_pasteAction);
+    m_fileView->addAction(m_deleteAction);
+    m_fileView->addAction(m_renameAction);
 
     connect(m_openAction, &QAction::triggered, this, &PanelWidget::openSelected);
     connect(m_openWithAction, &QAction::triggered, this, &PanelWidget::openSelectedWith);
@@ -625,11 +705,12 @@ void PanelWidget::onDirectoryChanged(const QString &path)
 
 void PanelWidget::onItemDoubleClicked(const QModelIndex &index)
 {
-    QString path = m_fileModel->filePath(index);
-    if (m_fileModel->isDir(index)) {
+    QModelIndex src = mapToSource(index);
+    QString path = m_fileModel->filePath(src);
+    if (m_fileModel->isDir(src)) {
         addNavigationHistory(path);
         m_fileModel->setRootPath(path);
-        m_fileView->setRootIndex(m_fileModel->index(path));
+        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
         m_pathEdit->setText(path);
         emit directoryChanged(path);
         updateNavButtonState();
@@ -642,10 +723,11 @@ void PanelWidget::onItemActivated(const QModelIndex &) {}
 void PanelWidget::onContextMenuRequested(const QPoint &point)
 {
     QModelIndex idx = m_fileView->indexAt(point);
-    m_openAction->setEnabled(idx.isValid() && !m_fileModel->isDir(idx));
-    m_openWithAction->setEnabled(idx.isValid() && !m_fileModel->isDir(idx));
-    m_openInEditorAction->setEnabled(idx.isValid() && !m_fileModel->isDir(idx));
-    
+    QModelIndex srcIdx = mapToSource(idx);
+    m_openAction->setEnabled(idx.isValid() && !m_fileModel->isDir(srcIdx));
+    m_openWithAction->setEnabled(idx.isValid() && !m_fileModel->isDir(srcIdx));
+    m_openInEditorAction->setEnabled(idx.isValid() && !m_fileModel->isDir(srcIdx));
+
     // Enable/disable ZIP action based on whether we have selected files/directories
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     m_zipAction->setEnabled(!selected.isEmpty());
@@ -654,7 +736,8 @@ void PanelWidget::onContextMenuRequested(const QPoint &point)
     // Enable/disable UNZIP action based on whether selected file is an archive
     bool isArchive = false;
     if (!selected.isEmpty()) {
-        QString filePath = m_fileModel->filePath(selected.first());
+        QModelIndex srcSel = mapToSource(selected.first());
+        QString filePath = m_fileModel->filePath(srcSel);
         QFileInfo fileInfo(filePath);
         QString ext = fileInfo.suffix().toLower();
         QString baseName = fileInfo.completeBaseName().toLower();
@@ -670,7 +753,7 @@ void PanelWidget::openSelected()
 {
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     if (selected.isEmpty()) return;
-    QString path = m_fileModel->filePath(selected.first());
+    QString path = m_fileModel->filePath(mapToSource(selected.first()));
     QProcess::startDetached("xdg-open", {path});
 }
 
@@ -678,7 +761,7 @@ void PanelWidget::openSelectedWith()
 {
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     if (selected.isEmpty()) return;
-    QString filePath = m_fileModel->filePath(selected.first());
+    QString filePath = m_fileModel->filePath(mapToSource(selected.first()));
     QString program = QFileDialog::getOpenFileName(this, tr("Choose program"));
     if (!program.isEmpty())
         QProcess::startDetached(program, {filePath});
@@ -688,7 +771,7 @@ void PanelWidget::openInEditor()
 {
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     if (selected.isEmpty()) return;
-    QString filePath = m_fileModel->filePath(selected.first());
+    QString filePath = m_fileModel->filePath(mapToSource(selected.first()));
     TextEditorWindow *editor = new TextEditorWindow(filePath);
     editor->setAttribute(Qt::WA_DeleteOnClose);
     editor->show();
@@ -697,7 +780,12 @@ void PanelWidget::openInEditor()
 QFileInfo PanelWidget::getFileInfoForIndex(const QModelIndex &index) const
 {
     if (!index.isValid()) return QFileInfo();
-    return m_fileModel->fileInfo(index);
+    return m_fileModel->fileInfo(mapToSource(index));
+}
+
+QModelIndex PanelWidget::mapToSource(const QModelIndex &proxyIndex) const
+{
+    return m_proxyModel ? m_proxyModel->mapToSource(proxyIndex) : proxyIndex;
 }
 
 void PanelWidget::copySelected()
@@ -707,13 +795,15 @@ void PanelWidget::copySelected()
     m_clipboardPaths.clear();
     m_cutMode = false;
     for (const QModelIndex &idx : selected)
-        m_clipboardPaths.append(m_fileModel->filePath(idx));
+        m_clipboardPaths.append(m_fileModel->filePath(mapToSource(idx)));
     QClipboard *clipboard = QApplication::clipboard();
     QMimeData *mimeData = new QMimeData();
     QList<QUrl> urls;
     for (const QString &path : m_clipboardPaths)
         urls.append(QUrl::fromLocalFile(path));
     mimeData->setUrls(urls);
+    // Store cut-mode flag in custom MIME type for cross-panel paste
+    mimeData->setData("application/x-totalcommander-cut", "0");
     clipboard->setMimeData(mimeData);
 }
 
@@ -724,13 +814,15 @@ void PanelWidget::moveSelected()
     m_clipboardPaths.clear();
     m_cutMode = true;
     for (const QModelIndex &idx : selected)
-        m_clipboardPaths.append(m_fileModel->filePath(idx));
+        m_clipboardPaths.append(m_fileModel->filePath(mapToSource(idx)));
     QClipboard *clipboard = QApplication::clipboard();
     QMimeData *mimeData = new QMimeData();
     QList<QUrl> urls;
     for (const QString &path : m_clipboardPaths)
         urls.append(QUrl::fromLocalFile(path));
     mimeData->setUrls(urls);
+    // Store cut-mode flag — "1" so the other panel knows this is a cut operation
+    mimeData->setData("application/x-totalcommander-cut", "1");
     clipboard->setMimeData(mimeData);
 }
 
@@ -749,19 +841,43 @@ void PanelWidget::pasteClipboard()
     }
     if (m_clipboardPaths.isEmpty()) return;
 
+    // Check if we're in cut mode — either local flag or clipboard custom MIME type
+    bool isCutOp = false;
+    if (!m_clipboardPaths.isEmpty()) {
+        QClipboard *clipboard = QApplication::clipboard();
+        const QMimeData *mimeData = clipboard->mimeData();
+        if (mimeData && mimeData->hasFormat("application/x-totalcommander-cut")) {
+            isCutOp = mimeData->data("application/x-totalcommander-cut") == "1";
+        }
+    }
+    isCutOp = isCutOp || m_cutMode;
+
     QString destDir = currentDirectory();
+    int copied = 0;
     for (const QString &srcPath : m_clipboardPaths) {
         QFileInfo fi(srcPath);
         QString destPath = QDir(destDir).absoluteFilePath(fi.fileName());
-        if (m_cutMode) {
-            if (fi.isDir()) { QDir dir(srcPath); QDir().mkpath(destPath); copyDirRecursive(srcPath, destPath); dir.removeRecursively(); }
-            else { QFile::rename(srcPath, destPath); }
+        if (isCutOp) {
+            // Cut operation: copy to dest, then move original to trash
+            if (fi.isDir()) {
+                QDir().mkpath(destPath);
+                copyDirRecursive(srcPath, destPath);
+                QFile::moveToTrash(srcPath);
+                if (QDir(srcPath).exists())
+                    QDir(srcPath).removeRecursively();
+            } else {
+                if (QFile::copy(srcPath, destPath)) {
+                    QFile::moveToTrash(srcPath);
+                    copied++;
+                }
+            }
         } else {
+            // Copy operation
             if (fi.isDir()) { QDir().mkpath(destPath); copyDirRecursive(srcPath, destPath); }
-            else { QFile::copy(srcPath, destPath); }
+            else if (QFile::copy(srcPath, destPath)) { copied++; }
         }
     }
-    if (m_cutMode) { m_clipboardPaths.clear(); m_cutMode = false; }
+    if (m_cutMode || isCutOp) { m_clipboardPaths.clear(); m_cutMode = false; }
     refreshDirectory();
 }
 
@@ -784,33 +900,35 @@ void PanelWidget::deleteSelected()
     QStringList paths;
     int dirCount = 0, fileCount = 0;
     for (const QModelIndex &idx : selected) {
-        QString path = m_fileModel->filePath(idx);
+        QString path = m_fileModel->filePath(mapToSource(idx));
         paths.append(path);
         if (QFileInfo(path).isDir()) dirCount++; else fileCount++;
     }
     QString msg;
     if (paths.size() == 1) {
         QFileInfo fi(paths[0]);
-        msg = tr("Are you sure you want to delete \"%1\"?").arg(fi.fileName());
-        if (fi.isDir()) msg += tr("\n\nThis will permanently delete this folder and all its contents.");
+        msg = tr("Are you sure you want to move \"%1\" to trash?").arg(fi.fileName());
+        if (fi.isDir()) msg += tr("\n\nThis will move this folder and all its contents to trash.");
     } else {
-        msg = tr("Are you sure you want to delete %1 item(s)?").arg(paths.size());
+        msg = tr("Are you sure you want to move %1 item(s) to trash?").arg(paths.size());
         if (dirCount > 0) msg += tr("\n%1 folder(s)").arg(dirCount);
         if (fileCount > 0) msg += tr("\n%1 file(s)").arg(fileCount);
-        msg += tr("\n\nThis action cannot be undone.");
     }
     QMessageBox msgBox(this);
-    msgBox.setWindowTitle(tr("Delete"));
+    msgBox.setWindowTitle(tr("Move to Trash"));
     msgBox.setText(msg);
-    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setIcon(QMessageBox::Question);
     msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
     msgBox.setDefaultButton(QMessageBox::No);
-    msgBox.button(QMessageBox::Yes)->setText(tr("Delete"));
+    msgBox.button(QMessageBox::Yes)->setText(tr("Move to Trash"));
     if (msgBox.exec() != QMessageBox::Yes) return;
     for (const QString &path : paths) {
         QFileInfo fi(path);
-        if (fi.isDir()) QDir(path).removeRecursively();
-        else QFile::remove(path);
+        if (!QFile::moveToTrash(path)) {
+            // Fallback: if trash fails, permanent delete
+            if (fi.isDir()) QDir(path).removeRecursively();
+            else QFile::remove(path);
+        }
     }
     refreshDirectory();
 }
@@ -819,7 +937,7 @@ void PanelWidget::renameSelected()
 {
     QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
     if (selected.isEmpty()) return;
-    QString oldPath = m_fileModel->filePath(selected.first());
+    QString oldPath = m_fileModel->filePath(mapToSource(selected.first()));
     QFileInfo fi(oldPath);
     bool ok;
     QString newName = QInputDialog::getText(this, tr("Rename"), tr("New name:"), QLineEdit::Normal, fi.fileName(), &ok);
@@ -879,7 +997,7 @@ void PanelWidget::refreshDirectory()
 {
     QString currentPath = currentDirectory();
     m_fileModel->setRootPath(currentPath);
-    m_fileView->setRootIndex(m_fileModel->index(currentPath));
+    m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(currentPath)));
 }
 
 void PanelWidget::navigateBack()
@@ -896,7 +1014,7 @@ void PanelWidget::navigateBack()
         // Navigate to parent directory
         m_navigationBackHistory.push(parentPath);
         m_fileModel->setRootPath(parentPath);
-        m_fileView->setRootIndex(m_fileModel->index(parentPath));
+        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(parentPath)));
         m_pathEdit->setText(parentPath);
         emit directoryChanged(parentPath);
         updateNavButtonState();
@@ -910,7 +1028,7 @@ void PanelWidget::navigateForward()
     m_navigationBackHistory.push(currentDirectory());
     QString path = m_navigationForwardHistory.pop();
     m_fileModel->setRootPath(path);
-    m_fileView->setRootIndex(m_fileModel->index(path));
+    m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
     m_pathEdit->setText(path);
     emit directoryChanged(path);
     updateNavButtonState();
@@ -938,7 +1056,7 @@ void PanelWidget::toggleHiddenFiles()
     QString path = currentDirectory();
     m_fileModel->setRootPath("");
     m_fileModel->setRootPath(path);
-    m_fileView->setRootIndex(m_fileModel->index(path));
+    m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
 }
 
 void PanelWidget::addNavigationHistory(const QString &path)
@@ -958,7 +1076,7 @@ void PanelWidget::setDirectory(const QString &path)
     QDir dir(path);
     if (dir.exists()) {
         m_fileModel->setRootPath(path);
-        m_fileView->setRootIndex(m_fileModel->index(path));
+        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
         m_pathEdit->setText(path);
         emit directoryChanged(path);
         updateNavButtonState();
