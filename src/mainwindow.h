@@ -43,6 +43,8 @@ private:
     void saveWindowState();
     void restoreWindowState();
     void applySettingsToUI();
+    PanelWidget *activePanel();
+    void activateNextPanel();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -54,6 +56,7 @@ private:
     QSplitter *m_splitter;
     PanelWidget *m_leftPanel;
     PanelWidget *m_rightPanel;
+    PanelWidget *m_activePanel;
     QStatusBar *m_statusBar;
     QMenuBar *m_menuBar;
     QToolBar *m_toolBar;

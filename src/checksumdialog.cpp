@@ -5,6 +5,8 @@
 #include <QMessageBox>
 #include <QLineEdit>
 #include <QFileInfo>
+#include <QApplication>
+#include <QProgressDialog>
 
 ChecksumDialog::ChecksumDialog(const QStringList &files, QWidget *parent)
     : QDialog(parent), m_files(files)
@@ -61,19 +63,47 @@ void ChecksumDialog::calculate()
     default: hashAlgo = QCryptographicHash::Sha512; break;
     }
 
-    for (const QString &filePath : m_files) {
-        QFile file(filePath);
+    // Progress dialog for potentially large files
+    QProgressDialog progress(tr("Calculating checksums..."), tr("Cancel"), 0, m_files.size(), this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(300);
+
+    for (int i = 0; i < m_files.size(); ++i) {
+        if (progress.wasCanceled()) break;
+        progress.setValue(i + 1);
+        progress.setLabelText(tr("Hashing: %1").arg(QFileInfo(m_files[i]).fileName()));
+        QApplication::processEvents();
+
+        QFile file(m_files[i]);
         if (!file.open(QIODevice::ReadOnly)) continue;
         QCryptographicHash hash(hashAlgo);
-        hash.addData(&file);
+        // Hash in chunks so large files don't block UI; report progress
+        QByteArray buf;
+        buf.resize(1024 * 1024);
+        qint64 sz = file.size();
+        qint64 readTotal = 0;
+        while (!file.atEnd()) {
+            qint64 n = file.read(buf.data(), buf.size());
+            if (n <= 0) break;
+            hash.addData(buf.constData(), n);
+            readTotal += n;
+            if (progress.wasCanceled()) break;
+            // Throttle event processing
+            if ((readTotal / (1024*1024)) % 8 == 0) {
+                QApplication::processEvents();
+                if (progress.wasCanceled()) break;
+            }
+        }
+        Q_UNUSED(sz);
         QString checksum = hash.result().toHex();
 
         int row = m_table->rowCount();
         m_table->insertRow(row);
-        m_table->setItem(row, 0, new QTableWidgetItem(QFileInfo(filePath).fileName()));
+        m_table->setItem(row, 0, new QTableWidgetItem(QFileInfo(m_files[i]).fileName()));
         m_table->setItem(row, 1, new QTableWidgetItem(checksum));
         m_table->setItem(row, 2, new QTableWidgetItem(tr("OK")));
     }
+    progress.close();
     m_statusLabel->setText(tr("Calculated %1 checksums.").arg(m_table->rowCount()));
 }
 

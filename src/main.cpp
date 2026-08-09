@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "thememanager.h"
 #include <QApplication>
 #include <QDir>
 #include <QStandardPaths>
@@ -16,6 +17,9 @@ int main(int argc, char *argv[])
 
     // Set application icon
     app.setWindowIcon(QIcon(":/icons/app_icon.png"));
+
+    // Initialize theme
+    ThemeManager::instance()->loadSettings();
 
     MainWindow window;
     window.show();

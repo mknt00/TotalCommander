@@ -249,13 +249,29 @@ bool SearchWorker::matches(const QFileInfo &fi)
         }
         if (!re.exactMatch(fi.fileName())) return false;
     }
-    // Content match
+    // Content match — read in chunks to avoid loading huge files into memory
     if (!m_contentPattern.isEmpty()) {
         QFile f(fi.filePath());
         if (f.open(QIODevice::ReadOnly)) {
-            QString content = QString::fromUtf8(f.readAll());
-            if (!content.contains(m_contentPattern, m_caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive))
-                return false;
+            QByteArray searchTerm = m_contentPattern.toUtf8();
+            QByteArray buf;
+            buf.resize(1024 * 1024); // 1 MB chunks
+            QByteArray overlap; // keep a bit of previous chunk for cross-boundary matches
+            bool found = false;
+            qint64 n;
+            while ((n = f.read(buf.data(), buf.size())) > 0) {
+                QByteArray chunk = buf.left(n);
+                QByteArray combined = overlap + chunk;
+                if (m_caseSensitive) {
+                    if (combined.contains(searchTerm)) { found = true; break; }
+                } else {
+                    if (combined.toLower().contains(searchTerm.toLower())) { found = true; break; }
+                }
+                // Keep the tail (searchTerm length) for cross-boundary matches
+                overlap = chunk.right(qMin<qint64>(chunk.size(), searchTerm.size()));
+                if (m_stop) break;
+            }
+            if (!found) return false;
         } else return false;
     }
     // Size filter

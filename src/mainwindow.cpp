@@ -18,6 +18,7 @@
 #include "permissiondialog.h"
 #include "systeminfodialog.h"
 #include "bookmarkmanager.h"
+#include "thememanager.h"
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -153,29 +154,39 @@ void MainWindow::setupMenuBar()
     exitAction->setShortcut(QKeySequence::Quit);
     connect(exitAction, &QAction::triggered, qApp, &QApplication::quit);
 
-    // Edit menu actions
+    // Edit menu actions — connect to active panel's operations
     QAction *copyAction = editMenu->addAction(tr("&Copy"));
+    copyAction->setShortcut(QKeySequence::Copy);
+    connect(copyAction, &QAction::triggered, this, [this](){ activePanel()->copySelected(); });
+
     QAction *cutAction = editMenu->addAction(tr("&Cut"));
+    cutAction->setShortcut(QKeySequence::Cut);
+    connect(cutAction, &QAction::triggered, this, [this](){ activePanel()->moveSelected(); });
+
     QAction *pasteAction = editMenu->addAction(tr("&Paste"));
+    pasteAction->setShortcut(QKeySequence::Paste);
+    connect(pasteAction, &QAction::triggered, this, [this](){ activePanel()->pasteClipboard(); });
+
+    QAction *selectAllAction = editMenu->addAction(tr("Select &All"));
+    selectAllAction->setShortcut(QKeySequence::SelectAll);
+    connect(selectAllAction, &QAction::triggered, this, [this](){ activePanel()->selectAllFiles(); });
 
     // View menu actions
     QAction *refreshAction = viewMenu->addAction(tr("&Refresh"));
+    refreshAction->setShortcut(QKeySequence::Refresh);
+    connect(refreshAction, &QAction::triggered, this, [this](){ activePanel()->refreshDirectory(); });
+
+    // Switch panel action (Tab)
+    QAction *switchPanelAction = viewMenu->addAction(tr("Switch &Panel"));
+    switchPanelAction->setShortcut(QKeySequence(Qt::Key_Tab));
+    connect(switchPanelAction, &QAction::triggered, this, &MainWindow::activateNextPanel);
     viewMenu->addSeparator();
     QAction *darkModeAction = viewMenu->addAction(tr("&Dark Mode"));
     darkModeAction->setCheckable(true);
     darkModeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
-    connect(darkModeAction, &QAction::triggered, this, [this](bool checked){
-        if (checked) {
-            qApp->setStyleSheet("QMainWindow, QWidget { background: #2d2d2d; color: #eeeeee; }"
-                                "QMenuBar, QMenu { background: #3d3d3d; color: #eeeeee; }"
-                                "QTreeView { background: #1e1e1e; color: #eeeeee; }"
-                                "QHeaderView::section { background: #3d3d3d; color: #eeeeee; }"
-                                "QLineEdit { background: #3d3d3d; color: #eeeeee; }"
-                                "QToolBar { background: #3d3d3d; }"
-                                "QSplitter::handle { background: #555; }");
-        } else {
-            qApp->setStyleSheet("");
-        }
+    darkModeAction->setChecked(ThemeManager::instance()->isDark());
+    connect(darkModeAction, &QAction::triggered, this, [](bool checked){
+        ThemeManager::instance()->setTheme(checked ? ThemeManager::WindowsDark : ThemeManager::WindowsLight);
     });
 
     // Tools menu actions
@@ -209,9 +220,11 @@ void MainWindow::setupMenuBar()
 
     QAction *diffAction = toolsMenu->addAction(tr("&Compare Files..."));
     connect(diffAction, &QAction::triggered, this, [this](){
-        // Use selected files from both panels if available
-        QString left = m_leftPanel->currentDirectory() + "/";
-        QString right = m_rightPanel->currentDirectory() + "/";
+        QStringList leftSel = activePanel()->selectedFilePaths();
+        QStringList rightSel = (m_activePanel == m_leftPanel)
+            ? m_rightPanel->selectedFilePaths() : m_leftPanel->selectedFilePaths();
+        QString left = leftSel.isEmpty() ? m_leftPanel->currentDirectory() : leftSel.first();
+        QString right = rightSel.isEmpty() ? m_rightPanel->currentDirectory() : rightSel.first();
         DiffDialog *dlg = new DiffDialog(left, right, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
@@ -219,8 +232,11 @@ void MainWindow::setupMenuBar()
 
     QAction *checksumAction = toolsMenu->addAction(tr("&Checksum..."));
     connect(checksumAction, &QAction::triggered, this, [this](){
-        // Get selected file from active panel
-        QStringList files; // Will be populated from selection
+        QStringList files = activePanel()->selectedFilePaths();
+        if (files.isEmpty()) {
+            QMessageBox::information(this, tr("Checksum"), tr("No files selected."));
+            return;
+        }
         ChecksumDialog *dlg = new ChecksumDialog(files, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
@@ -231,7 +247,11 @@ void MainWindow::setupMenuBar()
     QAction *batchRenameAction = toolsMenu->addAction(tr("&Batch Rename..."));
     batchRenameAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
     connect(batchRenameAction, &QAction::triggered, this, [this](){
-        QStringList files; // Will be populated from selection
+        QStringList files = activePanel()->selectedFilePaths();
+        if (files.isEmpty()) {
+            QMessageBox::information(this, tr("Batch Rename"), tr("No files selected."));
+            return;
+        }
         BatchRenameDialog *dlg = new BatchRenameDialog(files, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
@@ -239,15 +259,21 @@ void MainWindow::setupMenuBar()
 
     QAction *splitAction = toolsMenu->addAction(tr("Split / &Merge..."));
     connect(splitAction, &QAction::triggered, this, [this](){
+        QStringList files = activePanel()->selectedFilePaths();
         SplitMergeDialog *dlg = new SplitMergeDialog(this);
+        if (!files.isEmpty()) dlg->setInputFile(files.first());
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
     });
 
     QAction *permAction = toolsMenu->addAction(tr("&Permissions..."));
     connect(permAction, &QAction::triggered, this, [this](){
-        QString file = m_leftPanel->currentDirectory();
-        PermissionDialog *dlg = new PermissionDialog(file, this);
+        QStringList files = activePanel()->selectedFilePaths();
+        if (files.isEmpty()) {
+            QMessageBox::information(this, tr("Permissions"), tr("No file selected."));
+            return;
+        }
+        PermissionDialog *dlg = new PermissionDialog(files.first(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
     });
@@ -393,6 +419,20 @@ void MainWindow::setupConnections()
         // No need to update command line text since they're command inputs
     });
 
+    // Track active panel via global focus changes
+    m_activePanel = m_leftPanel;
+    connect(qApp, &QApplication::focusChanged, this, [this](QWidget *old, QWidget *now){
+        Q_UNUSED(old);
+        if (!now) return;
+        // Walk up to find which panel owns the focused widget
+        QWidget *w = now;
+        while (w) {
+            if (w == m_leftPanel || w == m_leftPanel->getTreeView()) { m_activePanel = m_leftPanel; return; }
+            if (w == m_rightPanel || w == m_rightPanel->getTreeView()) { m_activePanel = m_rightPanel; return; }
+            w = w->parentWidget();
+        }
+    });
+
     // Connect file operations
     connect(m_leftPanel, &PanelWidget::fileActivated, this, [](const QString &path) {
         // Handle file activation in left panel
@@ -401,6 +441,18 @@ void MainWindow::setupConnections()
     connect(m_rightPanel, &PanelWidget::fileActivated, this, [](const QString &path) {
         // Handle file activation in right panel
     });
+}
+
+PanelWidget* MainWindow::activePanel()
+{
+    if (!m_activePanel) m_activePanel = m_leftPanel;
+    return m_activePanel;
+}
+
+void MainWindow::activateNextPanel()
+{
+    m_activePanel = (m_activePanel == m_leftPanel) ? m_rightPanel : m_leftPanel;
+    m_activePanel->getTreeView()->setFocus();
 }
 
 void MainWindow::setupLocalization()

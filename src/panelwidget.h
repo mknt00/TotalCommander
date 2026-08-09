@@ -68,6 +68,9 @@ public:
                      int fileListSize, bool fileListBold);
     QHeaderView *headerView() const { return m_fileView->header(); }
     void setColumnWidth(int section, int size);
+    QTreeView *getTreeView() const { return m_fileView; }
+    void selectAllFiles() { m_fileView->selectAll(); }
+    QStringList selectedFilePaths() const;
 
 signals:
     void directoryChanged(const QString &path);
@@ -81,18 +84,13 @@ private slots:
     void onItemActivated(const QModelIndex &index);
     void onItemDoubleClicked(const QModelIndex &index);
     void onContextMenuRequested(const QPoint &point);
-    void copySelected();
-    void moveSelected();
-    void pasteClipboard();
     void deleteSelected();
     void renameSelected();
     void createDirectory();
-    void refreshDirectory();
     void sortByName();
     void sortBySize();
     void sortByType();
     void sortByDate();
-    void toggleHiddenFiles();
     void navigateBack();
     void navigateForward();
     void openSelected();
@@ -101,6 +99,13 @@ private slots:
     void zipSelected();
     void unzipSelected();
     void onFilesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action);
+
+public slots:
+    void toggleHiddenFiles();
+    void copySelected();
+    void moveSelected();
+    void pasteClipboard();
+    void refreshDirectory();
 
 private:
     void setupUI();
@@ -120,7 +125,10 @@ private:
     void addNavigationHistory(const QString &path);
     bool canNavigateBack();
     bool canNavigateForward();
-    void copyDirRecursive(const QString &src, const QString &dst);
+    bool copyDirRecursive(const QString &src, const QString &dst);
+    void copyDirRecursiveProgress(const QString &src, const QString &dst,
+                                  int &done, int total, class QProgressDialog *dlg, bool &cancelled);
+    int countFilesInDir(const QString &dir);
     void updateNavButtonState();
     bool extractZipArchive(const QString &archivePath, const QString &targetDir);
     void addDirectoryToZip(class QuaZip &zip, const QString &dirPath, const QString &basePath);

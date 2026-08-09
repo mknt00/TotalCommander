@@ -38,6 +38,7 @@ qt6_add_executable(TotalCommander
     src/permissiondialog.cpp
     src/systeminfodialog.cpp
     src/bookmarkmanager.cpp
+    src/thememanager.cpp
     resources/icons/icons.qrc
 )
 

@@ -120,11 +120,24 @@ void PermissionDialog::updateOctal()
 void PermissionDialog::apply()
 {
     QString octal = m_octalEdit->text();
-    QProcess::execute("chmod", QStringList() << octal << m_filePath);
+    int chmodResult = QProcess::execute("chmod", QStringList() << octal << m_filePath);
 
-    if (!m_ownerEdit->text().isEmpty() && !m_groupEdit->text().isEmpty()) {
-        QProcess::execute("chown", QStringList() << m_ownerEdit->text() + ":" + m_groupEdit->text() << m_filePath);
+    bool wantChown = !m_ownerEdit->text().isEmpty() && !m_groupEdit->text().isEmpty();
+    int chownResult = 0;
+    if (wantChown) {
+        chownResult = QProcess::execute("chown",
+            QStringList() << m_ownerEdit->text() + ":" + m_groupEdit->text() << m_filePath);
     }
-    QMessageBox::information(this, tr("Permissions"), tr("Permissions applied."));
-    accept();
+
+    if (chmodResult == 0 && (!wantChown || chownResult == 0)) {
+        QMessageBox::information(this, tr("Permissions"), tr("Permissions applied."));
+        accept();
+    } else {
+        QString errors;
+        if (chmodResult != 0)
+            errors += tr("\n- chmod failed (permission denied? Run with sudo or check ownership).");
+        if (wantChown && chownResult != 0)
+            errors += tr("\n- chown failed (only root can change ownership).");
+        QMessageBox::warning(this, tr("Permissions"), tr("Failed to apply permissions:%1").arg(errors));
+    }
 }

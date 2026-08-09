@@ -16,6 +16,7 @@ class SplitMergeDialog : public QDialog
 
 public:
     explicit SplitMergeDialog(QWidget *parent = nullptr);
+    void setInputFile(const QString &path);
 
 private slots:
     void splitFile();

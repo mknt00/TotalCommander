@@ -11,6 +11,8 @@
 #include <QPushButton>
 #include <QCheckBox>
 #include <QLabel>
+#include <QApplication>
+#include <QProgressDialog>
 
 SyncDialog::SyncDialog(const QString &leftDir, const QString &rightDir, QWidget *parent)
     : QDialog(parent)
@@ -140,33 +142,59 @@ void SyncDialog::compare()
 
 void SyncDialog::syncLeft()
 {
-    int copied = 0;
+    QList<QString> names;
     for (int i = 0; i < m_diffTree->topLevelItemCount(); i++) {
         QTreeWidgetItem *item = m_diffTree->topLevelItem(i);
-        QString action = item->text(3);
-        if (action.contains("<<")) {
-            QString name = item->text(0);
-            QFile::copy(m_rightDir->text() + "/" + name, m_leftDir->text() + "/" + name);
-            copied++;
-        }
+        if (item->text(3).contains("<<")) names.append(item->text(0));
     }
-    QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to left.").arg(copied));
+    if (names.isEmpty()) { QMessageBox::information(this, tr("Sync"), tr("Nothing to sync to left.")); return; }
+
+    QProgressDialog progress(tr("Synchronizing to left..."), tr("Cancel"), 0, names.size(), this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(200);
+    int copied = 0, failed = 0;
+    for (int i = 0; i < names.size(); ++i) {
+        if (progress.wasCanceled()) break;
+        progress.setValue(i + 1);
+        progress.setLabelText(tr("Copying: %1").arg(names[i]));
+        QApplication::processEvents();
+        if (QFile::copy(m_rightDir->text() + "/" + names[i], m_leftDir->text() + "/" + names[i])) copied++;
+        else failed++;
+    }
+    progress.close();
+    if (failed > 0)
+        QMessageBox::warning(this, tr("Sync"), tr("Copied %1, failed %2 (check permissions).").arg(copied).arg(failed));
+    else
+        QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to left.").arg(copied));
     compare();
 }
 
 void SyncDialog::syncRight()
 {
-    int copied = 0;
+    QList<QString> names;
     for (int i = 0; i < m_diffTree->topLevelItemCount(); i++) {
         QTreeWidgetItem *item = m_diffTree->topLevelItem(i);
-        QString action = item->text(3);
-        if (action.contains(">>")) {
-            QString name = item->text(0);
-            QFile::copy(m_leftDir->text() + "/" + name, m_rightDir->text() + "/" + name);
-            copied++;
-        }
+        if (item->text(3).contains(">>")) names.append(item->text(0));
     }
-    QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to right.").arg(copied));
+    if (names.isEmpty()) { QMessageBox::information(this, tr("Sync"), tr("Nothing to sync to right.")); return; }
+
+    QProgressDialog progress(tr("Synchronizing to right..."), tr("Cancel"), 0, names.size(), this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(200);
+    int copied = 0, failed = 0;
+    for (int i = 0; i < names.size(); ++i) {
+        if (progress.wasCanceled()) break;
+        progress.setValue(i + 1);
+        progress.setLabelText(tr("Copying: %1").arg(names[i]));
+        QApplication::processEvents();
+        if (QFile::copy(m_leftDir->text() + "/" + names[i], m_rightDir->text() + "/" + names[i])) copied++;
+        else failed++;
+    }
+    progress.close();
+    if (failed > 0)
+        QMessageBox::warning(this, tr("Sync"), tr("Copied %1, failed %2 (check permissions).").arg(copied).arg(failed));
+    else
+        QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to right.").arg(copied));
     compare();
 }
 

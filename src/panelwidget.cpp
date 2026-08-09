@@ -36,6 +36,8 @@
 #include <QDrag>
 #include <QAbstractItemView>
 #include <QSortFilterProxyModel>
+#include <QProgressDialog>
+#include <QSet>
 
 // ============================================================
 // DragDropTreeView — supports internal and cross-panel drag-drop
@@ -77,14 +79,21 @@ void DragDropTreeView::dropEvent(QDropEvent *event)
     // Determine target directory
     QString targetDir;
     QModelIndex dropIndex = indexAt(event->position().toPoint());
-    QFileSystemModel *fsModel = qobject_cast<QFileSystemModel *>(model());
+
+    // Model may be a proxy (DirFirstProxyModel); resolve to the QFileSystemModel source
+    QAbstractProxyModel *proxy = qobject_cast<QAbstractProxyModel *>(model());
+    QFileSystemModel *fsModel = proxy
+        ? qobject_cast<QFileSystemModel *>(proxy->sourceModel())
+        : qobject_cast<QFileSystemModel *>(model());
     if (!fsModel) {
         event->ignore();
         return;
     }
 
     if (dropIndex.isValid()) {
-        QString dropPath = fsModel->filePath(dropIndex);
+        // Map proxy index back to source index before querying the file system model
+        QModelIndex srcIndex = proxy ? proxy->mapToSource(dropIndex) : dropIndex;
+        QString dropPath = fsModel->filePath(srcIndex);
         if (QFileInfo(dropPath).isDir())
             targetDir = dropPath;
         else
@@ -395,6 +404,40 @@ bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
             renameSelected();
             return true;
         }
+        if (keyEvent->key() == Qt::Key_F5) {
+            copySelected(); // F5 = copy in Total Commander
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_F6) {
+            moveSelected(); // F6 = move in Total Commander
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_F7) {
+            createDirectory(); // F7 = new directory in Total Commander
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_F8) {
+            deleteSelected(); // F8 = delete in Total Commander
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_Backspace) {
+            navigateBack(); // Backspace = go to parent directory
+            return true;
+        }
+        if (keyEvent->matches(QKeySequence::Refresh)) {
+            refreshDirectory();
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_Space) {
+            // Toggle selection of current item
+            QModelIndex idx = m_fileView->currentIndex();
+            if (idx.isValid()) {
+                QItemSelectionModel *sel = m_fileView->selectionModel();
+                sel->select(idx, sel->isSelected(idx) ? QItemSelectionModel::Deselect
+                                                      : QItemSelectionModel::Select);
+            }
+            return true;
+        }
         if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
             QModelIndex idx = m_fileView->currentIndex();
             if (idx.isValid()) onItemDoubleClicked(idx);
@@ -441,22 +484,22 @@ void PanelWidget::zipSelected()
         zipFileName += ".zip";
     }
 
-    QMessageBox msgBox(this);
-    msgBox.setWindowTitle(tr("Creating ZIP"));
-    msgBox.setText(tr("Creating ZIP archive..."));
-    msgBox.setStandardButtons(QMessageBox::NoButton);
-    msgBox.show();
+    QProgressDialog progress(tr("Creating ZIP archive..."), tr("Cancel"), 0, filePaths.size(), this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(300);
+    bool cancelled = false;
 
     bool success = true;
     {
         QuaZip zip(zipFileName);
         if (!zip.open(QuaZip::mdCreate)) {
-            msgBox.close();
             QMessageBox::critical(this, tr("Error"), tr("Failed to create ZIP file."));
             return;
         }
 
-        for (const QString &filePath : filePaths) {
+        for (int i = 0; i < filePaths.size(); ++i) {
+            if (progress.wasCanceled()) { cancelled = true; break; }
+            QString filePath = filePaths[i];
             QFileInfo fileInfo(filePath);
             if (fileInfo.isDir()) {
                 addDirectoryToZip(zip, filePath, fileInfo.fileName());
@@ -475,12 +518,17 @@ void PanelWidget::zipSelected()
                 outFile.close();
                 inFile.close();
             }
+            progress.setValue(i + 1);
+            QApplication::processEvents();
         }
         zip.close();
     }
 
-    msgBox.close();
-    if (success) {
+    progress.close();
+    if (cancelled) {
+        QFile::remove(zipFileName); // remove incomplete archive
+        QMessageBox::information(this, tr("Cancelled"), tr("ZIP creation cancelled."));
+    } else if (success) {
         QMessageBox::information(this, tr("Success"), tr("ZIP file created successfully!"));
     } else {
         QMessageBox::critical(this, tr("Error"), tr("Failed to create ZIP file."));
@@ -537,17 +585,18 @@ void PanelWidget::unzipSelected()
     // Get target directory (current directory)
     QString targetDir = currentDirectory();
 
-    // Show progress dialog
-    QMessageBox msgBox(this);
-    msgBox.setWindowTitle(tr("Extracting"));
-    msgBox.setText(tr("Extracting archive..."));
-    msgBox.setStandardButtons(QMessageBox::NoButton);
-    msgBox.show();
+    // Show a real progress dialog (indeterminate — extraction runs in a subprocess)
+    QProgressDialog progress(tr("Extracting archive..."), tr("Cancel"), 0, 0, this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(200);
+    progress.setCancelButtonText(tr("Cancel"));
 
     // Extract archive
     bool success = false;
+    QString errorDetail;
     if (ext == "zip") {
         success = extractZipArchive(filePath, targetDir);
+        if (!success) errorDetail = tr("The archive may be corrupted or not a valid ZIP.");
     } else if (ext == "rar" || ext == "7z") {
         // Use unrar or 7z command-line tool
         QString cmd = (ext == "rar") ? "unrar" : "7z";
@@ -559,8 +608,14 @@ void PanelWidget::unzipSelected()
         }
         QProcess proc;
         proc.start(cmd, args);
-        proc.waitForFinished(-1);
+        while (!proc.waitForFinished(100)) {
+            QApplication::processEvents();
+            if (progress.wasCanceled()) { proc.kill(); break; }
+        }
         success = (proc.exitCode() == 0);
+        if (!success && proc.exitCode() != 0)
+            errorDetail = tr("Command \"%1\" failed (exit code %2). "
+                             "The archive may be corrupted or the tool is not installed.").arg(cmd).arg(proc.exitCode());
     } else if (ext == "tar" || compoundExt == "tar.gz" || compoundExt == "tar.bz2") {
         // Use tar command-line tool
         QStringList args;
@@ -569,15 +624,21 @@ void PanelWidget::unzipSelected()
         else if (compoundExt == "tar.bz2") args.prepend("-j");
         QProcess proc;
         proc.start("tar", args);
-        proc.waitForFinished(-1);
+        while (!proc.waitForFinished(100)) {
+            QApplication::processEvents();
+            if (progress.wasCanceled()) { proc.kill(); break; }
+        }
         success = (proc.exitCode() == 0);
+        if (!success && proc.exitCode() != 0)
+            errorDetail = tr("Command \"tar\" failed (exit code %2).").arg(proc.exitCode());
     }
 
-    msgBox.close();
+    progress.close();
     if (success) {
         QMessageBox::information(this, tr("Success"), tr("Archive extracted successfully!"));
     } else {
-        QMessageBox::warning(this, tr("Error"), tr("Failed to extract archive."));
+        QMessageBox::warning(this, tr("Error"),
+            tr("Failed to extract archive.\n%1").arg(errorDetail));
     }
     refreshDirectory();
 }
@@ -777,6 +838,16 @@ void PanelWidget::openInEditor()
     editor->show();
 }
 
+QStringList PanelWidget::selectedFilePaths() const
+{
+    QStringList paths;
+    QModelIndexList selected = m_fileView->selectionModel()->selectedRows(0);
+    for (const QModelIndex &idx : selected) {
+        paths.append(m_fileModel->filePath(mapToSource(idx)));
+    }
+    return paths;
+}
+
 QFileInfo PanelWidget::getFileInfoForIndex(const QModelIndex &index) const
 {
     if (!index.isValid()) return QFileInfo();
@@ -853,44 +924,142 @@ void PanelWidget::pasteClipboard()
     isCutOp = isCutOp || m_cutMode;
 
     QString destDir = currentDirectory();
-    int copied = 0;
+    int copied = 0, failed = 0;
+
+    // Pre-count total files for directories so the progress bar is meaningful
+    int totalFiles = 0;
     for (const QString &srcPath : m_clipboardPaths) {
         QFileInfo fi(srcPath);
+        if (fi.isDir()) totalFiles += countFilesInDir(srcPath);
+        else totalFiles++;
+    }
+
+    QProgressDialog progress(tr("Copying files..."), tr("Cancel"), 0, totalFiles, this);
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(300); // only show if operation takes >300ms
+    bool cancelled = false;
+    int doneCount = 0;
+
+    for (const QString &srcPath : m_clipboardPaths) {
+        if (cancelled) break;
+        QFileInfo fi(srcPath);
         QString destPath = QDir(destDir).absoluteFilePath(fi.fileName());
+
+        // Same-dir paste guard: if dest resolves to the source itself, skip
+        if (QFileInfo(destPath).canonicalFilePath() == fi.canonicalFilePath() && !isCutOp) {
+            continue;
+        }
+
+        // Overwrite confirmation
+        if (QFileInfo::exists(destPath)) {
+            if (isCutOp && QFileInfo(destPath).canonicalFilePath() == fi.canonicalFilePath()) {
+                continue; // moving onto itself
+            }
+            QMessageBox::StandardButton answer = QMessageBox::question(
+                this, tr("Overwrite"),
+                tr("\"%1\" already exists in %2. Overwrite?").arg(fi.fileName(), destDir),
+                QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::No);
+            if (answer == QMessageBox::Cancel) { m_cutMode = false; break; }
+            if (answer != QMessageBox::Yes) { failed++; continue; }
+            QFileInfo dInfo(destPath);
+            if (dInfo.isDir()) QDir(destPath).removeRecursively();
+            else QFile::remove(destPath);
+        }
+
+        bool ok = false;
         if (isCutOp) {
-            // Cut operation: copy to dest, then move original to trash
             if (fi.isDir()) {
                 QDir().mkpath(destPath);
-                copyDirRecursive(srcPath, destPath);
-                QFile::moveToTrash(srcPath);
-                if (QDir(srcPath).exists())
-                    QDir(srcPath).removeRecursively();
+                copyDirRecursiveProgress(srcPath, destPath, doneCount, totalFiles, &progress, cancelled);
+                ok = !cancelled;
+                if (ok) QFile::moveToTrash(srcPath);
+                if (ok && QDir(srcPath).exists()) QDir(srcPath).removeRecursively();
             } else {
-                if (QFile::copy(srcPath, destPath)) {
-                    QFile::moveToTrash(srcPath);
-                    copied++;
-                }
+                // Try rename first (fast, same filesystem), fall back to copy+trash
+                if (QFile::rename(srcPath, destPath)) { ok = true; }
+                else if (QFile::copy(srcPath, destPath)) { ok = true; QFile::moveToTrash(srcPath); }
+                doneCount++;
+                progress.setValue(doneCount);
+                QApplication::processEvents();
             }
         } else {
-            // Copy operation
-            if (fi.isDir()) { QDir().mkpath(destPath); copyDirRecursive(srcPath, destPath); }
-            else if (QFile::copy(srcPath, destPath)) { copied++; }
+            if (fi.isDir()) {
+                QDir().mkpath(destPath);
+                copyDirRecursiveProgress(srcPath, destPath, doneCount, totalFiles, &progress, cancelled);
+                ok = !cancelled;
+            } else {
+                ok = QFile::copy(srcPath, destPath);
+                doneCount++;
+                progress.setValue(doneCount);
+                QApplication::processEvents();
+            }
         }
+        if (ok) copied++; else if (!cancelled) failed++;
     }
+    progress.close();
     if (m_cutMode || isCutOp) { m_clipboardPaths.clear(); m_cutMode = false; }
+    if (cancelled) {
+        QMessageBox::information(this, tr("Cancelled"), tr("Operation cancelled by user."));
+    } else if (failed > 0) {
+        QMessageBox::warning(this, tr("Warning"),
+            tr("%1 item(s) failed. Check file permissions / disk space.").arg(failed));
+    }
     refreshDirectory();
 }
 
-void PanelWidget::copyDirRecursive(const QString &src, const QString &dst)
+bool PanelWidget::copyDirRecursive(const QString &src, const QString &dst)
 {
     QDir srcDir(src);
     QDir dstDir(dst);
+    bool allOk = true;
     for (const QString &entry : srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
         QString srcE = srcDir.absoluteFilePath(entry);
         QString dstE = dstDir.absoluteFilePath(entry);
-        if (QFileInfo(srcE).isDir()) { QDir().mkpath(dstE); copyDirRecursive(srcE, dstE); }
-        else { QFile::copy(srcE, dstE); }
+        if (QFileInfo(srcE).isDir()) {
+            QDir().mkpath(dstE);
+            if (!copyDirRecursive(srcE, dstE)) allOk = false;
+        } else {
+            if (!QFile::copy(srcE, dstE)) allOk = false;
+        }
     }
+    return allOk;
+}
+
+void PanelWidget::copyDirRecursiveProgress(const QString &src, const QString &dst,
+                                           int &done, int total, QProgressDialog *dlg, bool &cancelled)
+{
+    if (cancelled) return;
+    QDir srcDir(src);
+    QDir dstDir(dst);
+    for (const QString &entry : srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (cancelled) return;
+        QString srcE = srcDir.absoluteFilePath(entry);
+        QString dstE = dstDir.absoluteFilePath(entry);
+        if (QFileInfo(srcE).isDir()) {
+            QDir().mkpath(dstE);
+            copyDirRecursiveProgress(srcE, dstE, done, total, dlg, cancelled);
+        } else {
+            QFile::copy(srcE, dstE);
+            done++;
+            if (dlg) {
+                dlg->setValue(done);
+                QApplication::processEvents();
+                if (dlg->wasCanceled()) cancelled = true;
+            }
+        }
+    }
+}
+
+int PanelWidget::countFilesInDir(const QString &dir)
+{
+    int count = 0;
+    QDir d(dir);
+    for (const QString &entry : d.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
+        QString path = d.absoluteFilePath(entry);
+        if (QFileInfo(path).isDir()) count += countFilesInDir(path);
+        else count++;
+    }
+    return count;
 }
 
 void PanelWidget::deleteSelected()
@@ -922,14 +1091,17 @@ void PanelWidget::deleteSelected()
     msgBox.setDefaultButton(QMessageBox::No);
     msgBox.button(QMessageBox::Yes)->setText(tr("Move to Trash"));
     if (msgBox.exec() != QMessageBox::Yes) return;
+    int failed = 0;
     for (const QString &path : paths) {
         QFileInfo fi(path);
-        if (!QFile::moveToTrash(path)) {
-            // Fallback: if trash fails, permanent delete
-            if (fi.isDir()) QDir(path).removeRecursively();
-            else QFile::remove(path);
-        }
+        if (QFile::moveToTrash(path)) continue; // success — moved to trash
+        // Fallback: if trash fails, permanent delete
+        bool ok = fi.isDir() ? QDir(path).removeRecursively() : QFile::remove(path);
+        if (!ok) failed++;
     }
+    if (failed > 0)
+        QMessageBox::warning(this, tr("Error"),
+            tr("%1 item(s) could not be moved to trash (permission denied).").arg(failed));
     refreshDirectory();
 }
 
@@ -953,6 +1125,7 @@ void PanelWidget::renameSelected()
 void PanelWidget::onFilesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action)
 {
     bool isMove = (action == Qt::MoveAction);
+    int failed = 0;
 
     for (const QString &srcPath : paths) {
         QFileInfo fi(srcPath);
@@ -961,24 +1134,43 @@ void PanelWidget::onFilesDropped(const QStringList &paths, const QString &target
         // Skip if source and target are the same
         if (srcPath == destPath) continue;
 
+        // If destination exists, prompt for confirmation
+        if (QFileInfo::exists(destPath)) {
+            QMessageBox::StandardButton answer = QMessageBox::question(
+                this, tr("Overwrite"),
+                tr("\"%1\" already exists. Overwrite?").arg(fi.fileName()),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            if (answer != QMessageBox::Yes) continue;
+            // Remove existing target before copy
+            QFileInfo dInfo(destPath);
+            if (dInfo.isDir()) QDir(destPath).removeRecursively();
+            else QFile::remove(destPath);
+        }
+
+        bool ok = false;
         if (isMove) {
             if (fi.isDir()) {
-                QDir dir(srcPath);
                 QDir().mkpath(destPath);
-                copyDirRecursive(srcPath, destPath);
-                dir.removeRecursively();
+                ok = copyDirRecursive(srcPath, destPath);
+                if (ok) QFile::moveToTrash(srcPath); // move original to trash
+                if (ok && QDir(srcPath).exists()) QDir(srcPath).removeRecursively();
             } else {
-                QFile::rename(srcPath, destPath);
+                // Try rename first (fast, same fs), fall back to copy+trash
+                if (QFile::rename(srcPath, destPath)) ok = true;
+                else if (QFile::copy(srcPath, destPath)) { ok = true; QFile::moveToTrash(srcPath); }
             }
         } else {
             if (fi.isDir()) {
                 QDir().mkpath(destPath);
-                copyDirRecursive(srcPath, destPath);
+                ok = copyDirRecursive(srcPath, destPath);
             } else {
-                QFile::copy(srcPath, destPath);
+                ok = QFile::copy(srcPath, destPath);
             }
         }
+        if (!ok) failed++;
     }
+    if (failed > 0)
+        QMessageBox::warning(this, tr("Warning"), tr("%1 item(s) could not be copied/moved (permission or other error).").arg(failed));
     refreshDirectory();
 }
 
@@ -988,8 +1180,17 @@ void PanelWidget::createDirectory()
     QString name = QInputDialog::getText(this, tr("Create Directory"), tr("Directory name:"), QLineEdit::Normal, QString(), &ok);
     if (ok && !name.isEmpty()) {
         QString fullPath = QDir(currentDirectory()).absoluteFilePath(name);
-        if (m_fileSystemManager->createDirectory(fullPath)) refreshDirectory();
-        else QMessageBox::warning(this, tr("Create Directory"), tr("Failed to create directory"));
+        QDir dir;
+        if (dir.mkdir(fullPath)) {
+            refreshDirectory();
+        } else {
+            // Determine why it failed
+            QString reason;
+            if (dir.exists(fullPath)) reason = tr("A file or directory with this name already exists.");
+            else if (!QFileInfo(currentDirectory()).isWritable()) reason = tr("No write permission in this directory.");
+            else reason = tr("Unknown error (permission denied or invalid name).");
+            QMessageBox::warning(this, tr("Create Directory"), tr("Failed to create directory.\n%1").arg(reason));
+        }
     }
 }
 

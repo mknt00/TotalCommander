@@ -11,6 +11,12 @@ SplitMergeDialog::SplitMergeDialog(QWidget *parent) : QDialog(parent)
     setupUI();
 }
 
+void SplitMergeDialog::setInputFile(const QString &path)
+{
+    m_inputPath->setText(path);
+    m_statusLabel->setText(tr("Ready to split/merge: %1").arg(QFileInfo(path).fileName()));
+}
+
 void SplitMergeDialog::setupUI()
 {
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
