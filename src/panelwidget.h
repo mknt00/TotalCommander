@@ -28,6 +28,7 @@
 #include <QMessageBox>
 
 class FileSystemManager;
+class FileOperationService;
 
 // Custom tree view with drag-and-drop support
 class DragDropTreeView : public QTreeView
@@ -106,6 +107,7 @@ public slots:
     void moveSelected();
     void pasteClipboard();
     void refreshDirectory();
+    void computeDirSizes();
 
 private:
     void setupUI();
@@ -125,10 +127,6 @@ private:
     void addNavigationHistory(const QString &path);
     bool canNavigateBack();
     bool canNavigateForward();
-    bool copyDirRecursive(const QString &src, const QString &dst);
-    void copyDirRecursiveProgress(const QString &src, const QString &dst,
-                                  int &done, int total, class QProgressDialog *dlg, bool &cancelled);
-    int countFilesInDir(const QString &dir);
     void updateNavButtonState();
     bool extractZipArchive(const QString &archivePath, const QString &targetDir);
     void addDirectoryToZip(class QuaZip &zip, const QString &dirPath, const QString &basePath);
@@ -161,6 +159,7 @@ private:
      QAction *m_unzipAction;
      QVBoxLayout *m_layout;
      FileSystemManager *m_fileSystemManager;
+     FileOperationService *m_fileOpService;
      QMap<QString, QIcon> m_fileIcons;
      QMap<QString, QColor> m_fileTypeColors;
      bool m_showHiddenFiles;
@@ -169,6 +168,13 @@ private:
      QString m_statusMessage;
      QStack<QString> m_navigationBackHistory;
      QStack<QString> m_navigationForwardHistory;
+     QHash<QString, qint64> m_dirSizes;
+     QHash<QString, qint64> m_sizeCache;
+     bool m_showDirSizes;
+     class QThread *m_sizeThread;
+     class QProgressDialog *m_sizeProgress;
+     void loadSizeCache();
+     void saveSizeCache();
 };
 
 #endif // PANELWIDGET_H

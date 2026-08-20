@@ -1,6 +1,7 @@
 #include "panelwidget.h"
 #include "filesystemmanager.h"
 #include "texteditorwindow.h"
+#include "fileoperationservice.h"
 #include <QDir>
 #include <QHeaderView>
 #include <QApplication>
@@ -38,6 +39,10 @@
 #include <QSortFilterProxyModel>
 #include <QProgressDialog>
 #include <QSet>
+#include <QThread>
+#include <QHash>
+#include <QAtomicInt>
+#include <QSettings>
 
 // ============================================================
 // DragDropTreeView — supports internal and cross-panel drag-drop
@@ -215,12 +220,56 @@ protected:
     }
 };
 
+// Worker that computes recursive sizes of directories in a background thread
+class DirSizeWorker : public QObject
+{
+    Q_OBJECT
+public:
+    QStringList dirs;
+    QHash<QString, qint64> results;
+    QAtomicInt stopFlag;
+
+public slots:
+    void run()
+    {
+        for (const QString &dir : dirs) {
+            if (stopFlag.loadRelaxed()) break;
+            results.insert(dir, computeSize(dir));
+            emit dirDone(dir, results.value(dir));
+        }
+        emit finished();
+    }
+
+signals:
+    void dirDone(const QString &dir, qint64 size);
+    void finished();
+
+private:
+    qint64 computeSize(const QString &dir)
+    {
+        qint64 total = 0;
+        QDir d(dir);
+        const QFileInfoList entries = d.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QFileInfo &fi : entries) {
+            if (stopFlag.loadRelaxed()) return total;
+            if (fi.isDir() && !fi.isSymLink()) {
+                total += computeSize(fi.absoluteFilePath());
+            } else if (fi.isFile()) {
+                total += fi.size();
+            }
+        }
+        return total;
+    }
+};
+
 // Model with icon provider + foreground colors + permissions column
 class ColoredFSModel : public QFileSystemModel
 {
 public:
     ColoredFSModel(QObject *parent = nullptr) : QFileSystemModel(parent) {
         setIconProvider(new AppIconProvider());
+        m_dirSizes = nullptr;
+        m_showDirSizes = nullptr;
     }
     int columnCount(const QModelIndex &parent = QModelIndex()) const override
     {
@@ -239,12 +288,26 @@ public:
                 QFont f; if (fileInfo(index).isDir()) f.setBold(true); return f;
             }
         }
+        // Show computed directory sizes in the Size column when enabled
+        if (index.column() == 1 && role == Qt::DisplayRole && m_showDirSizes && m_showDirSizes[0]) {
+            QFileInfo fi = fileInfo(index);
+            if (fi.isDir() && m_dirSizes && m_dirSizes->contains(fi.absoluteFilePath())) {
+                qint64 sz = m_dirSizes->value(fi.absoluteFilePath());
+                if (sz >= 1024*1024*1024) return QString::number(sz/1024.0/1024.0/1024.0, 'f', 1) + " GB";
+                if (sz >= 1024*1024) return QString::number(sz/1024.0/1024.0, 'f', 1) + " MB";
+                if (sz >= 1024) return QString::number(sz/1024.0, 'f', 1) + " KB";
+                return QString::number(sz) + " B";
+            }
+        }
         if (index.column() == 4 && role == Qt::DisplayRole) {
             QFileInfo fi = fileInfo(index);
             return permissionsString(fi.permissions());
         }
         return QFileSystemModel::data(index, role);
     }
+    // Pointers to the PanelWidget's dir-size state so the model can query it
+    QHash<QString, qint64> *m_dirSizes;
+    bool *m_showDirSizes;
     static QString permissionsString(QFileDevice::Permissions perms)
     {
         QString s;
@@ -264,9 +327,14 @@ public:
 PanelWidget::PanelWidget(QWidget *parent)
     : QWidget(parent)
     , m_fileSystemManager(new FileSystemManager(this))
+    , m_fileOpService(new FileOperationService(this))
     , m_showHiddenFiles(false)
     , m_cutMode(false)
+    , m_showDirSizes(false)
+    , m_sizeThread(nullptr)
+    , m_sizeProgress(nullptr)
 {
+    loadSizeCache();
     setupFileIcons();
     setupFileColorCoding();
     setupUI();
@@ -283,7 +351,10 @@ PanelWidget::PanelWidget(QWidget *parent)
     m_navigationBackHistory.push(home);
 }
 
-PanelWidget::~PanelWidget() {}
+PanelWidget::~PanelWidget()
+{
+    saveSizeCache();
+}
 
 void PanelWidget::setupUI()
 {
@@ -291,6 +362,9 @@ void PanelWidget::setupUI()
     m_fileModel->setRootPath(QDir::rootPath());
     m_fileModel->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
     m_fileModel->setResolveSymlinks(true);
+    ColoredFSModel *cfm = static_cast<ColoredFSModel*>(m_fileModel);
+    cfm->m_dirSizes = &m_dirSizes;
+    cfm->m_showDirSizes = &m_showDirSizes;
 
     // Proxy model to keep directories always sorted at top
     m_proxyModel = new DirFirstProxyModel(this);
@@ -439,6 +513,12 @@ bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
             return true;
         }
         if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
+            // Alt+Shift+Enter: compute and show all directory sizes
+            if (keyEvent->modifiers().testFlag(Qt::AltModifier)
+                    && keyEvent->modifiers().testFlag(Qt::ShiftModifier)) {
+                computeDirSizes();
+                return true;
+            }
             QModelIndex idx = m_fileView->currentIndex();
             if (idx.isValid()) onItemDoubleClicked(idx);
             return true;
@@ -924,142 +1004,18 @@ void PanelWidget::pasteClipboard()
     isCutOp = isCutOp || m_cutMode;
 
     QString destDir = currentDirectory();
-    int copied = 0, failed = 0;
-
-    // Pre-count total files for directories so the progress bar is meaningful
-    int totalFiles = 0;
-    for (const QString &srcPath : m_clipboardPaths) {
-        QFileInfo fi(srcPath);
-        if (fi.isDir()) totalFiles += countFilesInDir(srcPath);
-        else totalFiles++;
+    int result = 0;
+    if (isCutOp) {
+        result = m_fileOpService->moveFiles(m_clipboardPaths, destDir, this);
+    } else {
+        result = m_fileOpService->copyFiles(m_clipboardPaths, destDir, this);
     }
 
-    QProgressDialog progress(tr("Copying files..."), tr("Cancel"), 0, totalFiles, this);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(300); // only show if operation takes >300ms
-    bool cancelled = false;
-    int doneCount = 0;
-
-    for (const QString &srcPath : m_clipboardPaths) {
-        if (cancelled) break;
-        QFileInfo fi(srcPath);
-        QString destPath = QDir(destDir).absoluteFilePath(fi.fileName());
-
-        // Same-dir paste guard: if dest resolves to the source itself, skip
-        if (QFileInfo(destPath).canonicalFilePath() == fi.canonicalFilePath() && !isCutOp) {
-            continue;
-        }
-
-        // Overwrite confirmation
-        if (QFileInfo::exists(destPath)) {
-            if (isCutOp && QFileInfo(destPath).canonicalFilePath() == fi.canonicalFilePath()) {
-                continue; // moving onto itself
-            }
-            QMessageBox::StandardButton answer = QMessageBox::question(
-                this, tr("Overwrite"),
-                tr("\"%1\" already exists in %2. Overwrite?").arg(fi.fileName(), destDir),
-                QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::No);
-            if (answer == QMessageBox::Cancel) { m_cutMode = false; break; }
-            if (answer != QMessageBox::Yes) { failed++; continue; }
-            QFileInfo dInfo(destPath);
-            if (dInfo.isDir()) QDir(destPath).removeRecursively();
-            else QFile::remove(destPath);
-        }
-
-        bool ok = false;
-        if (isCutOp) {
-            if (fi.isDir()) {
-                QDir().mkpath(destPath);
-                copyDirRecursiveProgress(srcPath, destPath, doneCount, totalFiles, &progress, cancelled);
-                ok = !cancelled;
-                if (ok) QFile::moveToTrash(srcPath);
-                if (ok && QDir(srcPath).exists()) QDir(srcPath).removeRecursively();
-            } else {
-                // Try rename first (fast, same filesystem), fall back to copy+trash
-                if (QFile::rename(srcPath, destPath)) { ok = true; }
-                else if (QFile::copy(srcPath, destPath)) { ok = true; QFile::moveToTrash(srcPath); }
-                doneCount++;
-                progress.setValue(doneCount);
-                QApplication::processEvents();
-            }
-        } else {
-            if (fi.isDir()) {
-                QDir().mkpath(destPath);
-                copyDirRecursiveProgress(srcPath, destPath, doneCount, totalFiles, &progress, cancelled);
-                ok = !cancelled;
-            } else {
-                ok = QFile::copy(srcPath, destPath);
-                doneCount++;
-                progress.setValue(doneCount);
-                QApplication::processEvents();
-            }
-        }
-        if (ok) copied++; else if (!cancelled) failed++;
+    if (result >= 0 && !m_clipboardPaths.isEmpty()) {
+        // success or partial — clear clipboard on cut
     }
-    progress.close();
     if (m_cutMode || isCutOp) { m_clipboardPaths.clear(); m_cutMode = false; }
-    if (cancelled) {
-        QMessageBox::information(this, tr("Cancelled"), tr("Operation cancelled by user."));
-    } else if (failed > 0) {
-        QMessageBox::warning(this, tr("Warning"),
-            tr("%1 item(s) failed. Check file permissions / disk space.").arg(failed));
-    }
     refreshDirectory();
-}
-
-bool PanelWidget::copyDirRecursive(const QString &src, const QString &dst)
-{
-    QDir srcDir(src);
-    QDir dstDir(dst);
-    bool allOk = true;
-    for (const QString &entry : srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
-        QString srcE = srcDir.absoluteFilePath(entry);
-        QString dstE = dstDir.absoluteFilePath(entry);
-        if (QFileInfo(srcE).isDir()) {
-            QDir().mkpath(dstE);
-            if (!copyDirRecursive(srcE, dstE)) allOk = false;
-        } else {
-            if (!QFile::copy(srcE, dstE)) allOk = false;
-        }
-    }
-    return allOk;
-}
-
-void PanelWidget::copyDirRecursiveProgress(const QString &src, const QString &dst,
-                                           int &done, int total, QProgressDialog *dlg, bool &cancelled)
-{
-    if (cancelled) return;
-    QDir srcDir(src);
-    QDir dstDir(dst);
-    for (const QString &entry : srcDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
-        if (cancelled) return;
-        QString srcE = srcDir.absoluteFilePath(entry);
-        QString dstE = dstDir.absoluteFilePath(entry);
-        if (QFileInfo(srcE).isDir()) {
-            QDir().mkpath(dstE);
-            copyDirRecursiveProgress(srcE, dstE, done, total, dlg, cancelled);
-        } else {
-            QFile::copy(srcE, dstE);
-            done++;
-            if (dlg) {
-                dlg->setValue(done);
-                QApplication::processEvents();
-                if (dlg->wasCanceled()) cancelled = true;
-            }
-        }
-    }
-}
-
-int PanelWidget::countFilesInDir(const QString &dir)
-{
-    int count = 0;
-    QDir d(dir);
-    for (const QString &entry : d.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
-        QString path = d.absoluteFilePath(entry);
-        if (QFileInfo(path).isDir()) count += countFilesInDir(path);
-        else count++;
-    }
-    return count;
 }
 
 void PanelWidget::deleteSelected()
@@ -1091,14 +1047,7 @@ void PanelWidget::deleteSelected()
     msgBox.setDefaultButton(QMessageBox::No);
     msgBox.button(QMessageBox::Yes)->setText(tr("Move to Trash"));
     if (msgBox.exec() != QMessageBox::Yes) return;
-    int failed = 0;
-    for (const QString &path : paths) {
-        QFileInfo fi(path);
-        if (QFile::moveToTrash(path)) continue; // success — moved to trash
-        // Fallback: if trash fails, permanent delete
-        bool ok = fi.isDir() ? QDir(path).removeRecursively() : QFile::remove(path);
-        if (!ok) failed++;
-    }
+    int failed = m_fileOpService->deleteFiles(paths, this);
     if (failed > 0)
         QMessageBox::warning(this, tr("Error"),
             tr("%1 item(s) could not be moved to trash (permission denied).").arg(failed));
@@ -1127,51 +1076,15 @@ void PanelWidget::onFilesDropped(const QStringList &paths, const QString &target
     bool isMove = (action == Qt::MoveAction);
     int failed = 0;
 
-    for (const QString &srcPath : paths) {
-        QFileInfo fi(srcPath);
-        QString destPath = QDir(targetDir).absoluteFilePath(fi.fileName());
-
-        // Skip if source and target are the same
-        if (srcPath == destPath) continue;
-
-        // If destination exists, prompt for confirmation
-        if (QFileInfo::exists(destPath)) {
-            QMessageBox::StandardButton answer = QMessageBox::question(
-                this, tr("Overwrite"),
-                tr("\"%1\" already exists. Overwrite?").arg(fi.fileName()),
-                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-            if (answer != QMessageBox::Yes) continue;
-            // Remove existing target before copy
-            QFileInfo dInfo(destPath);
-            if (dInfo.isDir()) QDir(destPath).removeRecursively();
-            else QFile::remove(destPath);
-        }
-
-        bool ok = false;
-        if (isMove) {
-            if (fi.isDir()) {
-                QDir().mkpath(destPath);
-                ok = copyDirRecursive(srcPath, destPath);
-                if (ok) QFile::moveToTrash(srcPath); // move original to trash
-                if (ok && QDir(srcPath).exists()) QDir(srcPath).removeRecursively();
-            } else {
-                // Try rename first (fast, same fs), fall back to copy+trash
-                if (QFile::rename(srcPath, destPath)) ok = true;
-                else if (QFile::copy(srcPath, destPath)) { ok = true; QFile::moveToTrash(srcPath); }
-            }
-        } else {
-            if (fi.isDir()) {
-                QDir().mkpath(destPath);
-                ok = copyDirRecursive(srcPath, destPath);
-            } else {
-                ok = QFile::copy(srcPath, destPath);
-            }
-        }
-        if (!ok) failed++;
+    // Use the unified service for drag-drop file operations
+    int result;
+    if (isMove) {
+        result = m_fileOpService->moveFiles(paths, targetDir, this);
+    } else {
+        result = m_fileOpService->copyFiles(paths, targetDir, this);
     }
-    if (failed > 0)
-        QMessageBox::warning(this, tr("Warning"), tr("%1 item(s) could not be copied/moved (permission or other error).").arg(failed));
     refreshDirectory();
+    Q_UNUSED(result);
 }
 
 void PanelWidget::createDirectory()
@@ -1180,16 +1093,8 @@ void PanelWidget::createDirectory()
     QString name = QInputDialog::getText(this, tr("Create Directory"), tr("Directory name:"), QLineEdit::Normal, QString(), &ok);
     if (ok && !name.isEmpty()) {
         QString fullPath = QDir(currentDirectory()).absoluteFilePath(name);
-        QDir dir;
-        if (dir.mkdir(fullPath)) {
+        if (m_fileOpService->createDirectory(fullPath, this)) {
             refreshDirectory();
-        } else {
-            // Determine why it failed
-            QString reason;
-            if (dir.exists(fullPath)) reason = tr("A file or directory with this name already exists.");
-            else if (!QFileInfo(currentDirectory()).isWritable()) reason = tr("No write permission in this directory.");
-            else reason = tr("Unknown error (permission denied or invalid name).");
-            QMessageBox::warning(this, tr("Create Directory"), tr("Failed to create directory.\n%1").arg(reason));
         }
     }
 }
@@ -1258,6 +1163,114 @@ void PanelWidget::toggleHiddenFiles()
     m_fileModel->setRootPath("");
     m_fileModel->setRootPath(path);
     m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
+}
+
+void PanelWidget::computeDirSizes()
+{
+    // If already running, just refresh the view to show current sizes
+    if (m_sizeThread && m_sizeThread->isRunning()) {
+        m_fileView->viewport()->update();
+        return;
+    }
+
+    // Toggle mode: Alt+Shift+Enter toggles showing dir sizes; always recompute
+    m_showDirSizes = true;
+
+    // Collect immediate subdirectories of the current directory
+    QStringList dirs;
+    QDir cur(currentDirectory());
+    for (const QFileInfo &fi : cur.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        dirs.append(fi.absoluteFilePath());
+    }
+    if (dirs.isEmpty()) {
+        m_fileView->viewport()->update();
+        return;
+    }
+
+    // Check cache first — only compute uncached dirs
+    QStringList dirsToCompute;
+    for (const QString &dir : dirs) {
+        if (m_sizeCache.contains(dir)) {
+            m_dirSizes[dir] = m_sizeCache.value(dir);
+        } else {
+            dirsToCompute.append(dir);
+        }
+    }
+    if (!dirsToCompute.isEmpty()) {
+        m_fileView->viewport()->update();
+    }
+
+    if (dirsToCompute.isEmpty()) {
+        // All cached — just refresh
+        m_fileView->viewport()->update();
+        return;
+    }
+
+    m_sizeThread = new QThread(this);
+    DirSizeWorker *worker = new DirSizeWorker;
+    worker->dirs = dirsToCompute;
+    worker->moveToThread(m_sizeThread);
+
+    m_sizeProgress = new QProgressDialog(tr("Calculating directory sizes..."), tr("Cancel"), 0, dirsToCompute.size(), this);
+    m_sizeProgress->setWindowModality(Qt::WindowModal);
+    m_sizeProgress->setMinimumDuration(200);
+
+    connect(m_sizeThread, &QThread::started, worker, &DirSizeWorker::run);
+    connect(worker, &DirSizeWorker::dirDone, this, [this](const QString &dir, qint64 size){
+        m_dirSizes[dir] = size;
+        m_sizeCache.insert(dir, size); // persist to cache
+        m_fileView->viewport()->update();
+        if (m_sizeProgress) {
+            m_sizeProgress->setValue(m_sizeProgress->value() + 1);
+            QApplication::processEvents();
+        }
+    });
+    connect(worker, &DirSizeWorker::finished, this, [this](){
+        if (m_sizeProgress) { m_sizeProgress->close(); m_sizeProgress->deleteLater(); m_sizeProgress = nullptr; }
+        m_fileView->viewport()->update();
+        // Signal to refresh the column
+        m_fileModel->setRootPath(currentDirectory());
+        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(currentDirectory())));
+    });
+    connect(m_sizeProgress, &QProgressDialog::canceled, worker, [worker](){ worker->stopFlag.storeRelaxed(1); });
+    connect(worker, &DirSizeWorker::finished, m_sizeThread, &QThread::quit);
+    connect(worker, &DirSizeWorker::finished, worker, &QObject::deleteLater);
+    connect(m_sizeThread, &QThread::finished, m_sizeThread, &QObject::deleteLater);
+
+    m_sizeThread->start();
+}
+
+void PanelWidget::loadSizeCache()
+{
+    QSettings settings("TotalCommander", "DirSizeCache");
+    int size = settings.beginReadArray("sizes");
+    for (int i = 0; i < size; ++i) {
+        settings.setArrayIndex(i);
+        QString path = settings.value("path").toString();
+        qint64 sz = settings.value("size").toLongLong();
+        if (!path.isEmpty() && QDir(path).exists()) {
+            m_sizeCache.insert(path, sz);
+        }
+    }
+    settings.endArray();
+}
+
+void PanelWidget::saveSizeCache()
+{
+    // Limit cache to 500 entries (remove oldest if needed)
+    while (m_sizeCache.size() > 500) {
+        m_sizeCache.erase(m_sizeCache.begin());
+    }
+    QSettings settings("TotalCommander", "DirSizeCache");
+    settings.remove("sizes");
+    settings.beginWriteArray("sizes");
+    int idx = 0;
+    for (auto it = m_sizeCache.begin(); it != m_sizeCache.end(); ++it) {
+        settings.setArrayIndex(idx++);
+        settings.setValue("path", it.key());
+        settings.setValue("size", it.value());
+    }
+    settings.endArray();
 }
 
 void PanelWidget::addNavigationHistory(const QString &path)
@@ -1389,3 +1402,4 @@ void PanelWidget::setColumnWidth(int section, int size)
 {
     m_fileView->setColumnWidth(section, size);
 }
+#include "panelwidget.moc"

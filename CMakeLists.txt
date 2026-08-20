@@ -39,6 +39,8 @@ qt6_add_executable(TotalCommander
     src/systeminfodialog.cpp
     src/bookmarkmanager.cpp
     src/thememanager.cpp
+    src/fileoperationservice.cpp
+    src/paneltabwidget.cpp
     resources/icons/icons.qrc
 )
 

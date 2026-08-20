@@ -1,0 +1,33 @@
+#ifndef PANELTABWIDGET_H
+#define PANELTABWIDGET_H
+
+#include <QTabWidget>
+#include <QTabBar>
+#include <QString>
+
+class PanelWidget;
+
+class PanelTabWidget : public QTabWidget
+{
+    Q_OBJECT
+
+public:
+    explicit PanelTabWidget(QWidget *parent = nullptr);
+
+    void addPanel(const QString &path = QString());
+    void closeCurrentTab();
+    PanelWidget *currentPanel() const;
+
+    void saveAllPaths();
+    void restorePaths();
+
+private slots:
+    void onTabCloseRequested(int index);
+    void onTabBarDoubleClicked(int index);
+
+private:
+    void setupUI();
+    int m_tabCounter;
+};
+
+#endif // PANELTABWIDGET_H

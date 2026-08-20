@@ -19,6 +19,7 @@
 #include "systeminfodialog.h"
 #include "bookmarkmanager.h"
 #include "thememanager.h"
+#include "paneltabwidget.h"
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
@@ -89,8 +90,8 @@ void MainWindow::setupUI()
         "}"
     );
 
-    m_leftPanel = new PanelWidget(m_splitter);
-    m_rightPanel = new PanelWidget(m_splitter);
+    m_leftPanel = new PanelTabWidget(m_splitter);
+    m_rightPanel = new PanelTabWidget(m_splitter);
 
     m_splitter->addWidget(m_leftPanel);
     m_splitter->addWidget(m_rightPanel);
@@ -99,20 +100,20 @@ void MainWindow::setupUI()
     m_splitter->setStretchFactor(0, 1);
     m_splitter->setStretchFactor(1, 1);
 
-    // Sync column widths between panels
-    connect(m_leftPanel->headerView(), &QHeaderView::sectionResized,
+    // Sync column widths between panels (use current panel of each tab widget)
+    connect(m_leftPanel->currentPanel()->headerView(), &QHeaderView::sectionResized,
             this, [this](int section, int oldSize, int newSize) {
         if (!m_syncingColumnWidth) {
             m_syncingColumnWidth = true;
-            m_rightPanel->setColumnWidth(section, newSize);
+            m_rightPanel->currentPanel()->setColumnWidth(section, newSize);
             m_syncingColumnWidth = false;
         }
     });
-    connect(m_rightPanel->headerView(), &QHeaderView::sectionResized,
+    connect(m_rightPanel->currentPanel()->headerView(), &QHeaderView::sectionResized,
             this, [this](int section, int oldSize, int newSize) {
         if (!m_syncingColumnWidth) {
             m_syncingColumnWidth = true;
-            m_leftPanel->setColumnWidth(section, newSize);
+            m_leftPanel->currentPanel()->setColumnWidth(section, newSize);
             m_syncingColumnWidth = false;
         }
     });
@@ -136,8 +137,10 @@ void MainWindow::setupUI()
     QString leftPath = m_settingsManager->getLeftPanelPath();
     QString rightPath = m_settingsManager->getRightPanelPath();
 
-    m_leftPanel->setDirectory(leftPath);
-    m_rightPanel->setDirectory(rightPath);
+    m_leftPanel->currentPanel()->setDirectory(leftPath);
+    m_rightPanel->currentPanel()->setDirectory(rightPath);
+    m_leftPanel->restorePaths();
+    m_rightPanel->restorePaths();
 }
 
 void MainWindow::setupMenuBar()
@@ -204,7 +207,7 @@ void MainWindow::setupMenuBar()
     searchAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
     connect(searchAction, &QAction::triggered, this, [this](){
         FileSearchDialog *dlg = new FileSearchDialog(
-            m_leftPanel->currentDirectory(), this);
+            m_leftPanel->currentPanel()->currentDirectory(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
     });
@@ -212,8 +215,8 @@ void MainWindow::setupMenuBar()
     QAction *syncAction = toolsMenu->addAction(tr("&Sync Directories..."));
     connect(syncAction, &QAction::triggered, this, [this](){
         SyncDialog *dlg = new SyncDialog(
-            m_leftPanel->currentDirectory(),
-            m_rightPanel->currentDirectory(), this);
+            m_leftPanel->currentPanel()->currentDirectory(),
+            m_rightPanel->currentPanel()->currentDirectory(), this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
     });
@@ -221,10 +224,10 @@ void MainWindow::setupMenuBar()
     QAction *diffAction = toolsMenu->addAction(tr("&Compare Files..."));
     connect(diffAction, &QAction::triggered, this, [this](){
         QStringList leftSel = activePanel()->selectedFilePaths();
-        QStringList rightSel = (m_activePanel == m_leftPanel)
-            ? m_rightPanel->selectedFilePaths() : m_leftPanel->selectedFilePaths();
-        QString left = leftSel.isEmpty() ? m_leftPanel->currentDirectory() : leftSel.first();
-        QString right = rightSel.isEmpty() ? m_rightPanel->currentDirectory() : rightSel.first();
+        QStringList rightSel = (m_activePanel == m_leftPanel->currentPanel())
+            ? m_rightPanel->currentPanel()->selectedFilePaths() : m_leftPanel->currentPanel()->selectedFilePaths();
+        QString left = leftSel.isEmpty() ? m_leftPanel->currentPanel()->currentDirectory() : leftSel.first();
+        QString right = rightSel.isEmpty() ? m_rightPanel->currentPanel()->currentDirectory() : rightSel.first();
         DiffDialog *dlg = new DiffDialog(left, right, this);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
@@ -312,7 +315,7 @@ void MainWindow::setupMenuBar()
         dlg->setMinimumSize(600, 400);
         QVBoxLayout *layout = new QVBoxLayout(dlg);
         TerminalWidget *term = new TerminalWidget(dlg);
-        term->setWorkingDirectory(m_leftPanel->currentDirectory());
+        term->setWorkingDirectory(m_leftPanel->currentPanel()->currentDirectory());
         layout->addWidget(term);
         dlg->setAttribute(Qt::WA_DeleteOnClose);
         dlg->show();
@@ -354,7 +357,7 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
         if (cmd.isEmpty()) return;
 
         // Execute command on left panel's current directory
-        QString workDir = m_leftPanel->currentDirectory();
+        QString workDir = m_leftPanel->currentPanel()->currentDirectory();
 
         // Execute the command
         QProcess::startDetached("/bin/sh", QStringList() << "-c" << cmd, workDir);
@@ -367,7 +370,7 @@ void MainWindow::setupCommandLine(QVBoxLayout *layout)
         if (cmd.isEmpty()) return;
 
         // Execute command on right panel's current directory
-        QString workDir = m_rightPanel->currentDirectory();
+        QString workDir = m_rightPanel->currentPanel()->currentDirectory();
 
         // Execute the command
         QProcess::startDetached("/bin/sh", QStringList() << "-c" << cmd, workDir);
@@ -408,51 +411,54 @@ void MainWindow::setupStatusBar()
 
 void MainWindow::setupConnections()
 {
-    // Connect panel navigation
-    connect(m_leftPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
+    // Connect panel navigation — use currentPanel() from each tab widget
+    connect(m_leftPanel->currentPanel(), &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setLeftPanelPath(path);
-        // No need to update command line text since they're command inputs
     });
 
-    connect(m_rightPanel, &PanelWidget::directoryChanged, this, [this](const QString &path) {
+    connect(m_rightPanel->currentPanel(), &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setRightPanelPath(path);
-        // No need to update command line text since they're command inputs
     });
 
     // Track active panel via global focus changes
-    m_activePanel = m_leftPanel;
+    m_activePanel = m_leftPanel->currentPanel();
     connect(qApp, &QApplication::focusChanged, this, [this](QWidget *old, QWidget *now){
         Q_UNUSED(old);
         if (!now) return;
         // Walk up to find which panel owns the focused widget
         QWidget *w = now;
         while (w) {
-            if (w == m_leftPanel || w == m_leftPanel->getTreeView()) { m_activePanel = m_leftPanel; return; }
-            if (w == m_rightPanel || w == m_rightPanel->getTreeView()) { m_activePanel = m_rightPanel; return; }
+            if (w == m_leftPanel->currentPanel() || w == m_leftPanel->currentPanel()->getTreeView()) {
+                m_activePanel = m_leftPanel->currentPanel(); return;
+            }
+            if (w == m_rightPanel->currentPanel() || w == m_rightPanel->currentPanel()->getTreeView()) {
+                m_activePanel = m_rightPanel->currentPanel(); return;
+            }
             w = w->parentWidget();
         }
     });
 
     // Connect file operations
-    connect(m_leftPanel, &PanelWidget::fileActivated, this, [](const QString &path) {
+    connect(m_leftPanel->currentPanel(), &PanelWidget::fileActivated, this, [](const QString &path) {
         // Handle file activation in left panel
     });
 
-    connect(m_rightPanel, &PanelWidget::fileActivated, this, [](const QString &path) {
+    connect(m_rightPanel->currentPanel(), &PanelWidget::fileActivated, this, [](const QString &path) {
         // Handle file activation in right panel
     });
 }
 
 PanelWidget* MainWindow::activePanel()
 {
-    if (!m_activePanel) m_activePanel = m_leftPanel;
+    if (!m_activePanel) m_activePanel = m_leftPanel->currentPanel();
     return m_activePanel;
 }
 
 void MainWindow::activateNextPanel()
 {
-    m_activePanel = (m_activePanel == m_leftPanel) ? m_rightPanel : m_leftPanel;
-    m_activePanel->getTreeView()->setFocus();
+    m_activePanel = (m_activePanel == m_leftPanel->currentPanel())
+        ? m_rightPanel->currentPanel() : m_leftPanel->currentPanel();
+    if (m_activePanel) m_activePanel->getTreeView()->setFocus();
 }
 
 void MainWindow::setupLocalization()
@@ -580,16 +586,28 @@ void MainWindow::applySettingsToUI()
         "}"
     );
 
-    // Apply toolbar font via the toolbar stylesheet
-    m_leftPanel->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
-    m_rightPanel->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
+    // Apply toolbar font via the toolbar stylesheet — apply to ALL tabs
+    for (int i = 0; i < m_leftPanel->count(); ++i) {
+        if (auto *p = qobject_cast<PanelWidget*>(m_leftPanel->widget(i)))
+            p->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
+    }
+    for (int i = 0; i < m_rightPanel->count(); ++i) {
+        if (auto *p = qobject_cast<PanelWidget*>(m_rightPanel->widget(i)))
+            p->reloadFonts(menuSize, menuBold, toolbarSize, toolbarBold, fileListSize, fileListBold);
+    }
 
     // Reload colors
     QMap<QString, QColor> colors;
     for (const QString &key : m_settingsManager->getFileTypeKeys())
         colors[key] = m_settingsManager->getFileTypeColor(key);
-    m_leftPanel->reloadFileColors(colors);
-    m_rightPanel->reloadFileColors(colors);
+    for (int i = 0; i < m_leftPanel->count(); ++i) {
+        if (auto *p = qobject_cast<PanelWidget*>(m_leftPanel->widget(i)))
+            p->reloadFileColors(colors);
+    }
+    for (int i = 0; i < m_rightPanel->count(); ++i) {
+        if (auto *p = qobject_cast<PanelWidget*>(m_rightPanel->widget(i)))
+            p->reloadFileColors(colors);
+    }
 }
 
 void MainWindow::saveWindowState()
@@ -597,8 +615,8 @@ void MainWindow::saveWindowState()
     m_settingsManager->setSetting("window/geometry", saveGeometry());
     m_settingsManager->setSetting("window/state", saveState());
     m_settingsManager->setSetting("window/splitter", m_splitter->saveState());
-    m_settingsManager->setSetting("leftPanel/header", m_leftPanel->headerState());
-    m_settingsManager->setSetting("rightPanel/header", m_rightPanel->headerState());
+    m_settingsManager->setSetting("leftPanel/header", m_leftPanel->currentPanel()->headerState());
+    m_settingsManager->setSetting("rightPanel/header", m_rightPanel->currentPanel()->headerState());
 }
 
 void MainWindow::restoreWindowState()
@@ -614,10 +632,10 @@ void MainWindow::restoreWindowState()
     if (splitter.isValid()) m_splitter->restoreState(splitter.toByteArray());
 
     QVariant leftHeader = m_settingsManager->getSetting("leftPanel/header");
-    if (leftHeader.isValid()) m_leftPanel->restoreHeaderState(leftHeader.toByteArray());
+    if (leftHeader.isValid()) m_leftPanel->currentPanel()->restoreHeaderState(leftHeader.toByteArray());
 
     QVariant rightHeader = m_settingsManager->getSetting("rightPanel/header");
-    if (rightHeader.isValid()) m_rightPanel->restoreHeaderState(rightHeader.toByteArray());
+    if (rightHeader.isValid()) m_rightPanel->currentPanel()->restoreHeaderState(rightHeader.toByteArray());
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

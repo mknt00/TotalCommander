@@ -15,6 +15,7 @@
 #include <QLabel>
 
 class PanelWidget;
+class PanelTabWidget;
 class FileSystemManager;
 class NetworkManager;
 class PluginManager;
@@ -54,8 +55,8 @@ private:
     void syncColumnWidth(int section, int oldSize, int newSize);
 
     QSplitter *m_splitter;
-    PanelWidget *m_leftPanel;
-    PanelWidget *m_rightPanel;
+    class PanelTabWidget *m_leftPanel;
+    class PanelTabWidget *m_rightPanel;
     PanelWidget *m_activePanel;
     QStatusBar *m_statusBar;
     QMenuBar *m_menuBar;

@@ -1,0 +1,113 @@
+#include "paneltabwidget.h"
+#include "panelwidget.h"
+#include <QDir>
+#include <QFileInfo>
+#include <QTabBar>
+#include <QSettings>
+#include <QInputDialog>
+#include <QMenu>
+
+PanelTabWidget::PanelTabWidget(QWidget *parent)
+    : QTabWidget(parent), m_tabCounter(0)
+{
+    setupUI();
+    // Start with one tab
+    addPanel(QDir::homePath());
+}
+
+void PanelTabWidget::setupUI()
+{
+    setTabsClosable(true);
+    setMovable(true);
+    setDocumentMode(true);
+    tabBar()->setExpanding(false);
+
+    connect(this, &QTabWidget::tabCloseRequested, this, &PanelTabWidget::onTabCloseRequested);
+    connect(tabBar(), &QTabBar::tabBarDoubleClicked, this, &PanelTabWidget::onTabBarDoubleClicked);
+}
+
+void PanelTabWidget::addPanel(const QString &path)
+{
+    PanelWidget *panel = new PanelWidget(this);
+    panel->setDirectory(path.isEmpty() ? QDir::homePath() : path);
+
+    QString tabName = QFileInfo(panel->currentDirectory()).fileName();
+    if (tabName.isEmpty()) tabName = "/";
+    // Ensure unique tab name
+    QString baseName = tabName;
+    int suffix = 1;
+    for (int i = 0; i < count(); ++i) {
+        if (tabText(i) == tabName) {
+            tabName = baseName + QString(" (%1)").arg(++suffix);
+            i = -1; // restart check
+        }
+    }
+
+    addTab(panel, tabName);
+    setCurrentWidget(panel);
+}
+
+void PanelTabWidget::closeCurrentTab()
+{
+    if (count() <= 1) return; // always keep at least one tab
+    QWidget *w = currentWidget();
+    removeTab(currentIndex());
+    w->deleteLater();
+}
+
+PanelWidget *PanelTabWidget::currentPanel() const
+{
+    return qobject_cast<PanelWidget *>(currentWidget());
+}
+
+void PanelTabWidget::onTabCloseRequested(int index)
+{
+    if (count() <= 1) return; // always keep at least one tab
+    QWidget *w = widget(index);
+    removeTab(index);
+    w->deleteLater();
+}
+
+void PanelTabWidget::onTabBarDoubleClicked(int index)
+{
+    Q_UNUSED(index);
+    // Double-click on empty area or tab bar to open a new tab
+    addPanel(QDir::homePath());
+}
+
+void PanelTabWidget::saveAllPaths()
+{
+    QSettings settings("TotalCommander", "Tabs");
+    settings.remove("panelTabs");
+    settings.beginWriteArray("panelTabs");
+    for (int i = 0; i < count(); ++i) {
+        PanelWidget *panel = qobject_cast<PanelWidget *>(widget(i));
+        if (panel) {
+            settings.setArrayIndex(i);
+            settings.setValue("path", panel->currentDirectory());
+        }
+    }
+    settings.endArray();
+}
+
+void PanelTabWidget::restorePaths()
+{
+    QSettings settings("TotalCommander", "Tabs");
+    int size = settings.beginReadArray("panelTabs");
+    if (size == 0) { settings.endArray(); return; }
+
+    // Remove default tab
+    while (count() > 0) {
+        QWidget *w = widget(0);
+        removeTab(0);
+        w->deleteLater();
+    }
+
+    for (int i = 0; i < size; ++i) {
+        settings.setArrayIndex(i);
+        QString path = settings.value("path", QDir::homePath()).toString();
+        if (!QDir(path).exists()) path = QDir::homePath();
+        addPanel(path);
+    }
+    settings.endArray();
+}
