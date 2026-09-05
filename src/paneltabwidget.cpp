@@ -94,7 +94,7 @@ void PanelTabWidget::onTabBarDoubleClicked(int index)
 
 void PanelTabWidget::saveAllPaths()
 {
-    QSettings settings("TotalCommander", "Tabs");
+    QSettings settings("TotalCommander", "TotalCommander");
     settings.remove("panelTabs");
     settings.beginWriteArray("panelTabs");
     for (int i = 0; i < count(); ++i) {
@@ -109,7 +109,7 @@ void PanelTabWidget::saveAllPaths()
 
 void PanelTabWidget::restorePaths()
 {
-    QSettings settings("TotalCommander", "Tabs");
+    QSettings settings("TotalCommander", "TotalCommander");
     int size = settings.beginReadArray("panelTabs");
     if (size == 0) { settings.endArray(); return; }
 

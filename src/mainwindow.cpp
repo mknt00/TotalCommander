@@ -78,11 +78,7 @@ void MainWindow::setupUI()
     m_splitter->setChildrenCollapsible(false);
     m_splitter->setStyleSheet(
         "QSplitter::handle {"
-        "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-        "    stop:0 #c0c0c0, stop:0.5 #e8e8e8, stop:1 #c0c0c0);"
         "  width: 20px;"
-        "  border-left: 1px solid #a0a0a0;"
-        "  border-right: 1px solid #a0a0a0;"
         "}"
     );
 
@@ -590,14 +586,10 @@ void MainWindow::applySettingsToUI()
     int fileListSize = m_settingsManager->getFileListFontSize();
     bool fileListBold = m_settingsManager->getFileListFontBold();
 
-    // Build stylesheet with current font settings
+    // Font/spacing styling only — colors come from ThemeManager so dark
+    // mode isn't overridden by hardcoded light values.
     setStyleSheet(
-        "QMainWindow {"
-        "  background: #ececec;"
-        "}"
         "QMenuBar {"
-        "  background: #f5f5f5;"
-        "  border-bottom: 1px solid #ddd;"
         "  padding: 2px 0;"
         "  font-size: " + QString::number(menuSize) + "px;"
         "  font-weight: " + QString(menuBold ? "bold" : "normal") + ";"
@@ -607,13 +599,9 @@ void MainWindow::applySettingsToUI()
         "  background: transparent;"
         "}"
         "QMenuBar::item:selected {"
-        "  background: #e0e0e0;"
         "  border-radius: 4px;"
         "}"
         "QMenu {"
-        "  background: white;"
-        "  border: 1px solid #d0d0d0;"
-        "  border-radius: 6px;"
         "  padding: 4px;"
         "  font-size: " + QString::number(menuSize) + "px;"
         "  font-weight: " + QString(menuBold ? "bold" : "normal") + ";"
@@ -622,28 +610,17 @@ void MainWindow::applySettingsToUI()
         "  padding: 6px 30px 6px 20px;"
         "  border-radius: 4px;"
         "}"
-        "QMenu::item:selected {"
-        "  background: #0078d7;"
-        "  color: white;"
-        "}"
         "QMenu::separator {"
         "  height: 1px;"
-        "  background: #e0e0e0;"
         "  margin: 4px 10px;"
         "}"
         "QStatusBar {"
-        "  background: #f5f5f5;"
-        "  border-top: 1px solid #ddd;"
         "  font-size: 12px;"
-        "  color: #666;"
         "}"
         "QSplitter::handle {"
-        "  background: #d0d0d0;"
         "  width: 20px;"
         "}"
         "QTreeView {"
-        "  background: white;"
-        "  border: none;"
         "  font-size: " + QString::number(fileListSize) + "px;"
         "  font-weight: " + QString(fileListBold ? "bold" : "normal") + ";"
         "  outline: none;"
@@ -652,40 +629,27 @@ void MainWindow::applySettingsToUI()
         "  padding: 3px 0;"
         "  border-radius: 4px;"
         "}"
-        "QTreeView::item:hover {"
-        "  background: #e8f0fe;"
-        "}"
         "QHeaderView::section {"
-        "  background: #f0f0f0;"
-        "  color: #555;"
         "  padding: 4px 8px;"
         "  border: none;"
-        "  border-bottom: 1px solid #d0d0d0;"
-        "  border-right: 1px solid #e0e0e0;"
         "  font-weight: normal;"
         "  font-size: 12px;"
         "}"
     );
 
-    // Update command line font and styling - use same font size as defined in original code
+    // Command line: layout and font only; the theme palette colors it.
     m_commandLine->setStyleSheet(
         "QLineEdit {"
-        "  background: white;"
-        "  color: blue;"
-        "  border: 1px solid #d0d0d0;"
+        "  border: 1px solid;"
         "  border-top: none;"
         "  border-radius: 0px;"
         "  padding: 4px 8px;"
         "  font-size: 13px;"
         "}"
     );
-
-    // Update left command line styling - use same font size as defined in original code
     m_commandLineLeft->setStyleSheet(
         "QLineEdit {"
-        "  background: white;"
-        "  color: blue;"
-        "  border: 1px solid #d0d0d0;"
+        "  border: 1px solid;"
         "  border-top: none;"
         "  border-radius: 0px;"
         "  padding: 4px 8px;"

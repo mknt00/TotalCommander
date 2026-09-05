@@ -25,14 +25,14 @@ void ThemeManager::setTheme(Theme theme)
 
 void ThemeManager::loadSettings()
 {
-    QSettings settings("TotalCommander", "Theme");
+    QSettings settings("TotalCommander", "TotalCommander");
     int t = settings.value("theme", 0).toInt();
     setTheme(static_cast<Theme>(t));
 }
 
 void ThemeManager::saveSettings()
 {
-    QSettings settings("TotalCommander", "Theme");
+    QSettings settings("TotalCommander", "TotalCommander");
     settings.setValue("theme", static_cast<int>(m_currentTheme));
 }
 

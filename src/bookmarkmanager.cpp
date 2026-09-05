@@ -26,21 +26,27 @@ BookmarkManager::BookmarkManager(QMenu *menu, QObject *parent)
 
 void BookmarkManager::loadBookmarks()
 {
-    QSettings settings("TotalCommander", "Bookmarks");
-    QStringList keys = settings.childKeys();
+    QSettings settings("TotalCommander", "TotalCommander");
+    settings.beginGroup("bookmarks");
+    const QStringList keys = settings.childKeys();
     for (const QString &key : keys) {
         m_bookmarks[key] = settings.value(key).toString();
     }
+    settings.endGroup();
     rebuildMenu();
 }
 
 void BookmarkManager::saveBookmarks()
 {
-    QSettings settings("TotalCommander", "Bookmarks");
-    settings.clear();
+    QSettings settings("TotalCommander", "TotalCommander");
+    // Replace only the bookmarks group — a bare clear() would wipe every
+    // other setting stored in the shared file.
+    settings.remove("bookmarks");
+    settings.beginGroup("bookmarks");
     for (auto it = m_bookmarks.begin(); it != m_bookmarks.end(); ++it) {
         settings.setValue(it.key(), it.value());
     }
+    settings.endGroup();
 }
 
 void BookmarkManager::addBookmark(const QString &name, const QString &path)

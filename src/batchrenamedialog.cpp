@@ -4,6 +4,7 @@
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QFileInfo>
+#include <QSet>
 
 BatchRenameDialog::BatchRenameDialog(const QStringList &files, QWidget *parent)
     : QDialog(parent), m_files(files)
@@ -108,14 +109,51 @@ void BatchRenameDialog::preview()
 
 void BatchRenameDialog::apply()
 {
-    int renamed = 0;
+    // Detect collisions up front: two items renamed to the same name, or a
+    // rename onto an existing unrelated file, would silently lose data.
+    QSet<QString> targets;
+    QStringList errors;
     for (int i = 0; i < m_table->rowCount(); i++) {
         QString orig = m_table->item(i, 0)->text();
         QString newName = m_table->item(i, 1)->text();
         if (orig == newName) continue;
-        if (QFile::rename(m_files[i], QFileInfo(m_files[i]).absolutePath() + "/" + newName))
-            renamed++;
+        if (targets.contains(newName.toLower())) {
+            errors << tr("Multiple items would be named \"%1\".").arg(newName);
+            continue;
+        }
+        targets.insert(newName.toLower());
+        QString destPath = QFileInfo(m_files[i]).absolutePath() + "/" + newName;
+        bool caseOnlyRename = (orig.compare(newName, Qt::CaseInsensitive) == 0);
+        if (QFileInfo::exists(destPath) && !caseOnlyRename) {
+            // A case-only rename onto itself is fine; any other existing
+            // file must not be clobbered.
+            errors << tr("\"%1\" already exists.").arg(newName);
+        }
     }
-    QMessageBox::information(this, tr("Rename"), tr("Renamed %1 files.").arg(renamed));
+    if (!errors.isEmpty()) {
+        QMessageBox::warning(this, tr("Rename"),
+                             tr("Cannot apply:\n") + errors.join('\n'));
+        return;
+    }
+
+    int renamed = 0;
+    QStringList failures;
+    for (int i = 0; i < m_table->rowCount(); i++) {
+        QString orig = m_table->item(i, 0)->text();
+        QString newName = m_table->item(i, 1)->text();
+        if (orig == newName) continue;
+        if (QFile::rename(m_files[i], QFileInfo(m_files[i]).absolutePath() + "/" + newName)) {
+            renamed++;
+        } else {
+            failures << tr("- %1").arg(orig);
+        }
+    }
+    if (failures.isEmpty()) {
+        QMessageBox::information(this, tr("Rename"), tr("Renamed %1 files.").arg(renamed));
+    } else {
+        QMessageBox::warning(this, tr("Operation incomplete"),
+            tr("Renamed %1 file(s); could not rename:\n").arg(renamed)
+                + failures.join('\n').left(2000));
+    }
     accept();
 }

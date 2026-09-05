@@ -203,8 +203,9 @@ void PanelWidget::setupUI()
 
     m_pathEdit = new QLineEdit(this);
     m_pathEdit->setText(QDir::homePath());
+    // Layout only — colors come from ThemeManager (dark-mode safe)
     m_pathEdit->setStyleSheet(
-        "QLineEdit { border:1px solid #d0d0d0; border-radius:4px; padding:4px 8px; background:white; font-size:14px; }"
+        "QLineEdit { border:1px solid; border-radius:4px; padding:4px 8px; font-size:14px; }"
     );
 
     m_layout = new QVBoxLayout(this);
@@ -227,8 +228,8 @@ void PanelWidget::setupColumnHeaders()
     header->setStretchLastSection(false);
     header->setStyleSheet(
         "QHeaderView::section {"
-        "  background:#f0f0f0; color:#555; padding:4px 8px;"
-        "  border:none; border-bottom:1px solid #d0d0d0;"
+        "  padding:4px 8px;"
+        "  border:none;"
         "  font-weight:normal; font-size:12px;"
         "}"
     );
@@ -444,16 +445,14 @@ void PanelWidget::setupContextMenu()
     m_openWithAction = m_contextMenu->addAction(tr("Open With..."));
     m_openInEditorAction = m_contextMenu->addAction(tr("Open in Editor"));
     m_contextMenu->addSeparator();
+    // No shortcuts on these actions: the panel's event filter (F-keys) and
+    // the main window's Edit menu (Ctrl+C/X/V, Delete) already handle them —
+    // duplicate assignments used to create ambiguous shortcuts.
     m_copyAction = m_contextMenu->addAction(tr("Copy"));
-    m_copyAction->setShortcut(QKeySequence::Copy);
     m_moveAction = m_contextMenu->addAction(tr("Cut"));
-    m_moveAction->setShortcut(QKeySequence::Cut);
     m_pasteAction = m_contextMenu->addAction(tr("Paste"));
-    m_pasteAction->setShortcut(QKeySequence::Paste);
     m_deleteAction = m_contextMenu->addAction(tr("Delete"));
-    m_deleteAction->setShortcut(QKeySequence::Delete);
     m_renameAction = m_contextMenu->addAction(tr("Rename"));
-    m_renameAction->setShortcut(QKeySequence(Qt::Key_F2));
     m_contextMenu->addSeparator();
     m_zipAction = m_contextMenu->addAction(tr("Compress to ZIP"));
     m_unzipAction = m_contextMenu->addAction(tr("Extract"));
@@ -503,10 +502,8 @@ void PanelWidget::setupToolBar()
     m_toolBar->setIconSize(QSize(26, 26));
     m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     m_toolBar->setStyleSheet(
-        "QToolBar { background:#f5f5f5; border-bottom:1px solid #ddd; padding:1px; spacing:1px; }"
+        "QToolBar { border-bottom:1px solid; padding:1px; spacing:1px; }"
         "QToolButton { border:1px solid transparent; border-radius:3px; padding:3px; }"
-        "QToolButton:hover { background:#e0e0e0; border:1px solid #ccc; }"
-        "QToolButton:pressed { background:#d0d0d0; }"
     );
 
     m_backAction = m_toolBar->addAction(QIcon(":/icons/tool_back.svg"), QString());
@@ -1212,7 +1209,7 @@ void PanelWidget::computeDirSizes()
 
 void PanelWidget::loadSizeCache()
 {
-    QSettings settings("TotalCommander", "DirSizeCache");
+    QSettings settings("TotalCommander", "TotalCommander");
     int count = settings.beginReadArray("sizes");
     for (int i = 0; i < count; ++i) {
         settings.setArrayIndex(i);
@@ -1252,7 +1249,7 @@ void PanelWidget::rememberSize(const QString &dir, qint64 size)
 
 void PanelWidget::saveSizeCache()
 {
-    QSettings settings("TotalCommander", "DirSizeCache");
+    QSettings settings("TotalCommander", "TotalCommander");
     settings.remove("sizes");
     settings.beginWriteArray("sizes");
     int idx = 0;
