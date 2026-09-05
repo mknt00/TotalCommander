@@ -27,6 +27,8 @@ qt6_add_executable(TotalCommander
     src/main.cpp
     src/mainwindow.cpp
     src/panelwidget.cpp
+    src/filelistmodels.cpp
+    src/dirsizeworker.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
     src/settingsdialog.cpp
@@ -134,6 +136,8 @@ set(TC_APP_SOURCES
     src/main.cpp
     src/mainwindow.cpp
     src/panelwidget.cpp
+    src/filelistmodels.cpp
+    src/dirsizeworker.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
     src/settingsdialog.cpp

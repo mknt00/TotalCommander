@@ -28,27 +28,12 @@
 #include <QMessageBox>
 #include <QAtomicInt>
 #include "fileoperationservice.h"
+#include "filelistmodels.h"
 
 class FileOperationService;
 class FileOpWorker;
 class ArchiveWorker;
 class QThread;
-
-// Custom tree view with drag-and-drop support
-class DragDropTreeView : public QTreeView
-{
-    Q_OBJECT
-public:
-    explicit DragDropTreeView(QWidget *parent = nullptr);
-
-signals:
-    void filesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action);
-
-protected:
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
-};
 
 class PanelWidget : public QWidget
 {
