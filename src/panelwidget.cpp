@@ -1624,6 +1624,8 @@ void PanelWidget::reloadFonts(int menuSize, bool menuBold, int toolbarSize, bool
     Q_UNUSED(menuBold);
     Q_UNUSED(toolbarSize);
     Q_UNUSED(toolbarBold);
+    Q_UNUSED(fileListSize);
+    Q_UNUSED(fileListBold);
 
     // Update file list font via the main window's stylesheet mechanism
     // The actual application happens in MainWindow::applySettingsToUI()

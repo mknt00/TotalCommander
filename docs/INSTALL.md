@@ -3,9 +3,10 @@
 ## Prerequisites
 
 Total Commander requires the following libraries and tools:
-- Qt 5 or Qt 6
+- Qt 6 (Core, Widgets, Network, LinguistTools)
+- QuaZip-Qt6
 - CMake 3.16 or newer
-- C++ compiler (GCC or Clang)
+- C++17 compiler (GCC or Clang)
 
 ## Building from Source
 
@@ -15,25 +16,19 @@ Total Commander requires the following libraries and tools:
    cd totalcommander-linux
    ```
 
-2. Create build directory:
+2. Configure and compile:
    ```bash
-   mkdir build && cd build
+   cmake -S . -B build
+   cmake --build build
    ```
 
-3. Configure with CMake:
+3. Install (optional):
    ```bash
-   cmake ..
+   sudo cmake --install build
    ```
 
-4. Compile:
-   ```bash
-   make
-   ```
-
-5. Install (optional):
-   ```bash
-   sudo make install
-   ```
+   This installs the executable to `bin/`, a `.desktop` launcher and icon to
+   the appropriate `share/` locations, and the terminal data files.
 
 ## Installing Pre-built Packages
 
@@ -43,24 +38,29 @@ If you prefer to install a pre-built package, check the releases page for availa
 
 ### Ubuntu/Debian
 ```bash
-sudo apt-get install qt5-default cmake build-essential
+sudo apt-get install qt6-base-dev qt6-tools-dev qt6-l10n-tools libquazip1-qt6-dev cmake build-essential
 ```
 
 ### Fedora
 ```bash
-sudo dnf install qt5-qtbase-devel cmake gcc-c++
+sudo dnf install qt6-qtbase-devel qt6-qttools-devel quazip-qt6-devel cmake gcc-c++
 ```
 
 ### Arch Linux
 ```bash
-sudo pacman -S qt5 cmake gcc
+sudo pacman -S qt6-base qt6-tools quazip-qt6 cmake gcc
 ```
 
 ## Testing the Build
 
-After building, you can test the application:
+After building, you can run the application directly from the build tree:
 ```bash
-./totalcommander
+./build/TotalCommander
+```
+
+Run the unit tests with:
+```bash
+ctest --test-dir build --output-on-failure
 ```
 
 If you encounter any issues, please check the logs or consult the documentation.

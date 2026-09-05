@@ -16,20 +16,23 @@ QString get_kb_layout_dir()
 //    qDebug() << __FILE__ << __FUNCTION__;
 
     QString rval = QString();
-    QString k(QLatin1String(KB_LAYOUT_DIR));
-    QDir d(k);
+    // Candidates: compile-time install prefix, then locations relative to the
+    // running binary so an in-tree build finds the sources and a portable
+    // install finds data shipped next to the executable.
+    QStringList candidates;
+    candidates << QLatin1String(KB_LAYOUT_DIR)
+               << QCoreApplication::applicationDirPath() + QLatin1String("/../src/lib/kb-layouts")
+               << QCoreApplication::applicationDirPath() + QLatin1String("/kb-layouts");
 
-    //qDebug() << "default KB_LAYOUT_DIR: " << k;
-
-    if (d.exists())
-    {
-        rval = k.append(QLatin1Char('/'));
-        return rval;
+    for (const QString &candidate : candidates) {
+        QDir d(candidate);
+        if (d.exists())
+            return candidate + QLatin1Char('/');
     }
 
 #ifdef Q_OS_MAC
     // subdir in the app location
-    d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/kb-layouts/"));
+    QDir d(QCoreApplication::applicationDirPath() + QLatin1String("/kb-layouts/"));
     //qDebug() << d.path();
     if (d.exists())
         return QCoreApplication::applicationDirPath() + QLatin1String("/kb-layouts/");
@@ -62,36 +65,37 @@ const QStringList get_color_schemes_dirs()
 //    qDebug() << __FILE__ << __FUNCTION__;
 
     QStringList rval;
-    QString k(QLatin1String(COLORSCHEMES_DIR));
-    QDir d(k);
+    // Same candidate order as get_kb_layout_dir(): install prefix first,
+    // then executable-relative locations.
+    QStringList candidates;
+    candidates << QLatin1String(COLORSCHEMES_DIR)
+               << QCoreApplication::applicationDirPath() + QLatin1String("/../src/lib/color-schemes")
+               << QCoreApplication::applicationDirPath() + QLatin1String("/color-schemes");
 
-//    qDebug() << "default COLORSCHEMES_DIR: " << k;
-
-    if (d.exists())
-        rval << k.append(QLatin1Char('/'));
+    for (const QString &candidate : candidates) {
+        QDir d(candidate);
+        if (d.exists())
+            rval << candidate + QLatin1Char('/');
+    }
 
 #ifdef Q_OS_MAC
     // subdir in the app location
-    d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/color-schemes/"));
+    QDir d(QCoreApplication::applicationDirPath() + QLatin1String("/color-schemes/"));
     //qDebug() << d.path();
     if (d.exists())
     {
-        if (!rval.isEmpty())
-            rval.clear();
         rval << (QCoreApplication::applicationDirPath() + QLatin1String("/color-schemes/"));
     }
     d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/../Resources/color-schemes/"));
     if (d.exists())
     {
-        if (!rval.isEmpty())
-            rval.clear();
         rval << (QCoreApplication::applicationDirPath() + QLatin1String("/../Resources/color-schemes/"));
     }
 #endif
 
     for (const QString& custom_dir : std::as_const(custom_color_schemes_dirs))
     {
-        d.setPath(custom_dir);
+        QDir d(custom_dir);
         if (d.exists())
             rval << custom_dir;
     }

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Total Commander
+GenericName=File Manager
+Comment=Dual-panel file manager
+Comment[zh_CN]=双面板文件管理器
+Exec=TotalCommander
+Icon=totalcommander
+Terminal=false
+Categories=System;FileManager;Utility;
+Keywords=file;manager;explorer;browser;

@@ -17,6 +17,7 @@
 
 class PanelWidget;
 class PanelTabWidget;
+class BookmarkManager;
 class LocalizationManager;
 class SettingsManager;
 class QProgressBar;
@@ -79,6 +80,7 @@ private:
     // Core components
     LocalizationManager *m_localizationManager;
     SettingsManager *m_settingsManager;
+    BookmarkManager *m_bookmarkManager = nullptr;
 };
 
 #endif // MAINWINDOW_H

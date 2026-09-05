@@ -1,8 +1,5 @@
 #include "mainwindow.h"
 #include "panelwidget.h"
-#include "filesystemmanager.h"
-#include "networkmanager.h"
-#include "pluginmanager.h"
 #include "localizationmanager.h"
 #include "settingsmanager.h"
 #include "settingsdialog.h"
@@ -99,23 +96,7 @@ void MainWindow::setupUI()
     m_splitter->setStretchFactor(0, 1);
     m_splitter->setStretchFactor(1, 1);
 
-    // Sync column widths between panels (use current panel of each tab widget)
-    connect(m_leftPanel->currentPanel()->headerView(), &QHeaderView::sectionResized,
-            this, [this](int section, int oldSize, int newSize) {
-        if (!m_syncingColumnWidth) {
-            m_syncingColumnWidth = true;
-            m_rightPanel->currentPanel()->setColumnWidth(section, newSize);
-            m_syncingColumnWidth = false;
-        }
-    });
-    connect(m_rightPanel->currentPanel()->headerView(), &QHeaderView::sectionResized,
-            this, [this](int section, int oldSize, int newSize) {
-        if (!m_syncingColumnWidth) {
-            m_syncingColumnWidth = true;
-            m_leftPanel->currentPanel()->setColumnWidth(section, newSize);
-            m_syncingColumnWidth = false;
-        }
-    });
+    // Column-width sync is wired per panel in setupConnections()/connectPanel()
 
     centralLayout->addWidget(m_splitter, 1); // stretch factor 1
 
@@ -321,9 +302,10 @@ void MainWindow::setupMenuBar()
         dlg->show();
     });
 
-    // Bookmarks menu
+    // Bookmarks menu — wired to BookmarkManager so it is actually functional
     QMenu *bookmarkMenu = m_menuBar->addMenu(tr("&Bookmarks"));
-    // BookmarkManager will be initialized in setupConnections
+    m_bookmarkManager = new BookmarkManager(bookmarkMenu, this);
+    m_bookmarkManager->loadBookmarks();
 
     // Help menu actions
     QAction *aboutAction = helpMenu->addAction(tr("&About"));
@@ -467,6 +449,15 @@ void MainWindow::setupConnections()
     };
     wireSide(m_leftPanel, true);
     wireSide(m_rightPanel, false);
+
+    // A chosen bookmark opens in the active panel
+    if (m_bookmarkManager) {
+        connect(m_bookmarkManager, &BookmarkManager::bookmarkSelected, this,
+                [this](const QString &path) {
+                    if (QFileInfo(path).isDir())
+                        activePanel()->setDirectory(path);
+                });
+    }
 
     // Track active panel via global focus changes
     m_activePanel = m_leftPanel->currentPanel();

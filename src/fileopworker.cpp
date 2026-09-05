@@ -85,14 +85,21 @@ void FileOpWorker::run()
         }
 
         // Refuse to copy/move a directory into its own subtree — that would
-        // recurse until the disk fills up.
-        if (fi.isDir() && isInsideDir(QFileInfo(m_destDir).canonicalFilePath(),
-                                      fi.canonicalFilePath())) {
-            failed++;
-            emit failure(srcPath, tr("Cannot copy/move a folder into itself."));
-            done++;
-            reportProgress(done, total, srcPath);
-            continue;
+        // recurse until the disk fills up. The destination usually does not
+        // exist yet, so fall back to the cleaned absolute path when the
+        // canonical one is unavailable.
+        if (fi.isDir()) {
+            QString srcCanon = fi.canonicalFilePath();
+            if (srcCanon.isEmpty()) srcCanon = fi.absoluteFilePath();
+            QString destCanon = QFileInfo(m_destDir).canonicalFilePath();
+            if (destCanon.isEmpty()) destCanon = QDir(m_destDir).absolutePath();
+            if (isInsideDir(destCanon, srcCanon)) {
+                failed++;
+                emit failure(srcPath, tr("Cannot copy/move a folder into itself."));
+                done++;
+                reportProgress(done, total, srcPath);
+                continue;
+            }
         }
 
         // Overwrite confirmation (routed to the UI thread)

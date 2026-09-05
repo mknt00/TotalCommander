@@ -4,12 +4,18 @@ Total Commander is a file manager application for Linux with a dual-panel interf
 
 ## Features
 
-- Dual-panel interface for file management
-- File operations (copy, move, delete, rename)
-- Network support (FTP/SFTP)
-- Plugin architecture
-- Localization support (English and Chinese)
-- Customizable UI with enhanced command line bar showing both panel directories
+- Dual-panel interface with tabs for file management
+- File operations (copy, move, delete, rename) with background workers, progress display, and safe staged overwrites
+- Trash support (XDG trash), directory sizes, bookmarks, file search
+- ZIP create/extract plus tar/7z/rar extraction (requires unrar/7z for those formats)
+- Built-in text editor, large-file viewer, diff, checksum, batch rename, and split/merge tools
+- Embedded terminal (vendored qtermwidget)
+- Localization support (English, partial Chinese)
+- Customizable UI with themes and an enhanced command line bar showing both panel directories
+
+> Note: Network transfer (FTP/SFTP) and the plugin system are **not
+> implemented yet** — placeholders fail honestly instead of simulating
+> success.
 
 ## Installation
 
@@ -21,17 +27,20 @@ Total Commander is a file manager application for Linux with a dual-panel interf
    cd totalcommander-linux
    ```
 
-2. Build the project:
+2. Build the project (Qt 6 and QuaZip-Qt6 required):
    ```
-   mkdir build
-   cd build
-   cmake ..
-   make
+   cmake -S . -B build
+   cmake --build build
    ```
 
-3. Install:
+3. Run tests (optional):
    ```
-   sudo make install
+   ctest --test-dir build --output-on-failure
+   ```
+
+4. Install:
+   ```
+   sudo cmake --install build
    ```
 
 ## Usage
@@ -45,32 +54,32 @@ totalcommander
 
 To build Total Commander from source, you'll need:
 
-- Qt 5 or Qt 6
+- Qt 6 (Core, Widgets, Network, LinguistTools)
+- QuaZip-Qt6
 - CMake 3.16 or newer
-- C++ compiler (GCC or Clang)
+- C++17 compiler (GCC or Clang)
 
 ### Build Steps
 
-1. Create build directory:
+1. Create a build directory and configure:
    ```
-   mkdir build && cd build
-   ```
-
-2. Configure with CMake:
-   ```
-   cmake ..
+   cmake -S . -B build
    ```
 
-3. Compile:
+2. Compile:
    ```
-   make
+   cmake --build build
    ```
 
-4. Install (optional):
+3. Install (optional):
    ```
-   sudo make install
+   sudo cmake --install build
    ```
 
 ## Contributing
 
 We welcome contributions to Total Commander. Please see our CONTRIBUTING.md for more information.
+
+## License
+
+See LICENSE.md; the vendored qtermwidget is GPL-2.0-or-later — see THIRD-PARTY-NOTICES.md.

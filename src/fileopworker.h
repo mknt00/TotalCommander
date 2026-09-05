@@ -29,6 +29,10 @@ public slots:
     void cancel();
     void overwriteReply(int reply); // 0 = Yes, 1 = No, 2 = Cancel
 
+    // True when `child` equals `parent` or lives underneath it. Exposed for
+    // unit tests of the self-copy guard.
+    static bool isInsideDir(const QString &child, const QString &parent);
+
 signals:
     void progress(int done, int total, const QString &currentFile);
     void overwriteRequested(const QString &destPath);
@@ -40,7 +44,6 @@ private:
     bool copyDirRecursive(const QString &src, const QString &dst, int &done, int total);
     void askOverwrite(const QString &destPath);
     QString copyChunked(const QString &srcPath, const QString &destPath, bool staged = false);
-    static bool isInsideDir(const QString &child, const QString &parent);
     void reportProgress(int done, int total, const QString &cur);
 
     Mode m_mode;
