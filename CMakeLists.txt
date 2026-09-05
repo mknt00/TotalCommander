@@ -54,6 +54,8 @@ qt6_add_executable(TotalCommander
     src/progressdialog.cpp
     src/fileopworker.cpp
     src/archiveworker.cpp
+    src/archivecontent.cpp
+    src/archivebrowserdialog.cpp
     src/thememanager.cpp
     src/fontmanager.cpp
     src/fileoperationservice.cpp
@@ -121,6 +123,8 @@ qt6_add_translations(TotalCommander
         src/progressdialog.cpp
         src/fileopworker.cpp
         src/archiveworker.cpp
+        src/archivecontent.cpp
+        src/archivebrowserdialog.cpp
     TS_FILES
         resources/translations/totalcommander_en.ts
         resources/translations/totalcommander_zh.ts
@@ -185,6 +189,8 @@ set(TC_APP_SOURCES
     src/progressdialog.cpp
     src/fileopworker.cpp
     src/archiveworker.cpp
+    src/archivecontent.cpp
+    src/archivebrowserdialog.cpp
     src/thememanager.cpp
     src/fontmanager.cpp
     src/fileoperationservice.cpp

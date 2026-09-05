@@ -1,6 +1,130 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh">
 <context>
+    <name>ArchiveBrowserDialog</name>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="25" />
+        <source>Archive Browser — %1 [%2]</source>
+        <translation>压缩包浏览 — %1 [%2]</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="65" />
+        <source>Up</source>
+        <translation>上级目录</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="74" />
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="74" />
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="74" />
+        <source>Modified</source>
+        <translation>修改时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="85" />
+        <source>Overwrite existing files</source>
+        <translation>覆盖现有文件</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="92" />
+        <source>Extract Selected...</source>
+        <translation>解压所选...</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="94" />
+        <source>Extract All...</source>
+        <translation>全部解压...</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="99" />
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="103" />
+        <source>Reading archive...</source>
+        <translation>正在读取压缩包...</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="124" />
+        <source>%1 entries.</source>
+        <translation>共 %1 个条目。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="217" />
+        <location filename="../../src/archivebrowserdialog.cpp" line="228" />
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="218" />
+        <source>This file is %1 MB — too large to preview.</source>
+        <translation>该文件大小为 %1 MB——太大，无法预览。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="279" />
+        <source>Select destination folder</source>
+        <translation>选择目标文件夹</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="297" />
+        <source>Extracting archive...</source>
+        <translation>正在解压压缩包...</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="297" />
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="316" />
+        <source>Extracting: %1 (%2/%3)</source>
+        <translation>正在解压：%1（%2/%3）</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="324" />
+        <source>Extraction cancelled.</source>
+        <translation>解压已取消。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="328" />
+        <source>Extraction completed successfully.</source>
+        <translation>解压成功完成。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="329" />
+        <source>Extract</source>
+        <translation>解压</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="329" />
+        <source>Archive extracted successfully!</source>
+        <translation>压缩包解压成功！</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="331" />
+        <source>Extraction failed.</source>
+        <translation>解压失败。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="332" />
+        <source>Error</source>
+        <translation>错误</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivebrowserdialog.cpp" line="333" />
+        <source>Failed to extract archive.</source>
+        <translation>解压压缩包失败。</translation>
+    </message>
+</context>
+<context>
     <name>ArchiveWorker</name>
     <message>
         <location filename="../../src/archiveworker.cpp" line="89" />
@@ -709,188 +833,188 @@ Size: %2</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="117" />
+        <location filename="../../src/mainwindow.cpp" line="118" />
         <source>&amp;File</source>
         <translation>&amp;文件</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="124" />
+        <location filename="../../src/mainwindow.cpp" line="125" />
         <source>E&amp;xit</source>
         <translation>退&amp;出</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="118" />
+        <location filename="../../src/mainwindow.cpp" line="119" />
         <source>&amp;Edit</source>
         <translation>&amp;编辑</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="52" />
+        <location filename="../../src/mainwindow.cpp" line="53" />
         <source>Total Commander</source>
         <translation>Total Commander</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="129" />
+        <location filename="../../src/mainwindow.cpp" line="130" />
         <source>&amp;Copy</source>
         <translation>&amp;复制</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="133" />
+        <location filename="../../src/mainwindow.cpp" line="134" />
         <source>&amp;Cut</source>
         <translation>&amp;剪切</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="137" />
+        <location filename="../../src/mainwindow.cpp" line="138" />
         <source>&amp;Paste</source>
         <translation>&amp;粘贴</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="119" />
+        <location filename="../../src/mainwindow.cpp" line="120" />
         <source>&amp;View</source>
         <translation>&amp;视图</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="146" />
+        <location filename="../../src/mainwindow.cpp" line="147" />
         <source>&amp;Refresh</source>
         <translation>&amp;刷新</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="120" />
+        <location filename="../../src/mainwindow.cpp" line="121" />
         <source>&amp;Tools</source>
         <translation>&amp;工具</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="169" />
+        <location filename="../../src/mainwindow.cpp" line="170" />
         <source>&amp;Settings</source>
         <translation>&amp;设置</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="121" />
+        <location filename="../../src/mainwindow.cpp" line="122" />
         <source>&amp;Help</source>
         <translation>&amp;帮助</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="141" />
+        <location filename="../../src/mainwindow.cpp" line="142" />
         <source>Select &amp;All</source>
         <translation>全选(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="154" />
+        <location filename="../../src/mainwindow.cpp" line="155" />
         <source>Switch &amp;Panel	Tab</source>
         <translation>切换面板(&amp;P)	Tab</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="157" />
+        <location filename="../../src/mainwindow.cpp" line="158" />
         <source>&amp;Dark Mode</source>
         <translation>暗色模式(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="166" />
+        <location filename="../../src/mainwindow.cpp" line="167" />
         <source>&amp;Empty Trash</source>
         <translation>清空回收站(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="179" />
+        <location filename="../../src/mainwindow.cpp" line="180" />
         <source>&amp;Search Files...</source>
         <translation>搜索文件(&amp;S)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="188" />
+        <location filename="../../src/mainwindow.cpp" line="189" />
         <source>&amp;Sync Directories...</source>
         <translation>同步目录(&amp;S)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="197" />
+        <location filename="../../src/mainwindow.cpp" line="198" />
         <source>&amp;Compare Files...</source>
         <translation>文件比较(&amp;C)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="209" />
+        <location filename="../../src/mainwindow.cpp" line="210" />
         <source>&amp;Checksum...</source>
         <translation>校验和(&amp;C)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="213" />
+        <location filename="../../src/mainwindow.cpp" line="214" />
         <source>Checksum</source>
         <translation>校验和</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="213" />
-        <location filename="../../src/mainwindow.cpp" line="229" />
+        <location filename="../../src/mainwindow.cpp" line="214" />
+        <location filename="../../src/mainwindow.cpp" line="230" />
         <source>No files selected.</source>
         <translation>未选择任何文件。</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="223" />
+        <location filename="../../src/mainwindow.cpp" line="224" />
         <source>&amp;Batch Rename...</source>
         <translation>批量重命名(&amp;B)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="229" />
+        <location filename="../../src/mainwindow.cpp" line="230" />
         <source>Batch Rename</source>
         <translation>批量重命名</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="237" />
+        <location filename="../../src/mainwindow.cpp" line="238" />
         <source>Split / &amp;Merge...</source>
         <translation>分割/合并(&amp;M)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="246" />
+        <location filename="../../src/mainwindow.cpp" line="247" />
         <source>&amp;Permissions...</source>
         <translation>权限(&amp;P)...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="250" />
+        <location filename="../../src/mainwindow.cpp" line="251" />
         <source>Permissions</source>
         <translation>权限</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="250" />
+        <location filename="../../src/mainwindow.cpp" line="251" />
         <source>No file selected.</source>
         <translation>未选择任何文件。</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="260" />
+        <location filename="../../src/mainwindow.cpp" line="261" />
         <source>&amp;Process Manager</source>
         <translation>进程管理器(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="268" />
+        <location filename="../../src/mainwindow.cpp" line="269" />
         <source>System &amp;Info</source>
         <translation>系统信息(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="275" />
+        <location filename="../../src/mainwindow.cpp" line="276" />
         <source>&amp;Network Tools</source>
         <translation>网络工具(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="284" />
+        <location filename="../../src/mainwindow.cpp" line="285" />
         <source>&amp;Terminal</source>
         <translation>终端(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="288" />
+        <location filename="../../src/mainwindow.cpp" line="289" />
         <source>Terminal</source>
         <translation>终端</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="302" />
+        <location filename="../../src/mainwindow.cpp" line="303" />
         <source>&amp;Bookmarks</source>
         <translation>书签(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="307" />
+        <location filename="../../src/mainwindow.cpp" line="308" />
         <source>&amp;About</source>
         <translation>&amp;关于</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="309" />
+        <location filename="../../src/mainwindow.cpp" line="310" />
         <source>About Total Commander</source>
         <translation>关于 Total Commander</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="310" />
+        <location filename="../../src/mainwindow.cpp" line="311" />
         <source>Total Commander for Linux
 Version 1.0.0
 
@@ -901,54 +1025,54 @@ A dual-panel file manager.</source>
 一款双面板文件管理器。</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="330" />
+        <location filename="../../src/mainwindow.cpp" line="331" />
         <source>Left panel command...</source>
         <translation>左面板命令...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="331" />
+        <location filename="../../src/mainwindow.cpp" line="332" />
         <source>Right panel command...</source>
         <translation>右面板命令...</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="396" />
+        <location filename="../../src/mainwindow.cpp" line="397" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="407" />
-        <location filename="../../src/mainwindow.cpp" line="435" />
+        <location filename="../../src/mainwindow.cpp" line="408" />
+        <location filename="../../src/mainwindow.cpp" line="436" />
         <source>Total Commander ready</source>
         <translation>Total Commander 准备就绪</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="748" />
-        <location filename="../../src/mainwindow.cpp" line="784" />
+        <location filename="../../src/mainwindow.cpp" line="760" />
+        <location filename="../../src/mainwindow.cpp" line="796" />
         <source>Trash</source>
         <translation>回收站</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="748" />
+        <location filename="../../src/mainwindow.cpp" line="760" />
         <source>Trash is already empty.</source>
         <translation>回收站已经是空的。</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="756" />
+        <location filename="../../src/mainwindow.cpp" line="768" />
         <source>Empty Trash</source>
         <translation>清空回收站</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="757" />
+        <location filename="../../src/mainwindow.cpp" line="769" />
         <source>Permanently delete %1 file(s) and %2 folder(s) from trash?</source>
         <translation>要永久删除回收站中的 %1 个文件和 %2 个文件夹吗？</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="759" />
+        <location filename="../../src/mainwindow.cpp" line="771" />
         <source>This cannot be undone.</source>
         <translation>此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../../src/mainwindow.cpp" line="784" />
+        <location filename="../../src/mainwindow.cpp" line="796" />
         <source>Trash has been emptied.</source>
         <translation>回收站已清空。</translation>
     </message>
@@ -1146,8 +1270,8 @@ A dual-panel file manager.</source>
 <context>
     <name>PanelWidget</name>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="451" />
-        <location filename="../../src/panelwidget.cpp" line="523" />
+        <location filename="../../src/panelwidget.cpp" line="453" />
+        <location filename="../../src/panelwidget.cpp" line="525" />
         <source>Copy</source>
         <translation>复制</translation>
     </message>
@@ -1156,180 +1280,180 @@ A dual-panel file manager.</source>
         <translation type="vanished">移动</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="221" />
+        <location filename="../../src/panelwidget.cpp" line="223" />
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="222" />
+        <location filename="../../src/panelwidget.cpp" line="224" />
         <source>Size</source>
         <translation>大小</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="223" />
+        <location filename="../../src/panelwidget.cpp" line="225" />
         <source>Type</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="224" />
+        <location filename="../../src/panelwidget.cpp" line="226" />
         <source>Date Modified</source>
         <translation>修改时间</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="341" />
+        <location filename="../../src/panelwidget.cpp" line="343" />
         <source>Save ZIP File</source>
         <translation>保存 ZIP 文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="341" />
+        <location filename="../../src/panelwidget.cpp" line="343" />
         <source>ZIP Files (*.zip)</source>
         <translation>ZIP 文件 (*.zip)</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="372" />
+        <location filename="../../src/panelwidget.cpp" line="374" />
         <source>Invalid File</source>
         <translation>无效的文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="372" />
+        <location filename="../../src/panelwidget.cpp" line="374" />
         <source>Selected file is not a supported archive format.</source>
         <translation>所选文件不是受支持的压缩包格式。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="434" />
-        <location filename="../../src/panelwidget.cpp" line="437" />
+        <location filename="../../src/panelwidget.cpp" line="436" />
+        <location filename="../../src/panelwidget.cpp" line="439" />
         <source>Restore</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="435" />
+        <location filename="../../src/panelwidget.cpp" line="437" />
         <source>Restored %1 file(s), %2 failed.</source>
         <translation>已还原 %1 个文件，%2 个失败。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="438" />
+        <location filename="../../src/panelwidget.cpp" line="440" />
         <source>%1 file(s) restored to original location.</source>
         <translation>%1 个文件已还原到原始位置。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="444" />
+        <location filename="../../src/panelwidget.cpp" line="446" />
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="445" />
+        <location filename="../../src/panelwidget.cpp" line="447" />
         <source>Open With...</source>
         <translation>打开方式...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="446" />
+        <location filename="../../src/panelwidget.cpp" line="448" />
         <source>Open in Editor</source>
         <translation>在编辑器中打开</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="452" />
-        <location filename="../../src/panelwidget.cpp" line="525" />
+        <location filename="../../src/panelwidget.cpp" line="454" />
+        <location filename="../../src/panelwidget.cpp" line="527" />
         <source>Cut</source>
         <translation>剪切</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="453" />
-        <location filename="../../src/panelwidget.cpp" line="527" />
+        <location filename="../../src/panelwidget.cpp" line="455" />
+        <location filename="../../src/panelwidget.cpp" line="529" />
         <source>Paste</source>
         <translation>粘贴</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="454" />
-        <location filename="../../src/panelwidget.cpp" line="529" />
+        <location filename="../../src/panelwidget.cpp" line="456" />
+        <location filename="../../src/panelwidget.cpp" line="531" />
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="455" />
+        <location filename="../../src/panelwidget.cpp" line="457" />
         <source>Rename</source>
         <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="457" />
+        <location filename="../../src/panelwidget.cpp" line="459" />
         <source>Compress to ZIP</source>
         <translation>压缩为 ZIP</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="458" />
+        <location filename="../../src/panelwidget.cpp" line="460" />
         <source>Extract</source>
         <translation>解压</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="459" />
+        <location filename="../../src/panelwidget.cpp" line="461" />
         <source>Restore to Original Location</source>
         <translation>还原到原始位置</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="462" />
+        <location filename="../../src/panelwidget.cpp" line="464" />
         <source>New Directory</source>
         <translation>新建目录</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="463" />
-        <location filename="../../src/panelwidget.cpp" line="846" />
+        <location filename="../../src/panelwidget.cpp" line="465" />
+        <location filename="../../src/panelwidget.cpp" line="854" />
         <source>New File</source>
         <translation>新建文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="465" />
+        <location filename="../../src/panelwidget.cpp" line="467" />
         <source>Toggle Hidden Files</source>
         <translation>显示/隐藏隐藏文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="466" />
-        <location filename="../../src/panelwidget.cpp" line="531" />
+        <location filename="../../src/panelwidget.cpp" line="468" />
+        <location filename="../../src/panelwidget.cpp" line="533" />
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="500" />
+        <location filename="../../src/panelwidget.cpp" line="502" />
         <source>Panel Toolbar</source>
         <translation>面板工具栏</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="510" />
+        <location filename="../../src/panelwidget.cpp" line="512" />
         <source>Back</source>
         <translation>后退</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="514" />
+        <location filename="../../src/panelwidget.cpp" line="516" />
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="518" />
+        <location filename="../../src/panelwidget.cpp" line="520" />
         <source>Up</source>
         <translation>上级目录</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="534" />
+        <location filename="../../src/panelwidget.cpp" line="536" />
         <source>Trash</source>
         <translation>回收站</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="654" />
+        <location filename="../../src/panelwidget.cpp" line="662" />
         <source>Choose program</source>
         <translation>选择程序</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="770" />
+        <location filename="../../src/panelwidget.cpp" line="778" />
         <source>Are you sure you want to permanently delete "%1"?
 This cannot be undone.</source>
         <translation>确定要永久删除“%1”吗？
 此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="773" />
+        <location filename="../../src/panelwidget.cpp" line="781" />
         <source>Are you sure you want to move "%1" to trash?</source>
         <translation>确定要将“%1”移入回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="776" />
+        <location filename="../../src/panelwidget.cpp" line="784" />
         <source>
 
 This will permanently delete this folder and all its contents.</source>
@@ -1338,7 +1462,7 @@ This will permanently delete this folder and all its contents.</source>
 将永久删除该文件夹及其全部内容。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="777" />
+        <location filename="../../src/panelwidget.cpp" line="785" />
         <source>
 
 This will move this folder and all its contents to trash.</source>
@@ -1347,134 +1471,134 @@ This will move this folder and all its contents to trash.</source>
 将把该文件夹及其全部内容移入回收站。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="780" />
+        <location filename="../../src/panelwidget.cpp" line="788" />
         <source>Are you sure you want to permanently delete %1 item(s)?
 This cannot be undone.</source>
         <translation>确定要永久删除 %1 个项目吗？
 此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="783" />
+        <location filename="../../src/panelwidget.cpp" line="791" />
         <source>Are you sure you want to move %1 item(s) to trash?</source>
         <translation>确定要将 %1 个项目移入回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="784" />
+        <location filename="../../src/panelwidget.cpp" line="792" />
         <source>
 %1 folder(s)</source>
         <translation>
 %1 个文件夹</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="785" />
+        <location filename="../../src/panelwidget.cpp" line="793" />
         <source>
 %1 file(s)</source>
         <translation>
 %1 个文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="789" />
+        <location filename="../../src/panelwidget.cpp" line="797" />
         <source>Permanent Delete</source>
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="789" />
-        <location filename="../../src/panelwidget.cpp" line="795" />
+        <location filename="../../src/panelwidget.cpp" line="797" />
+        <location filename="../../src/panelwidget.cpp" line="803" />
         <source>Move to Trash</source>
         <translation>移入回收站</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="794" />
+        <location filename="../../src/panelwidget.cpp" line="802" />
         <source>Delete Permanently</source>
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="818" />
+        <location filename="../../src/panelwidget.cpp" line="826" />
         <source>The name may already be in use or you lack permission.</source>
         <translation>该名称可能已被使用，或您没有相应权限。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="819" />
-        <location filename="../../src/panelwidget.cpp" line="966" />
-        <location filename="../../src/panelwidget.cpp" line="1013" />
+        <location filename="../../src/panelwidget.cpp" line="827" />
+        <location filename="../../src/panelwidget.cpp" line="974" />
+        <location filename="../../src/panelwidget.cpp" line="1021" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="820" />
+        <location filename="../../src/panelwidget.cpp" line="828" />
         <source>Failed to rename "%1".
 %2</source>
         <translation>重命名“%1”失败。
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="846" />
+        <location filename="../../src/panelwidget.cpp" line="854" />
         <source>File name:</source>
         <translation>文件名：</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="860" />
-        <location filename="../../src/panelwidget.cpp" line="940" />
-        <location filename="../../src/panelwidget.cpp" line="987" />
+        <location filename="../../src/panelwidget.cpp" line="868" />
+        <location filename="../../src/panelwidget.cpp" line="948" />
+        <location filename="../../src/panelwidget.cpp" line="995" />
         <source>Busy</source>
         <translation>忙</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="861" />
-        <location filename="../../src/panelwidget.cpp" line="941" />
-        <location filename="../../src/panelwidget.cpp" line="988" />
+        <location filename="../../src/panelwidget.cpp" line="869" />
+        <location filename="../../src/panelwidget.cpp" line="949" />
+        <location filename="../../src/panelwidget.cpp" line="996" />
         <source>Another operation is already running. Please wait.</source>
         <translation>已有操作正在进行，请稍候。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="865" />
+        <location filename="../../src/panelwidget.cpp" line="873" />
         <source>Copying</source>
         <translation>正在复制</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="866" />
+        <location filename="../../src/panelwidget.cpp" line="874" />
         <source>Moving</source>
         <translation>正在移动</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="867" />
+        <location filename="../../src/panelwidget.cpp" line="875" />
         <source>Deleting</source>
         <translation>正在删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="879" />
+        <location filename="../../src/panelwidget.cpp" line="887" />
         <source>%1: %2 (%3/%4)</source>
         <translation>%1：%2（%3/%4）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="896" />
+        <location filename="../../src/panelwidget.cpp" line="904" />
         <source>%1...</source>
         <translation>%1...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="906" />
+        <location filename="../../src/panelwidget.cpp" line="914" />
         <source>Overwrite</source>
         <translation>覆盖</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="907" />
+        <location filename="../../src/panelwidget.cpp" line="915" />
         <source>"%1" already exists. Overwrite?</source>
         <translation>“%1”已存在。是否覆盖？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="929" />
+        <location filename="../../src/panelwidget.cpp" line="937" />
         <source>- %1: %2
 </source>
         <translation>- %1：%2
 </translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="930" />
+        <location filename="../../src/panelwidget.cpp" line="938" />
         <source>Operation incomplete</source>
         <translation>操作未完成</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/panelwidget.cpp" line="931" />
+        <location filename="../../src/panelwidget.cpp" line="939" />
         <source>%n item(s) could not be processed:
 </source>
         <translation>
@@ -1483,121 +1607,121 @@ This cannot be undone.</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="954" />
+        <location filename="../../src/panelwidget.cpp" line="962" />
         <source>Creating ZIP: %1 (%2/%3)</source>
         <translation>正在创建 ZIP：%1（%2/%3）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="962" />
-        <location filename="../../src/panelwidget.cpp" line="1009" />
+        <location filename="../../src/panelwidget.cpp" line="970" />
+        <location filename="../../src/panelwidget.cpp" line="1017" />
         <source>Cancelled</source>
         <translation>已取消</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="962" />
+        <location filename="../../src/panelwidget.cpp" line="970" />
         <source>ZIP creation cancelled.</source>
         <translation>ZIP 创建已取消。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="964" />
-        <location filename="../../src/panelwidget.cpp" line="1011" />
+        <location filename="../../src/panelwidget.cpp" line="972" />
+        <location filename="../../src/panelwidget.cpp" line="1019" />
         <source>Success</source>
         <translation>成功</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="964" />
+        <location filename="../../src/panelwidget.cpp" line="972" />
         <source>ZIP file created successfully!</source>
         <translation>ZIP 文件创建成功！</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="967" />
+        <location filename="../../src/panelwidget.cpp" line="975" />
         <source>Failed to create ZIP file.</source>
         <translation>创建 ZIP 文件失败。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="979" />
+        <location filename="../../src/panelwidget.cpp" line="987" />
         <source>Creating ZIP archive...</source>
         <translation>正在创建 ZIP 压缩包...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1009" />
+        <location filename="../../src/panelwidget.cpp" line="1017" />
         <source>Extraction cancelled.</source>
         <translation>解压已取消。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1011" />
+        <location filename="../../src/panelwidget.cpp" line="1019" />
         <source>Archive extracted successfully!</source>
         <translation>压缩包解压成功！</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1014" />
+        <location filename="../../src/panelwidget.cpp" line="1022" />
         <source>Failed to extract archive.
 %1</source>
         <translation>解压压缩包失败。
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1026" />
+        <location filename="../../src/panelwidget.cpp" line="1034" />
         <source>Extracting archive...</source>
         <translation>正在解压压缩包...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1190" />
+        <location filename="../../src/panelwidget.cpp" line="1198" />
         <source>Calculating directory sizes... (%1/%2)</source>
         <translation>正在计算目录大小...（%1/%2）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1208" />
+        <location filename="../../src/panelwidget.cpp" line="1216" />
         <source>Calculating directory sizes...</source>
         <translation>正在计算目录大小...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1334" />
+        <location filename="../../src/panelwidget.cpp" line="1342" />
         <source>Directory</source>
         <translation>目录</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1335" />
+        <location filename="../../src/panelwidget.cpp" line="1343" />
         <source>Image</source>
         <translation>图像</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1336" />
+        <location filename="../../src/panelwidget.cpp" line="1344" />
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1337" />
+        <location filename="../../src/panelwidget.cpp" line="1345" />
         <source>Document</source>
         <translation>文档</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1338" />
+        <location filename="../../src/panelwidget.cpp" line="1346" />
         <source>Archive</source>
         <translation>压缩包</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1339" />
+        <location filename="../../src/panelwidget.cpp" line="1347" />
         <source>Executable</source>
         <translation>可执行文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1340" />
+        <location filename="../../src/panelwidget.cpp" line="1348" />
         <source>Audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1341" />
+        <location filename="../../src/panelwidget.cpp" line="1349" />
         <source>Video</source>
         <translation>视频</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1342" />
+        <location filename="../../src/panelwidget.cpp" line="1350" />
         <source>Code</source>
         <translation>代码</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1343" />
+        <location filename="../../src/panelwidget.cpp" line="1351" />
         <source>File</source>
         <translation>文件</translation>
     </message>
@@ -1856,6 +1980,7 @@ This cannot be undone.</source>
     </message>
     <message>
         <location filename="../../src/archiveworker.cpp" line="28" />
+        <location filename="../../src/archivecontent.cpp" line="420" />
         <source>Failed to write destination data: %1</source>
         <translation>写入目标数据失败：%1</translation>
     </message>
@@ -1897,6 +2022,72 @@ This cannot be undone.</source>
         <location filename="../../src/networkadmindialog.cpp" line="73" />
         <source>(no output)</source>
         <translation>（无输出）</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="106" />
+        <location filename="../../src/archivecontent.cpp" line="359" />
+        <location filename="../../src/archivecontent.cpp" line="643" />
+        <source>Unsupported archive format.</source>
+        <translation>不支持的压缩包格式。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="120" />
+        <location filename="../../src/archivecontent.cpp" line="381" />
+        <location filename="../../src/archivecontent.cpp" line="563" />
+        <source>The archive may be corrupted or not a valid ZIP.</source>
+        <translation>压缩包可能已损坏，或不是有效的 ZIP 文件。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="155" />
+        <location filename="../../src/archivecontent.cpp" line="259" />
+        <location filename="../../src/archivecontent.cpp" line="281" />
+        <location filename="../../src/archivecontent.cpp" line="462" />
+        <location filename="../../src/archivecontent.cpp" line="503" />
+        <location filename="../../src/archivecontent.cpp" line="614" />
+        <source>Could not start "%1". Please make sure the tool is installed.</source>
+        <translation>无法启动“%1”。请确认相关工具已安装。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="162" />
+        <location filename="../../src/archivecontent.cpp" line="476" />
+        <source>Command "tar" failed (exit code %1). The archive may be corrupted.</source>
+        <translation>命令“tar”失败（退出码 %1）。压缩包可能已损坏。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="266" />
+        <location filename="../../src/archivecontent.cpp" line="288" />
+        <location filename="../../src/archivecontent.cpp" line="518" />
+        <location filename="../../src/archivecontent.cpp" line="625" />
+        <source>Command "%1" failed (exit code %2). The archive may be corrupted or the tool is not installed.</source>
+        <translation>命令“%1”失败（退出码 %2）。压缩包可能已损坏，或相关工具未安装。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="412" />
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="426" />
+        <location filename="../../src/archivecontent.cpp" line="593" />
+        <location filename="../../src/archivecontent.cpp" line="637" />
+        <source>The archive may be corrupted (entry %1).</source>
+        <translation>压缩包可能已损坏（条目 %1）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="535" />
+        <source>Skipping unsafe archive entry: %1</source>
+        <translation>跳过不安全的压缩包条目：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="554" />
+        <location filename="../../src/archivecontent.cpp" line="577" />
+        <source>Failed to create preview directory.</source>
+        <translation>创建预览目录失败。</translation>
+    </message>
+    <message>
+        <location filename="../../src/archivecontent.cpp" line="621" />
+        <source>Command "%1" failed (exit code %2).</source>
+        <translation>命令“%1”失败（退出码 %2）。</translation>
     </message>
 </context>
 <context>

@@ -9,6 +9,8 @@
 #include "inputdialog.h"
 #include "fileopworker.h"
 #include "archiveworker.h"
+#include "archivecontent.h"
+#include "archivebrowserdialog.h"
 #include <QDir>
 #include <QHeaderView>
 #include <QApplication>
@@ -558,6 +560,12 @@ void PanelWidget::onItemDoubleClicked(const QModelIndex &index)
     QString path = m_fileModel->filePath(src);
     if (m_fileModel->isDir(src)) {
         setDirectory(path);
+    } else if (ArchiveContent::isArchiveFile(path)) {
+        // Archives open as browsable folders: preview entries, extract a
+        // selection.
+        ArchiveBrowserDialog *dlg = new ArchiveBrowserDialog(path, currentDirectory(), this);
+        dlg->setAttribute(Qt::WA_DeleteOnClose);
+        dlg->show();
     } else {
         openFile(path);
     }
