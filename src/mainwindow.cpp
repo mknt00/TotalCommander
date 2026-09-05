@@ -32,6 +32,7 @@
 #include <QVBoxLayout>
 #include <QProcess>
 #include <QHeaderView>
+#include <QPainter>
 #include <QResizeEvent>
 #include <QTimer>
 
@@ -76,18 +77,17 @@ void MainWindow::setupUI()
     m_splitter = new QSplitter(Qt::Horizontal, centralWidget);
     m_splitter->setHandleWidth(6);
     m_splitter->setChildrenCollapsible(false);
-    m_splitter->setStyleSheet(
-        "QSplitter::handle {"
-        "  width: 6px;"
-        "  background: cyan;"
-        "}"
-    );
 
     m_leftPanel = new PanelTabWidget(m_splitter);
     m_rightPanel = new PanelTabWidget(m_splitter);
 
     m_splitter->addWidget(m_leftPanel);
     m_splitter->addWidget(m_rightPanel);
+
+    // Custom paint for the center handle: gray-blue and starting at the
+    // file-list header row instead of running to the very top.
+    if (QWidget *handle = m_splitter->handle(1))
+        handle->installEventFilter(this);
 
     // Equal stretch — keep panels symmetric on resize
     m_splitter->setStretchFactor(0, 1);
@@ -517,6 +517,13 @@ void MainWindow::connectPanel(PanelWidget *panel, bool isLeft)
 
 bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 {
+    if (obj == m_splitter->handle(1) && event->type() == QEvent::Paint) {
+        QWidget *handle = m_splitter->handle(1);
+        QPainter p(handle);
+        p.fillRect(handle->rect().adjusted(0, m_splitterTopInset, 0, 0),
+                   QColor(0x60, 0x7d, 0x8b));  // muted gray-blue
+        return true;  // fully custom paint
+    }
     if (event->type() == QEvent::KeyPress) {
         auto *ke = static_cast<QKeyEvent *>(event);
         // Plain Tab (no modifiers) in a file panel switches panels; widgets
@@ -727,6 +734,19 @@ void MainWindow::resizeEvent(QResizeEvent *event)
         int half = (total - handle) / 2;
         m_splitter->setSizes({half, total - handle - half});
     }
+    updateSplitterInset();
+}
+
+// Vertical distance from the splitter top down to the file-list header row
+// (tab bar + path edit of the panels); the handle paint starts there.
+void MainWindow::updateSplitterInset()
+{
+    if (!m_splitter || !m_leftPanel || !m_leftPanel->currentPanel()) return;
+    QHeaderView *header = m_leftPanel->currentPanel()->getTreeView()->header();
+    if (!header) return;
+    m_splitterTopInset = header->mapTo(m_splitter, QPoint(0, 0)).y();
+    if (QWidget *handle = m_splitter->handle(1))
+        handle->update();
 }
 
 void MainWindow::emptyTrash()

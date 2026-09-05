@@ -49,6 +49,7 @@ private:
     void setupSettings();
     void saveWindowState();
     void restoreWindowState();
+    void updateSplitterInset();
     void applySettingsToUI();
     PanelWidget *activePanel();
     void activateNextPanel();
@@ -76,6 +77,7 @@ private:
     QLineEdit *m_commandLineLeft;
     bool m_syncingColumnWidth;
     bool m_initialCenteringDone = false;  // first-show 50/50 centering finished
+    int m_splitterTopInset = 0;           // handle paint starts at the file-list header row
 
     // Core components
     LocalizationManager *m_localizationManager;
