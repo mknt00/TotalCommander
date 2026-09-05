@@ -31,6 +31,12 @@ void PanelTabWidget::addPanel(const QString &path)
     PanelWidget *panel = new PanelWidget(this);
     panel->setDirectory(path.isEmpty() ? QDir::homePath() : path);
 
+    // Relay status-bar progress from every panel, including newly created tabs
+    connect(panel, &PanelWidget::statusProgress,
+            this, &PanelTabWidget::statusProgress);
+    connect(panel, &PanelWidget::statusProgressFinished,
+            this, &PanelTabWidget::statusProgressFinished);
+
     QString tabName = QFileInfo(panel->currentDirectory()).fileName();
     if (tabName.isEmpty()) tabName = "/";
     // Ensure unique tab name

@@ -1,6 +1,7 @@
 #include "bookmarkmanager.h"
 #include <QInputDialog>
 #include <QMessageBox>
+#include "inputdialog.h"
 
 BookmarkManager::BookmarkManager(QMenu *menu, QObject *parent)
     : QObject(parent), m_menu(menu)
@@ -15,8 +16,8 @@ BookmarkManager::BookmarkManager(QMenu *menu, QObject *parent)
     connect(m_removeAction, &QAction::triggered, [=]() {
         if (m_bookmarks.isEmpty()) return;
         bool ok;
-        QString name = QInputDialog::getItem(nullptr, tr("Remove Bookmark"),
-                                             tr("Select bookmark:"), m_bookmarks.keys(), 0, false, &ok);
+        QString name = InputDialog::getItem(tr("Remove Bookmark"),
+                                             tr("Select bookmark:"), m_bookmarks.keys(), 0, false, &ok, nullptr);
         if (ok && !name.isEmpty()) removeBookmark(name);
     });
 

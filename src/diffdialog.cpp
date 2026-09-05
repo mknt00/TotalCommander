@@ -1,4 +1,5 @@
 #include "diffdialog.h"
+#include "fontmanager.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFileDialog>
@@ -39,10 +40,10 @@ void DiffDialog::setupUI()
     QHBoxLayout *editLayout = new QHBoxLayout;
     m_leftEdit = new QPlainTextEdit;
     m_leftEdit->setReadOnly(true);
-    m_leftEdit->setFont(QFont("Monospace", 10));
+    m_leftEdit->setFont(FontManager::monospaceFont());
     m_rightEdit = new QPlainTextEdit;
     m_rightEdit->setReadOnly(true);
-    m_rightEdit->setFont(QFont("Monospace", 10));
+    m_rightEdit->setFont(FontManager::monospaceFont());
     editLayout->addWidget(m_leftEdit);
     editLayout->addWidget(m_rightEdit);
     mainLayout->addLayout(editLayout);
@@ -75,35 +76,42 @@ void DiffDialog::loadAndCompare()
     int maxLines = qMax(leftLines.size(), rightLines.size());
     int diffs = 0;
 
-    QString leftResult, rightResult;
+    // Collect output lines first, then join once (much faster than += on strings)
+    QStringList leftOut, rightOut;
+    leftOut.reserve(maxLines);
+    rightOut.reserve(maxLines);
+
     for (int i = 0; i < maxLines; i++) {
         QString ll = i < leftLines.size() ? leftLines[i] : "";
         QString rl = i < rightLines.size() ? rightLines[i] : "";
         if (ll != rl) {
-            leftResult += QString("<<%1>>\n").arg(ll);
-            rightResult += QString("<<%1>>\n").arg(rl);
+            leftOut << QString("<<%1>>").arg(ll);
+            rightOut << QString("<<%1>>").arg(rl);
             diffs++;
         } else {
-            leftResult += ll + "\n";
-            rightResult += rl + "\n";
+            leftOut << ll;
+            rightOut << rl;
         }
     }
 
-    m_leftEdit->setPlainText(leftResult);
-    m_rightEdit->setPlainText(rightResult);
+    m_leftEdit->setPlainText(leftOut.join('\n'));
+    m_rightEdit->setPlainText(rightOut.join('\n'));
     m_statusLabel->setText(tr("%1 differences found in %2 lines.").arg(diffs).arg(maxLines));
 
     // Highlight differences - simple approach: color lines with <<
-    QRegularExpression re("<<.*>>");
-    QTextCharFormat fmt;
-    fmt.setBackground(QColor(255, 220, 220));
-    for (auto *edit : {m_leftEdit, m_rightEdit}) {
-        QTextCursor c(edit->document());
-        while (!c.isNull()) {
-            c = edit->document()->find(re, c);
-            if (c.isNull()) break;
-            c.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
-            c.mergeCharFormat(fmt);
+    // Skip the highlight pass on very large files; it is pure cosmetics.
+    if (maxLines <= 50000) {
+        QRegularExpression re("<<.*>>");
+        QTextCharFormat fmt;
+        fmt.setBackground(QColor(255, 220, 220));
+        for (auto *edit : {m_leftEdit, m_rightEdit}) {
+            QTextCursor c(edit->document());
+            while (!c.isNull()) {
+                c = edit->document()->find(re, c);
+                if (c.isNull()) break;
+                c.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+                c.mergeCharFormat(fmt);
+            }
         }
     }
 }

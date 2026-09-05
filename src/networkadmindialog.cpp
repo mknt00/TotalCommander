@@ -1,7 +1,10 @@
 #include "networkadmindialog.h"
+#include "fontmanager.h"
 #include <QMessageBox>
 #include <QSplitter>
 #include <QInputDialog>
+#include <QProcess>
+#include "inputdialog.h"
 
 NetworkAdminDialog::NetworkAdminDialog(QWidget *parent)
     : QDialog(parent), m_hasSudo(false)
@@ -23,11 +26,10 @@ NetworkAdminDialog::NetworkAdminDialog(QWidget *parent)
 bool NetworkAdminDialog::promptSudoPassword()
 {
     bool ok;
-    QString password = QInputDialog::getText(this,
-        tr("Administrator Password"),
+    QString password = InputDialog::getText(tr("Administrator Password"),
         tr("Enter your sudo password to enable full network diagnostics.\n"
            "(Leave empty to run without sudo — some features will be limited)"),
-        QLineEdit::Password, QString(), &ok);
+        QString(), &ok, this, QLineEdit::Password);
 
     if (!ok) return false;
 
@@ -37,11 +39,14 @@ bool NetworkAdminDialog::promptSudoPassword()
         return false;
     }
 
-    // Verify the password works
+    // Verify the password works by writing to sudo stdin via QProcess
     QProcess proc;
-    proc.start("bash", QStringList() << "-c"
-        << QString("echo '%1' | sudo -S -v 2>&1").arg(m_sudoPassword));
-    proc.waitForFinished(5000);
+    proc.start("sudo", QStringList() << "-S" << "-v");
+    if (proc.waitForStarted(3000)) {
+        proc.write((m_sudoPassword + "\n").toUtf8());
+        proc.closeWriteChannel();
+        proc.waitForFinished(5000);
+    }
     QString output = proc.readAllStandardOutput() + proc.readAllStandardError();
     m_hasSudo = !output.contains("incorrect password") && !output.contains("Sorry");
     if (!m_hasSudo) {
@@ -51,26 +56,48 @@ bool NetworkAdminDialog::promptSudoPassword()
     return m_hasSudo;
 }
 
-void NetworkAdminDialog::runCommand(QPlainTextEdit *output, const QString &command, bool useSudo)
+static void runSudoCommand(QPlainTextEdit *output, const QString &command, const QString &sudoPassword)
 {
-    QString fullCmd;
-    if (useSudo && m_hasSudo) {
-        fullCmd = QString("echo '%1' | sudo -S bash -c '%2' 2>/dev/null").arg(m_sudoPassword, command);
-    } else if (useSudo && !m_hasSudo) {
-        fullCmd = command; // try without sudo
-    } else {
-        fullCmd = command;
-    }
-
-    output->setPlainText(tr("Running: %1\n").arg(command));
+    output->setPlainText(QObject::tr("Running: %1\n").arg(command));
     QProcess proc;
-    proc.start("bash", QStringList() << "-c" << fullCmd);
-    proc.waitForFinished(15000);
+    proc.start("sudo", QStringList() << "-S" << "bash" << "-c" << command);
+    if (proc.waitForStarted(3000)) {
+        proc.write((sudoPassword + "\n").toUtf8());
+        proc.closeWriteChannel();
+        proc.waitForFinished(15000);
+    }
     QString result = proc.readAllStandardOutput();
     QString errors = proc.readAllStandardError();
     if (!result.isEmpty()) output->setPlainText(result);
-    else if (!errors.isEmpty()) output->setPlainText(tr("Error:\n") + errors);
-    else output->setPlainText(tr("(no output)"));
+    else if (!errors.isEmpty()) output->setPlainText(QObject::tr("Error:\n") + errors);
+    else output->setPlainText(QObject::tr("(no output)"));
+}
+
+void NetworkAdminDialog::runCommand(QPlainTextEdit *output, const QString &command, bool useSudo)
+{
+    if (useSudo && m_hasSudo) {
+        runSudoCommand(output, command, m_sudoPassword);
+    } else if (useSudo && !m_hasSudo) {
+        output->setPlainText(tr("Running: %1\n").arg(command));
+        QProcess proc;
+        proc.start("bash", QStringList() << "-c" << command);
+        proc.waitForFinished(15000);
+        QString result = proc.readAllStandardOutput();
+        QString errors = proc.readAllStandardError();
+        if (!result.isEmpty()) output->setPlainText(result);
+        else if (!errors.isEmpty()) output->setPlainText(tr("Error:\n") + errors);
+        else output->setPlainText(tr("(no output)"));
+    } else {
+        output->setPlainText(tr("Running: %1\n").arg(command));
+        QProcess proc;
+        proc.start("bash", QStringList() << "-c" << command);
+        proc.waitForFinished(15000);
+        QString result = proc.readAllStandardOutput();
+        QString errors = proc.readAllStandardError();
+        if (!result.isEmpty()) output->setPlainText(result);
+        else if (!errors.isEmpty()) output->setPlainText(tr("Error:\n") + errors);
+        else output->setPlainText(tr("(no output)"));
+    }
 }
 
 void NetworkAdminDialog::setupTabs()
@@ -80,7 +107,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *ifaceLayout = new QVBoxLayout(ifaceTab);
     QPlainTextEdit *ifaceOutput = new QPlainTextEdit;
     ifaceOutput->setReadOnly(true);
-    ifaceOutput->setFont(QFont("Monospace", 10));
+    ifaceOutput->setFont(FontManager::monospaceFont());
     ifaceLayout->addWidget(ifaceOutput);
     QPushButton *ifaceRefresh = new QPushButton(tr("Refresh"));
     QHBoxLayout *ifaceBtnLayout = new QHBoxLayout;
@@ -92,9 +119,12 @@ void NetworkAdminDialog::setupTabs()
         // Also show detailed info with sudo
         if (m_hasSudo) {
             QProcess proc;
-            proc.start("bash", QStringList() << "-c"
-                << QString("echo '%1' | sudo -S ip addr show 2>/dev/null").arg(m_sudoPassword));
-            proc.waitForFinished(5000);
+            proc.start("sudo", QStringList() << "-S" << "ip" << "addr" << "show");
+            if (proc.waitForStarted(3000)) {
+                proc.write((m_sudoPassword + "\n").toUtf8());
+                proc.closeWriteChannel();
+                proc.waitForFinished(5000);
+            }
             ifaceOutput->appendPlainText("\n--- Detailed ---\n" + proc.readAllStandardOutput());
         }
     });
@@ -105,7 +135,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *listenLayout = new QVBoxLayout(listenTab);
     QPlainTextEdit *listenOutput = new QPlainTextEdit;
     listenOutput->setReadOnly(true);
-    listenOutput->setFont(QFont("Monospace", 10));
+    listenOutput->setFont(FontManager::monospaceFont());
     listenLayout->addWidget(listenOutput);
     QPushButton *listenRefresh = new QPushButton(tr("Refresh"));
     QHBoxLayout *listenBtnLayout = new QHBoxLayout;
@@ -122,7 +152,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *connLayout = new QVBoxLayout(connTab);
     QPlainTextEdit *connOutput = new QPlainTextEdit;
     connOutput->setReadOnly(true);
-    connOutput->setFont(QFont("Monospace", 10));
+    connOutput->setFont(FontManager::monospaceFont());
     connLayout->addWidget(connOutput);
     QPushButton *connRefresh = new QPushButton(tr("Refresh"));
     QHBoxLayout *connBtnLayout = new QHBoxLayout;
@@ -139,7 +169,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *fwLayout = new QVBoxLayout(fwTab);
     QPlainTextEdit *fwOutput = new QPlainTextEdit;
     fwOutput->setReadOnly(true);
-    fwOutput->setFont(QFont("Monospace", 10));
+    fwOutput->setFont(FontManager::monospaceFont());
     fwLayout->addWidget(fwOutput);
     QHBoxLayout *fwBtnLayout = new QHBoxLayout;
     QPushButton *ufwBtn = new QPushButton(tr("UFW Status"));
@@ -165,7 +195,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *routeLayout = new QVBoxLayout(routeTab);
     QPlainTextEdit *routeOutput = new QPlainTextEdit;
     routeOutput->setReadOnly(true);
-    routeOutput->setFont(QFont("Monospace", 10));
+    routeOutput->setFont(FontManager::monospaceFont());
     routeLayout->addWidget(routeOutput);
     QPushButton *routeRefresh = new QPushButton(tr("Refresh"));
     QHBoxLayout *routeBtnLayout = new QHBoxLayout;
@@ -176,9 +206,12 @@ void NetworkAdminDialog::setupTabs()
         runCommand(routeOutput, "ip route show");
         if (m_hasSudo) {
             QProcess proc;
-            proc.start("bash", QStringList() << "-c"
-                << QString("echo '%1' | sudo -S ip -6 route show 2>/dev/null").arg(m_sudoPassword));
-            proc.waitForFinished(5000);
+            proc.start("sudo", QStringList() << "-S" << "ip" << "-6" << "route" << "show");
+            if (proc.waitForStarted(3000)) {
+                proc.write((m_sudoPassword + "\n").toUtf8());
+                proc.closeWriteChannel();
+                proc.waitForFinished(5000);
+            }
             QString v6 = proc.readAllStandardOutput().trimmed();
             if (!v6.isEmpty()) routeOutput->appendPlainText("\n--- IPv6 ---\n" + v6);
         }
@@ -190,7 +223,7 @@ void NetworkAdminDialog::setupTabs()
     QVBoxLayout *dnsLayout = new QVBoxLayout(dnsTab);
     QPlainTextEdit *dnsOutput = new QPlainTextEdit;
     dnsOutput->setReadOnly(true);
-    dnsOutput->setFont(QFont("Monospace", 10));
+    dnsOutput->setFont(FontManager::monospaceFont());
     dnsLayout->addWidget(dnsOutput);
     QHBoxLayout *dnsBtnLayout = new QHBoxLayout;
     QPushButton *resolvBtn = new QPushButton(tr("Resolver Config"));
@@ -251,7 +284,7 @@ QWidget* NetworkAdminDialog::createDiagnosticsTab()
     // Output
     QPlainTextEdit *output = new QPlainTextEdit;
     output->setReadOnly(true);
-    output->setFont(QFont("Monospace", 10));
+    output->setFont(FontManager::monospaceFont());
     layout->addWidget(output);
 
     connect(pingBtn, &QPushButton::clicked, [=]() {

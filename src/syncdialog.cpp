@@ -1,4 +1,5 @@
 #include "syncdialog.h"
+#include "progressdialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -12,7 +13,42 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QApplication>
-#include <QProgressDialog>
+#include <QThread>
+#include <atomic>
+
+// ---------------------------------------------------------------------------
+// SyncCopyWorker — copies files on a background thread.
+// ---------------------------------------------------------------------------
+class SyncCopyWorker : public QObject
+{
+    Q_OBJECT
+public:
+    QList<QPair<QString,QString>> pairs;   // (source, destination)
+    std::atomic_bool stop{false};
+    int copied = 0;
+    int failed = 0;
+
+public slots:
+    void run()
+    {
+        for (int i = 0; i < pairs.size(); i++) {
+            if (stop) break;
+            if (QFile::copy(pairs[i].first, pairs[i].second))
+                copied++;
+            else
+                failed++;
+            emit progress(i + 1, pairs.size(), pairs[i].first);
+        }
+        emit finished(copied, failed, stop.load());
+    }
+
+signals:
+    void progress(int done, int total, const QString &currentFile);
+    void finished(int copied, int failed, bool canceled);
+};
+#include "syncdialog.moc"
+
+// ---------------------------------------------------------------------------
 
 SyncDialog::SyncDialog(const QString &leftDir, const QString &rightDir, QWidget *parent)
     : QDialog(parent)
@@ -23,6 +59,14 @@ SyncDialog::SyncDialog(const QString &leftDir, const QString &rightDir, QWidget 
     setupUI();
     m_leftDir->setText(leftDir);
     m_rightDir->setText(rightDir);
+}
+
+SyncDialog::~SyncDialog()
+{
+    if (m_syncThread && m_syncThread->isRunning()) {
+        m_syncThread->quit();
+        m_syncThread->wait(3000);
+    }
 }
 
 void SyncDialog::setupUI()
@@ -140,66 +184,91 @@ void SyncDialog::compare()
     m_statusLabel->setText(tr("%1 differences found.").arg(diffCount));
 }
 
-void SyncDialog::syncLeft()
+// Collect (source, destination) pairs for every diff whose action text contains marker.
+// marker = "<<" means copy from right to left;  ">>" means copy from left to right.
+QList<QPair<QString,QString>> SyncDialog::collectPairs(const QString &leftDir,
+                                                       const QString &rightDir,
+                                                       const QString &marker)
 {
-    QList<QString> names;
+    QList<QPair<QString,QString>> pairs;
     for (int i = 0; i < m_diffTree->topLevelItemCount(); i++) {
         QTreeWidgetItem *item = m_diffTree->topLevelItem(i);
-        if (item->text(3).contains("<<")) names.append(item->text(0));
+        if (!item->text(3).contains(marker)) continue;
+        QString name = item->text(0);
+        if (marker == "<<")
+            pairs.append({rightDir + "/" + name, leftDir + "/" + name});
+        else
+            pairs.append({leftDir + "/" + name, rightDir + "/" + name});
     }
-    if (names.isEmpty()) { QMessageBox::information(this, tr("Sync"), tr("Nothing to sync to left.")); return; }
+    return pairs;
+}
 
-    QProgressDialog progress(tr("Synchronizing to left..."), tr("Cancel"), 0, names.size(), this);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(200);
-    int copied = 0, failed = 0;
-    for (int i = 0; i < names.size(); ++i) {
-        if (progress.wasCanceled()) break;
-        progress.setValue(i + 1);
-        progress.setLabelText(tr("Copying: %1").arg(names[i]));
-        QApplication::processEvents();
-        if (QFile::copy(m_rightDir->text() + "/" + names[i], m_leftDir->text() + "/" + names[i])) copied++;
-        else failed++;
+// Run a background copy of the given (src, dst) pairs.
+void SyncDialog::runSyncWorker(const QList<QPair<QString,QString>> &pairs, const QString &title)
+{
+    if (pairs.isEmpty()) {
+        QMessageBox::information(this, tr("Sync"), tr("Nothing to synchronize."));
+        return;
     }
-    progress.close();
-    if (failed > 0)
-        QMessageBox::warning(this, tr("Sync"), tr("Copied %1, failed %2 (check permissions).").arg(copied).arg(failed));
-    else
-        QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to left.").arg(copied));
-    compare();
+    if (m_syncThread && m_syncThread->isRunning()) {
+        QMessageBox::information(this, tr("Sync"), tr("A sync operation is already running."));
+        return;
+    }
+
+    ProgressDialog *progress = new ProgressDialog(title, tr("Cancel"), 0, pairs.size(), this);
+    progress->setAttribute(Qt::WA_DeleteOnClose);
+
+    m_syncThread = new QThread(this);
+    auto *worker = new SyncCopyWorker;
+    worker->pairs = pairs;
+    worker->moveToThread(m_syncThread);
+
+    connect(m_syncThread, &QThread::started, worker, &SyncCopyWorker::run);
+    connect(worker, &SyncCopyWorker::progress, progress,
+            [progress](int done, int total, const QString &cur) {
+                Q_UNUSED(total);
+                progress->setValue(done);
+                progress->setLabelText(tr("Copying: %1").arg(cur));
+            });
+    connect(progress, &ProgressDialog::canceled, worker, [worker]() { worker->stop = true; });
+    connect(worker, &SyncCopyWorker::finished, this,
+            [this](int copied, int failed, bool canceled) {
+                if (canceled) return;   // progress dialog handles its own close
+                compare();
+                if (failed > 0)
+                    QMessageBox::warning(this, tr("Sync"),
+                        tr("Copied %1, failed %2 (check permissions).").arg(copied).arg(failed));
+                else
+                    QMessageBox::information(this, tr("Sync"),
+                        tr("Copied %1 files successfully.").arg(copied));
+            });
+    connect(worker, &SyncCopyWorker::finished, progress, [progress]() { progress->close(); });
+    connect(worker, &SyncCopyWorker::finished, m_syncThread, &QThread::quit);
+    connect(worker, &SyncCopyWorker::finished, worker, &QObject::deleteLater);
+    connect(m_syncThread, &QThread::finished, m_syncThread, &QObject::deleteLater);
+    connect(m_syncThread, &QThread::finished, this, [this]() { m_syncThread = nullptr; });
+
+    m_syncThread->start();
+}
+
+void SyncDialog::syncLeft()
+{
+    QString left = m_leftDir->text();
+    QString right = m_rightDir->text();
+    runSyncWorker(collectPairs(left, right, "<<"), tr("Synchronizing to left..."));
 }
 
 void SyncDialog::syncRight()
 {
-    QList<QString> names;
-    for (int i = 0; i < m_diffTree->topLevelItemCount(); i++) {
-        QTreeWidgetItem *item = m_diffTree->topLevelItem(i);
-        if (item->text(3).contains(">>")) names.append(item->text(0));
-    }
-    if (names.isEmpty()) { QMessageBox::information(this, tr("Sync"), tr("Nothing to sync to right.")); return; }
-
-    QProgressDialog progress(tr("Synchronizing to right..."), tr("Cancel"), 0, names.size(), this);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(200);
-    int copied = 0, failed = 0;
-    for (int i = 0; i < names.size(); ++i) {
-        if (progress.wasCanceled()) break;
-        progress.setValue(i + 1);
-        progress.setLabelText(tr("Copying: %1").arg(names[i]));
-        QApplication::processEvents();
-        if (QFile::copy(m_leftDir->text() + "/" + names[i], m_rightDir->text() + "/" + names[i])) copied++;
-        else failed++;
-    }
-    progress.close();
-    if (failed > 0)
-        QMessageBox::warning(this, tr("Sync"), tr("Copied %1, failed %2 (check permissions).").arg(copied).arg(failed));
-    else
-        QMessageBox::information(this, tr("Sync"), tr("Copied %1 files to right.").arg(copied));
-    compare();
+    QString left = m_leftDir->text();
+    QString right = m_rightDir->text();
+    runSyncWorker(collectPairs(left, right, ">>"), tr("Synchronizing to right..."));
 }
 
 void SyncDialog::syncBoth()
 {
-    syncLeft();
-    syncRight();
+    QString left = m_leftDir->text();
+    QString right = m_rightDir->text();
+    QList<QPair<QString,QString>> pairs = collectPairs(left, right, "<<") + collectPairs(left, right, ">>");
+    runSyncWorker(pairs, tr("Synchronizing both sides..."));
 }

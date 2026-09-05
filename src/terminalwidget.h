@@ -2,11 +2,8 @@
 #define TERMINALWIDGET_H
 
 #include <QWidget>
-#include <QPlainTextEdit>
-#include <QLineEdit>
-#include <QProcess>
-#include <QVBoxLayout>
-#include <QDir>
+
+class QTermWidget;
 
 class TerminalWidget : public QWidget
 {
@@ -14,21 +11,14 @@ class TerminalWidget : public QWidget
 
 public:
     explicit TerminalWidget(QWidget *parent = nullptr);
+    ~TerminalWidget();
     void setWorkingDirectory(const QString &dir);
 
-private slots:
-    void executeCommand();
-    void readOutput();
-    void readError();
-    void processFinished();
+signals:
+    void openPath(const QString &path);
 
 private:
-    void setupUI();
-
-    QPlainTextEdit *m_output;
-    QLineEdit *m_input;
-    QProcess *m_process;
-    QString m_workDir;
+    QTermWidget *m_term;
 };
 
 #endif // TERMINALWIDGET_H

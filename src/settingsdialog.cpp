@@ -1,5 +1,6 @@
 #include "settingsdialog.h"
 #include "settingsmanager.h"
+#include "fontmanager.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -8,6 +9,8 @@
 #include <QColorDialog>
 #include <QDialogButtonBox>
 #include <QApplication>
+#include <QFontDatabase>
+#include <QFontDialog>
 #include <QStyle>
 
 SettingsDialog::SettingsDialog(SettingsManager *settings, QWidget *parent)
@@ -77,6 +80,39 @@ void SettingsDialog::setupFontsTab()
     fileListForm->addRow(tr("Font size:"), m_fileListFontSize);
     fileListForm->addRow(QString(), m_fileListFontBold);
     layout->addWidget(fileListGroup);
+
+    // Monospace font (terminal, diff, editor views)
+    QGroupBox *monoGroup = new QGroupBox(tr("Monospace (Terminal / Diff / Editor)"), tab);
+    QFormLayout *monoForm = new QFormLayout(monoGroup);
+
+    m_monospaceFamilyCombo = new QComboBox(monoGroup);
+    m_monospaceFamilyCombo->addItem(tr("System default"), QString());
+    for (const QString &family : FontManager::commonMonospaceFamilies())
+        m_monospaceFamilyCombo->addItem(family, family);
+    monoForm->addRow(tr("Font:"), m_monospaceFamilyCombo);
+
+    QPushButton *browseFontButton = new QPushButton(tr("Browse..."), monoGroup);
+    monoForm->addRow(QString(), browseFontButton);
+    connect(browseFontButton, &QPushButton::clicked,
+            this, &SettingsDialog::onBrowseMonospaceFont);
+
+    m_monospaceFontSize = new QSpinBox(monoGroup);
+    m_monospaceFontSize->setRange(6, 24);
+    m_monospaceFontSize->setSuffix(" pt");
+    monoForm->addRow(tr("Font size:"), m_monospaceFontSize);
+
+    m_monospacePreview = new QLabel(monoGroup);
+    m_monospacePreview->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
+    m_monospacePreview->setMinimumHeight(52);
+    m_monospacePreview->setAlignment(Qt::AlignCenter);
+    monoForm->addRow(tr("Preview:"), m_monospacePreview);
+
+    connect(m_monospaceFamilyCombo, &QComboBox::currentIndexChanged,
+            this, &SettingsDialog::updateMonospacePreview);
+    connect(m_monospaceFontSize, qOverload<int>(&QSpinBox::valueChanged),
+            this, &SettingsDialog::updateMonospacePreview);
+
+    layout->addWidget(monoGroup);
 
     layout->addStretch();
     m_tabWidget->addTab(tab, tr("Fonts"));
@@ -160,6 +196,14 @@ void SettingsDialog::loadSettings()
     m_fileListFontSize->setValue(m_settings->getFileListFontSize());
     m_fileListFontBold->setChecked(m_settings->getFileListFontBold());
 
+    QString monoFamily = m_settings->getMonospaceFamily();
+    if (!monoFamily.isEmpty() && m_monospaceFamilyCombo->findData(monoFamily) < 0)
+        m_monospaceFamilyCombo->addItem(monoFamily, monoFamily);
+    int monoIdx = m_monospaceFamilyCombo->findData(monoFamily);
+    if (monoIdx >= 0) m_monospaceFamilyCombo->setCurrentIndex(monoIdx);
+    m_monospaceFontSize->setValue(m_settings->getMonospaceFontSize());
+    updateMonospacePreview();
+
     // Colors
     for (int i = 0; i < m_colorEntries.size(); ++i) {
         QColor c = m_settings->getFileTypeColor(m_colorEntries[i].typeKey);
@@ -198,6 +242,9 @@ void SettingsDialog::applySettings()
     m_settings->setFileListFontSize(m_fileListFontSize->value());
     m_settings->setFileListFontBold(m_fileListFontBold->isChecked());
 
+    m_settings->setMonospaceFamily(m_monospaceFamilyCombo->currentData().toString());
+    m_settings->setMonospaceFontSize(m_monospaceFontSize->value());
+
     // Save colors
     for (const ColorEntry &entry : m_colorEntries) {
         m_settings->setFileTypeColor(entry.typeKey, entry.color);
@@ -221,6 +268,45 @@ void SettingsDialog::onOkClicked()
 void SettingsDialog::onApplyClicked()
 {
     applySettings();
+}
+
+void SettingsDialog::onBrowseMonospaceFont()
+{
+    bool ok = false;
+    QFont current = m_monospacePreview->font();
+    QFont chosen = QFontDialog::getFont(&ok, current, this, tr("Select Monospace Font"));
+    if (!ok)
+        return;
+
+    QString family = chosen.family();
+    if (m_monospaceFamilyCombo->findData(family) < 0)
+        m_monospaceFamilyCombo->addItem(family, family);
+    int idx = m_monospaceFamilyCombo->findData(family);
+    m_monospaceFamilyCombo->setCurrentIndex(idx);
+
+    if (chosen.pointSize() > 0)
+        m_monospaceFontSize->setValue(chosen.pointSize());
+}
+
+void SettingsDialog::updateMonospacePreview()
+{
+    if (!m_monospaceFamilyCombo || !m_monospaceFontSize || !m_monospacePreview)
+        return;
+
+    QString family = m_monospaceFamilyCombo->currentData().toString();
+    QFont font;
+    if (family.isEmpty()) {
+        font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        font.setStyleHint(QFont::Monospace);
+    } else {
+        font.setFamily(family);
+        font.setStyleHint(QFont::Monospace);
+    }
+    font.setPointSize(m_monospaceFontSize->value());
+    m_monospacePreview->setFont(font);
+
+    m_monospacePreview->setText(
+        tr("Total Commander 0O il1 | 中文等宽 2:1 对齐 {}[]()<>=+-"));
 }
 
 void SettingsDialog::onColorButtonClicked()

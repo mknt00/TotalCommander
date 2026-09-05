@@ -1,6 +1,6 @@
 #include "systeminfodialog.h"
+#include "fontmanager.h"
 #include <QVBoxLayout>
-#include <QFont>
 
 SystemInfoDialog::SystemInfoDialog(QWidget *parent) : QDialog(parent)
 {
@@ -32,7 +32,7 @@ QPlainTextEdit* SystemInfoDialog::infoTab(const QString &title, const QString &c
     QVBoxLayout *layout = new QVBoxLayout(tab);
     QPlainTextEdit *edit = new QPlainTextEdit;
     edit->setReadOnly(true);
-    edit->setFont(QFont("Monospace", 10));
+    edit->setFont(FontManager::monospaceFont());
     layout->addWidget(edit);
 
     QProcess proc;

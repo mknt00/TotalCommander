@@ -15,6 +15,7 @@ class SyncDialog : public QDialog
 
 public:
     explicit SyncDialog(const QString &leftDir, const QString &rightDir, QWidget *parent = nullptr);
+    ~SyncDialog();
 
 private slots:
     void compare();
@@ -27,12 +28,17 @@ private:
     void addDiffItem(const QString &name, const QString &leftInfo, const QString &rightInfo,
                      const QString &action, int state);
 
+    QList<QPair<QString,QString>> collectPairs(const QString &leftDir, const QString &rightDir,
+                                               const QString &marker);
+    void runSyncWorker(const QList<QPair<QString,QString>> &pairs, const QString &title);
+
     QLineEdit *m_leftDir;
     QLineEdit *m_rightDir;
     QTreeWidget *m_diffTree;
     QCheckBox *m_checkNewer;
     QCheckBox *m_checkContent;
     QLabel *m_statusLabel;
+    class QThread *m_syncThread = nullptr;
 };
 
 #endif // SYNCDIALOG_H

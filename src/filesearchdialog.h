@@ -10,7 +10,9 @@
 #include <QLabel>
 #include <QDir>
 #include <QThread>
-#include <QMutex>
+#include <QRegularExpression>
+#include <QSet>
+#include <atomic>
 
 class SearchWorker;
 
@@ -25,7 +27,8 @@ public:
 private slots:
     void startSearch();
     void stopSearch();
-    void onResultFound(const QString &path, qint64 size, const QDateTime &modified);
+    void onResultFound(const QString &fileName, const QString &path,
+                       qint64 size, const QDateTime &modified);
     void onSearchFinished();
     void openSelected();
     void openContainingFolder();
@@ -60,28 +63,31 @@ public:
     void setPattern(const QString &namePattern, const QString &contentPattern,
                     bool regex, bool caseSensitive, const QString &startDir,
                     bool subdirs, int sizeFilterMode, qint64 sizeFilterValue);
-    bool m_stop;
+    std::atomic_bool m_stop{false};
 
 public slots:
     void doSearch();
 
 signals:
-    void resultFound(const QString &path, qint64 size, const QDateTime &modified);
+    void resultFound(const QString &fileName, const QString &path,
+                     qint64 size, const QDateTime &modified);
     void searchFinished();
 
 private:
     void searchDir(const QString &dir);
     bool matches(const QFileInfo &fi);
 
-    QString m_namePattern;
-    QString m_contentPattern;
-    bool m_regex;
-    bool m_caseSensitive;
+    // Patterns are compiled once per search, not once per file.
+    QRegularExpression m_nameRe;
+    bool m_hasName = false;
+    QByteArray m_contentTerm;   // UTF-8 bytes, already lowercased if needed
+    bool m_hasContent = false;
+
     QString m_startDir;
     bool m_subdirs;
     int m_sizeFilterMode;
     qint64 m_sizeFilterValue;
-    QMutex m_mutex;
+    QSet<QString> m_visited;   // canonical paths, guards against symlink loops
 };
 
 #endif // FILESEARCHDIALOG_H

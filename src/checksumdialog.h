@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QCryptographicHash>
 #include <QFile>
+#include <atomic>
 
 class ChecksumDialog : public QDialog
 {
@@ -15,6 +16,7 @@ class ChecksumDialog : public QDialog
 
 public:
     explicit ChecksumDialog(const QStringList &files, QWidget *parent = nullptr);
+    ~ChecksumDialog();
 
 private slots:
     void calculate();
@@ -28,6 +30,8 @@ private:
     QLineEdit *m_verifyInput;
     QLabel *m_statusLabel;
     QStringList m_files;
+    class HashWorker *m_worker = nullptr;
+    class QThread *m_thread = nullptr;
 };
 
 #endif // CHECKSUMDIALOG_H

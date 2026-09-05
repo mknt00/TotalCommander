@@ -23,6 +23,8 @@
 #include <QSplitter>
 #include <QMenuBar>
 #include <QStatusBar>
+#include <QProgressBar>
+#include <QLabel>
 #include <QAction>
 #include <QMenu>
 #include <QApplication>
@@ -193,6 +195,9 @@ void MainWindow::setupMenuBar()
     });
 
     // Tools menu actions
+    QAction *emptyTrashAction = toolsMenu->addAction(tr("&Empty Trash"));
+    connect(emptyTrashAction, &QAction::triggered, this, &MainWindow::emptyTrash);
+    toolsMenu->addSeparator();
     QAction *settingsAction = toolsMenu->addAction(tr("&Settings"));
     connect(settingsAction, &QAction::triggered, this, [this](){
         SettingsDialog *dialog = new SettingsDialog(m_settingsManager, this);
@@ -312,8 +317,11 @@ void MainWindow::setupMenuBar()
     connect(terminalAction, &QAction::triggered, this, [this](){
         QDialog *dlg = new QDialog(this);
         dlg->setWindowTitle(tr("Terminal"));
-        dlg->setMinimumSize(600, 400);
+        dlg->setMinimumSize(720, 460);
+        dlg->resize(800, 500);
+        dlg->setStyleSheet("QDialog { background-color: #0d1117; }");
         QVBoxLayout *layout = new QVBoxLayout(dlg);
+        layout->setContentsMargins(0, 0, 0, 0);
         TerminalWidget *term = new TerminalWidget(dlg);
         term->setWorkingDirectory(m_leftPanel->currentPanel()->currentDirectory());
         layout->addWidget(term);
@@ -406,11 +414,53 @@ void MainWindow::setupStatusBar()
 {
     m_statusBar = new QStatusBar(this);
     setStatusBar(m_statusBar);
+
+    m_statusProgressLabel = new QLabel(this);
+    m_statusProgressLabel->setVisible(false);
+    m_statusProgressBar = new QProgressBar(this);
+    m_statusProgressBar->setFixedWidth(180);
+    m_statusProgressBar->setTextVisible(true);
+    m_statusProgressBar->setRange(0, 0); // indeterminate until first progress
+    m_statusProgressBar->setVisible(false);
+
+    m_statusBar->addPermanentWidget(m_statusProgressLabel);
+    m_statusBar->addPermanentWidget(m_statusProgressBar);
+    m_statusBar->showMessage(tr("Total Commander ready"));
+}
+
+void MainWindow::onStatusProgress(const QString &text, int done, int total)
+{
+    m_statusProgressLabel->setText(text);
+    if (total > 0) {
+        m_statusProgressBar->setRange(0, total);
+        m_statusProgressBar->setValue(qBound(0, done, total));
+    } else {
+        // Indeterminate (busy) mode for tasks without a known total
+        m_statusProgressBar->setRange(0, 0);
+    }
+    m_statusProgressBar->setVisible(true);
+    m_statusProgressLabel->setVisible(true);
+}
+
+void MainWindow::onStatusProgressFinished()
+{
+    m_statusProgressBar->setVisible(false);
+    m_statusProgressLabel->setVisible(false);
     m_statusBar->showMessage(tr("Total Commander ready"));
 }
 
 void MainWindow::setupConnections()
 {
+    // Status-bar progress from either panel's background tasks
+    connect(m_leftPanel, &PanelTabWidget::statusProgress,
+            this, &MainWindow::onStatusProgress);
+    connect(m_leftPanel, &PanelTabWidget::statusProgressFinished,
+            this, &MainWindow::onStatusProgressFinished);
+    connect(m_rightPanel, &PanelTabWidget::statusProgress,
+            this, &MainWindow::onStatusProgress);
+    connect(m_rightPanel, &PanelTabWidget::statusProgressFinished,
+            this, &MainWindow::onStatusProgressFinished);
+
     // Connect panel navigation — use currentPanel() from each tab widget
     connect(m_leftPanel->currentPanel(), &PanelWidget::directoryChanged, this, [this](const QString &path) {
         m_settingsManager->setLeftPanelPath(path);
@@ -450,6 +500,16 @@ void MainWindow::setupConnections()
 
 PanelWidget* MainWindow::activePanel()
 {
+    // Dynamically detect which panel has focus by walking up from the focused widget
+    QWidget *w = QApplication::focusWidget();
+    while (w) {
+        PanelWidget *left = m_leftPanel->currentPanel();
+        PanelWidget *right = m_rightPanel->currentPanel();
+        if (left && w == left) { m_activePanel = left; return m_activePanel; }
+        if (right && w == right) { m_activePanel = right; return m_activePanel; }
+        w = w->parentWidget();
+    }
+    // Fallback: return last known active panel, or left panel
     if (!m_activePanel) m_activePanel = m_leftPanel->currentPanel();
     return m_activePanel;
 }
@@ -654,4 +714,51 @@ void MainWindow::resizeEvent(QResizeEvent *event)
         int half = (total - handle) / 2;
         m_splitter->setSizes({half, total - handle - half});
     }
+}
+
+void MainWindow::emptyTrash()
+{
+    QString trash = PanelWidget::trashPath();
+    QString trashInfo = PanelWidget::trashInfoPath();
+
+    QDir filesDir(trash);
+    QDir infoDir(trashInfo);
+    if (!filesDir.exists() || filesDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot).isEmpty()) {
+        QMessageBox::information(this, tr("Trash"), tr("Trash is already empty."));
+        return;
+    }
+
+    int fileCount = filesDir.entryList(QDir::Files | QDir::NoDotAndDotDot).size();
+    int dirCount = filesDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot).size();
+
+    QMessageBox box(this);
+    box.setWindowTitle(tr("Empty Trash"));
+    box.setText(tr("Permanently delete %1 file(s) and %2 folder(s) from trash?")
+                   .arg(fileCount).arg(dirCount));
+    box.setInformativeText(tr("This cannot be undone."));
+    box.setIcon(QMessageBox::Warning);
+    box.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+    box.setDefaultButton(QMessageBox::No);
+    if (box.exec() != QMessageBox::Yes) return;
+
+    // Remove contents
+    filesDir.removeRecursively();
+    infoDir.removeRecursively();
+
+    // Recreate empty directories
+    QDir().mkpath(trash);
+    QDir().mkpath(trashInfo);
+
+    // Refresh both panels if they are currently viewing the trash
+    auto refreshIfInTrash = [](PanelTabWidget *tab) {
+        for (int i = 0; i < tab->count(); ++i) {
+            auto *p = qobject_cast<PanelWidget *>(tab->widget(i));
+            if (p && p->isInTrash())
+                p->refreshDirectory();
+        }
+    };
+    refreshIfInTrash(m_leftPanel);
+    refreshIfInTrash(m_rightPanel);
+
+    QMessageBox::information(this, tr("Trash"), tr("Trash has been emptied."));
 }

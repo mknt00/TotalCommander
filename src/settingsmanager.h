@@ -43,6 +43,12 @@ public:
     bool getFileListFontBold() const;
     void setFileListFontBold(bool bold);
 
+    // Monospace font settings (empty family = system default)
+    QString getMonospaceFamily() const;
+    void setMonospaceFamily(const QString &family);
+    int getMonospaceFontSize() const;
+    void setMonospaceFontSize(int size);
+
     // Color settings
     QColor getFileTypeColor(const QString &type) const;
     void setFileTypeColor(const QString &type, const QColor &color);

@@ -1,4 +1,5 @@
 #include "checksumdialog.h"
+#include "progressdialog.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -6,7 +7,54 @@
 #include <QLineEdit>
 #include <QFileInfo>
 #include <QApplication>
-#include <QProgressDialog>
+#include <QThread>
+
+// ---------------------------------------------------------------------------
+// HashWorker — hashes every file on a background thread.
+// Pattern mirrors SearchWorker / DirSizeWorker elsewhere in this codebase.
+// ---------------------------------------------------------------------------
+class HashWorker : public QObject
+{
+    Q_OBJECT
+public:
+    QStringList files;
+    QCryptographicHash::Algorithm algo = QCryptographicHash::Md5;
+    std::atomic_bool stop{false};
+
+public slots:
+    void run()
+    {
+        for (const QString &path : files) {
+            if (stop) break;
+            emit oneDone(QFileInfo(path).fileName(), hashFile(path));
+        }
+        emit finished();
+    }
+
+signals:
+    void oneDone(const QString &fileName, const QString &checksum);
+    void finished();
+
+private:
+    QString hashFile(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) return QString();
+
+        QCryptographicHash hash(algo);
+        char buf[1024 * 1024];
+        while (!file.atEnd()) {
+            if (stop) return QString();
+            qint64 n = file.read(buf, sizeof(buf));
+            if (n <= 0) break;
+            hash.addData(QByteArrayView(buf, n));
+        }
+        return hash.result().toHex();
+    }
+};
+#include "checksumdialog.moc"
+
+// ---------------------------------------------------------------------------
 
 ChecksumDialog::ChecksumDialog(const QStringList &files, QWidget *parent)
     : QDialog(parent), m_files(files)
@@ -14,6 +62,15 @@ ChecksumDialog::ChecksumDialog(const QStringList &files, QWidget *parent)
     setWindowTitle(tr("File Checksums"));
     setMinimumSize(600, 300);
     setupUI();
+}
+
+ChecksumDialog::~ChecksumDialog()
+{
+    if (m_thread && m_thread->isRunning()) {
+        if (m_worker) m_worker->stop = true;
+        m_thread->quit();
+        m_thread->wait(3000);
+    }
 }
 
 void ChecksumDialog::setupUI()
@@ -53,58 +110,53 @@ void ChecksumDialog::setupUI()
 
 void ChecksumDialog::calculate()
 {
+    if (m_thread && m_thread->isRunning()) return;   // already running
+
     m_table->setRowCount(0);
-    int algo = m_algoCombo->currentIndex();
     QCryptographicHash::Algorithm hashAlgo;
-    switch (algo) {
+    switch (m_algoCombo->currentIndex()) {
     case 0: hashAlgo = QCryptographicHash::Md5; break;
     case 1: hashAlgo = QCryptographicHash::Sha1; break;
     case 2: hashAlgo = QCryptographicHash::Sha256; break;
     default: hashAlgo = QCryptographicHash::Sha512; break;
     }
 
-    // Progress dialog for potentially large files
-    QProgressDialog progress(tr("Calculating checksums..."), tr("Cancel"), 0, m_files.size(), this);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(300);
+    ProgressDialog *progress = new ProgressDialog(
+        tr("Calculating checksums..."), tr("Cancel"), 0, m_files.size(), this);
+    progress->setAttribute(Qt::WA_DeleteOnClose);
 
-    for (int i = 0; i < m_files.size(); ++i) {
-        if (progress.wasCanceled()) break;
-        progress.setValue(i + 1);
-        progress.setLabelText(tr("Hashing: %1").arg(QFileInfo(m_files[i]).fileName()));
-        QApplication::processEvents();
+    m_thread = new QThread(this);
+    auto *worker = new HashWorker;
+    worker->files = m_files;
+    worker->algo = hashAlgo;
+    worker->moveToThread(m_thread);
+    m_worker = worker;
 
-        QFile file(m_files[i]);
-        if (!file.open(QIODevice::ReadOnly)) continue;
-        QCryptographicHash hash(hashAlgo);
-        // Hash in chunks so large files don't block UI; report progress
-        QByteArray buf;
-        buf.resize(1024 * 1024);
-        qint64 sz = file.size();
-        qint64 readTotal = 0;
-        while (!file.atEnd()) {
-            qint64 n = file.read(buf.data(), buf.size());
-            if (n <= 0) break;
-            hash.addData(buf.constData(), n);
-            readTotal += n;
-            if (progress.wasCanceled()) break;
-            // Throttle event processing
-            if ((readTotal / (1024*1024)) % 8 == 0) {
-                QApplication::processEvents();
-                if (progress.wasCanceled()) break;
-            }
-        }
-        Q_UNUSED(sz);
-        QString checksum = hash.result().toHex();
+    connect(m_thread, &QThread::started, worker, &HashWorker::run);
+    connect(worker, &HashWorker::oneDone, this,
+            [this](const QString &fileName, const QString &checksum) {
+                int row = m_table->rowCount();
+                m_table->insertRow(row);
+                m_table->setItem(row, 0, new QTableWidgetItem(fileName));
+                m_table->setItem(row, 1, new QTableWidgetItem(checksum));
+                m_table->setItem(row, 2,
+                    new QTableWidgetItem(checksum.isEmpty() ? tr("Unreadable") : tr("OK")));
+            });
+    connect(worker, &HashWorker::oneDone, progress, [progress]() {
+        progress->setValue(progress->value() + 1);
+    });
+    connect(progress, &ProgressDialog::canceled, worker, [worker]() { worker->stop = true; });
 
-        int row = m_table->rowCount();
-        m_table->insertRow(row);
-        m_table->setItem(row, 0, new QTableWidgetItem(QFileInfo(m_files[i]).fileName()));
-        m_table->setItem(row, 1, new QTableWidgetItem(checksum));
-        m_table->setItem(row, 2, new QTableWidgetItem(tr("OK")));
-    }
-    progress.close();
-    m_statusLabel->setText(tr("Calculated %1 checksums.").arg(m_table->rowCount()));
+    connect(worker, &HashWorker::finished, m_thread, &QThread::quit);
+    connect(worker, &HashWorker::finished, worker, &QObject::deleteLater);
+    connect(worker, &HashWorker::finished, this, [this, progress]() {
+        progress->close();
+        m_statusLabel->setText(tr("Calculated %1 checksums.").arg(m_table->rowCount()));
+    });
+    connect(m_thread, &QThread::finished, m_thread, &QObject::deleteLater);
+    connect(m_thread, &QThread::finished, this, [this]() { m_thread = nullptr; m_worker = nullptr; });
+
+    m_thread->start();
 }
 
 void ChecksumDialog::verify()

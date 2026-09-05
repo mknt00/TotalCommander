@@ -119,6 +119,26 @@ void SettingsManager::setFileListFontBold(bool bold)
     m_settings->setValue("fonts/fileListBold", bold);
 }
 
+QString SettingsManager::getMonospaceFamily() const
+{
+    return m_settings->value("fonts/monospaceFamily", QString()).toString();
+}
+
+void SettingsManager::setMonospaceFamily(const QString &family)
+{
+    m_settings->setValue("fonts/monospaceFamily", family);
+}
+
+int SettingsManager::getMonospaceFontSize() const
+{
+    return m_settings->value("fonts/monospaceSize", 10).toInt();
+}
+
+void SettingsManager::setMonospaceFontSize(int size)
+{
+    m_settings->setValue("fonts/monospaceSize", size);
+}
+
 // --- Color settings ---
 
 QColor SettingsManager::getFileTypeColor(const QString &type) const

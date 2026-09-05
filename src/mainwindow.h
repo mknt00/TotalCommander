@@ -21,6 +21,7 @@ class NetworkManager;
 class PluginManager;
 class LocalizationManager;
 class SettingsManager;
+class QProgressBar;
 
 class MainWindow : public QMainWindow
 {
@@ -29,6 +30,10 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+public slots:
+    void onStatusProgress(const QString &text, int done, int total);
+    void onStatusProgressFinished();
 
 private:
     void setupUI();
@@ -46,6 +51,7 @@ private:
     void applySettingsToUI();
     PanelWidget *activePanel();
     void activateNextPanel();
+    void emptyTrash();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -59,6 +65,8 @@ private:
     class PanelTabWidget *m_rightPanel;
     PanelWidget *m_activePanel;
     QStatusBar *m_statusBar;
+    QProgressBar *m_statusProgressBar;
+    QLabel *m_statusProgressLabel;
     QMenuBar *m_menuBar;
     QToolBar *m_toolBar;
     QLineEdit *m_commandLine;

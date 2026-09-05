@@ -10,7 +10,6 @@
 #include <QMenu>
 #include <QApplication>
 #include <QClipboard>
-#include <QRegExp>
 
 FileSearchDialog::FileSearchDialog(const QString &startDir, QWidget *parent)
     : QDialog(parent), m_searching(false)
@@ -156,19 +155,20 @@ void FileSearchDialog::stopSearch()
     m_worker->m_stop = true;
 }
 
-void FileSearchDialog::onResultFound(const QString &path, qint64 size, const QDateTime &modified)
+void FileSearchDialog::onResultFound(const QString &fileName, const QString &path,
+                                     qint64 size, const QDateTime &modified)
 {
     int row = m_resultsTable->rowCount();
     m_resultsTable->insertRow(row);
-    QFileInfo fi(path);
-    m_resultsTable->setItem(row, 0, new QTableWidgetItem(fi.fileName()));
+    m_resultsTable->setItem(row, 0, new QTableWidgetItem(fileName));
     m_resultsTable->setItem(row, 1, new QTableWidgetItem(path));
     m_resultsTable->setItem(row, 2, new QTableWidgetItem(
         size >= 1024*1024 ? QString::number(size/1024/1024.0, 'f', 1) + " MB" :
         size >= 1024 ? QString::number(size/1024.0, 'f', 1) + " KB" :
         QString::number(size) + " B"));
     m_resultsTable->setItem(row, 3, new QTableWidgetItem(modified.toString("yyyy-MM-dd hh:mm")));
-    m_statusLabel->setText(tr("Found %1 files...").arg(row + 1));
+    if ((row + 1) % 10 == 0)  // throttle label updates for huge result sets
+        m_statusLabel->setText(tr("Found %1 files...").arg(row + 1));
 }
 
 void FileSearchDialog::onSearchFinished()
@@ -200,15 +200,28 @@ void SearchWorker::setPattern(const QString &namePattern, const QString &content
                                bool regex, bool caseSensitive, const QString &startDir,
                                bool subdirs, int sizeFilterMode, qint64 sizeFilterValue)
 {
-    m_namePattern = namePattern;
-    m_contentPattern = contentPattern;
-    m_regex = regex;
-    m_caseSensitive = caseSensitive;
+    // Compile the name pattern once; it is matched against every file below.
+    m_hasName = !namePattern.isEmpty();
+    if (m_hasName) {
+        m_nameRe = regex
+            ? QRegularExpression(namePattern,
+                  caseSensitive ? QRegularExpression::NoPatternOption
+                                : QRegularExpression::CaseInsensitiveOption)
+            : QRegularExpression::fromWildcard(namePattern,
+                  caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
+    }
+
+    // Prepare the content term once (lowercased up-front if needed).
+    m_hasContent = !contentPattern.isEmpty();
+    m_contentTerm = caseSensitive ? contentPattern.toUtf8()
+                                  : contentPattern.toLower().toUtf8();
+
     m_startDir = startDir;
     m_subdirs = subdirs;
     m_sizeFilterMode = sizeFilterMode;
     m_sizeFilterValue = sizeFilterValue;
     m_stop = false;
+    m_visited.clear();
 }
 
 void SearchWorker::doSearch()
@@ -220,6 +233,13 @@ void SearchWorker::doSearch()
 void SearchWorker::searchDir(const QString &dir)
 {
     if (m_stop) return;
+
+    QString canon = QFileInfo(dir).canonicalFilePath();
+    if (!canon.isEmpty()) {
+        if (m_visited.contains(canon)) return;  // symlink loop guard
+        m_visited.insert(canon);
+    }
+
     QDir d(dir);
     QStringList entries = d.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
     for (const QString &entry : entries) {
@@ -230,7 +250,7 @@ void SearchWorker::searchDir(const QString &dir)
             searchDir(path);
         } else if (fi.isFile()) {
             if (matches(fi)) {
-                emit resultFound(path, fi.size(), fi.lastModified());
+                emit resultFound(fi.fileName(), path, fi.size(), fi.lastModified());
             }
         }
     }
@@ -238,42 +258,30 @@ void SearchWorker::searchDir(const QString &dir)
 
 bool SearchWorker::matches(const QFileInfo &fi)
 {
-    // Name match
-    if (!m_namePattern.isEmpty()) {
-        QRegExp re;
-        if (m_regex) {
-            re = QRegExp(m_namePattern, m_caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
-        } else {
-            re = QRegExp(m_namePattern, m_caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive,
-                         QRegExp::Wildcard);
-        }
-        if (!re.exactMatch(fi.fileName())) return false;
-    }
-    // Content match — read in chunks to avoid loading huge files into memory
-    if (!m_contentPattern.isEmpty()) {
+    // Name match (precompiled in setPattern)
+    if (m_hasName && !m_nameRe.match(fi.fileName()).hasMatch())
+        return false;
+
+    // Content match — read in chunks to avoid loading huge files into memory.
+    // The search term was lowercased once in setPattern, so the case-insensitive
+    // branch only needs one lowercase copy of each chunk.
+    if (m_hasContent) {
         QFile f(fi.filePath());
-        if (f.open(QIODevice::ReadOnly)) {
-            QByteArray searchTerm = m_contentPattern.toUtf8();
-            QByteArray buf;
-            buf.resize(1024 * 1024); // 1 MB chunks
-            QByteArray overlap; // keep a bit of previous chunk for cross-boundary matches
-            bool found = false;
-            qint64 n;
-            while ((n = f.read(buf.data(), buf.size())) > 0) {
-                QByteArray chunk = buf.left(n);
-                QByteArray combined = overlap + chunk;
-                if (m_caseSensitive) {
-                    if (combined.contains(searchTerm)) { found = true; break; }
-                } else {
-                    if (combined.toLower().contains(searchTerm.toLower())) { found = true; break; }
-                }
-                // Keep the tail (searchTerm length) for cross-boundary matches
-                overlap = chunk.right(qMin<qint64>(chunk.size(), searchTerm.size()));
-                if (m_stop) break;
-            }
-            if (!found) return false;
-        } else return false;
+        if (!f.open(QIODevice::ReadOnly)) return false;
+
+        QByteArray buf(1024 * 1024, Qt::Uninitialized);  // 1 MB chunks
+        QByteArray overlap;  // tail of previous chunk for cross-boundary matches
+        bool found = false;
+        qint64 n;
+        while ((n = f.read(buf.data(), buf.size())) > 0) {
+            QByteArray combined = overlap + buf.left(n);
+            if (combined.contains(m_contentTerm)) { found = true; break; }
+            overlap = combined.right(qMin<qsizetype>(combined.size(), m_contentTerm.size()));
+            if (m_stop) break;
+        }
+        if (!found) return false;
     }
+
     // Size filter
     if (m_sizeFilterMode > 0) {
         qint64 s = fi.size();

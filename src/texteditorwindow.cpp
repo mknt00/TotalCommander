@@ -1,6 +1,7 @@
 #include "texteditorwindow.h"
 #include "largefileviewer.h"
 #include "markdownrenderer.h"
+#include "fontmanager.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -19,6 +20,7 @@
 #include <QTextCursor>
 #include <QTextBlock>
 #include <QInputDialog>
+#include "inputdialog.h"
 
 static constexpr qint64 CHUNK_SIZE = 1024 * 1024;          // 1 MB per chunk
 static constexpr qint64 BINARY_CHECK_SIZE = 4096;           // first 4 KB for binary detection
@@ -68,10 +70,8 @@ void TextEditorWindow::setupUI()
 
     // --- Editor for small text files ---
     m_textEdit = new QPlainTextEdit(this);
-    QFont mono(QStringLiteral("monospace"));
-    mono.setStyleHint(QFont::Monospace);
-    mono.setPointSize(11);
-    m_textEdit->setFont(mono);
+    m_fontSize = FontManager::monospaceFontSize();
+    m_textEdit->setFont(FontManager::monospaceFont(m_fontSize));
     m_textEdit->setTabStopDistance(m_textEdit->fontMetrics().horizontalAdvance(QLatin1Char(' ')) * 4);
     m_textEdit->setLineWrapMode(QPlainTextEdit::NoWrap);
     m_textEdit->setReadOnly(true);
@@ -335,10 +335,10 @@ void TextEditorWindow::loadFile()
         m_saveAction->setEnabled(false);
         m_stack->setCurrentWidget(m_textEdit);
 
-        // Chunked reading
+        // Chunked reading. No processEvents() between chunks: loading is quick
+        // and skipping it avoids re-entrancy while the document is half-built.
         char buf[CHUNK_SIZE];
         qint64 n;
-        bool firstChunk = true;
 
         n = file.read(buf, CHUNK_SIZE);
         QByteArray firstChunkData(buf, n);
@@ -348,13 +348,8 @@ void TextEditorWindow::loadFile()
 
         if (!isLatin1) {
             m_textEdit->setPlainText(text);
-            firstChunk = false;
-            QApplication::processEvents();
-
-            while ((n = file.read(buf, CHUNK_SIZE)) > 0) {
+            while ((n = file.read(buf, CHUNK_SIZE)) > 0)
                 m_textEdit->appendPlainText(QString::fromUtf8(QByteArray(buf, n)));
-                QApplication::processEvents();
-            }
         } else {
             file.close();
             file.open(QIODevice::ReadOnly);
@@ -362,12 +357,8 @@ void TextEditorWindow::loadFile()
 
             n = file.read(buf, CHUNK_SIZE);
             m_textEdit->setPlainText(QString::fromLatin1(QByteArray(buf, n)));
-            QApplication::processEvents();
-
-            while ((n = file.read(buf, CHUNK_SIZE)) > 0) {
+            while ((n = file.read(buf, CHUNK_SIZE)) > 0)
                 m_textEdit->appendPlainText(QString::fromLatin1(QByteArray(buf, n)));
-                QApplication::processEvents();
-            }
         }
         file.close();
         m_textEdit->document()->setModified(false);
@@ -470,9 +461,8 @@ void TextEditorWindow::findText()
     if (m_largeFile && m_largeViewer) {
         // For large files, use a simple input dialog
         bool ok;
-        QString text = QInputDialog::getText(this, tr("Find"),
-                                              tr("Find:"), QLineEdit::Normal,
-                                              QString(), &ok);
+        QString text = InputDialog::getText(tr("Find"), tr("Find:"),
+                                            QString(), &ok, this);
         if (ok && !text.isEmpty()) {
             m_largeViewer->findText(text);
         }
@@ -530,8 +520,8 @@ void TextEditorWindow::findText()
 void TextEditorWindow::goToLine()
 {
     bool ok;
-    int line = QInputDialog::getInt(this, tr("Go to Line"),
-                                    tr("Line number:"), 1, 1, 9999999, 1, &ok);
+    int line = InputDialog::getInt(tr("Go to Line"), tr("Line number:"),
+                                  1, 1, 9999999, 1, &ok, this);
     if (!ok) return;
 
     if (m_largeFile && m_largeViewer) {

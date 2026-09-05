@@ -1,4 +1,5 @@
 #include "largefileviewer.h"
+#include "fontmanager.h"
 
 #include <QPainter>
 #include <QPaintEvent>
@@ -29,9 +30,7 @@ LargeFileViewer::LargeFileViewer(const QString &filePath, Mode mode, QWidget *pa
     , m_hexStartX(0)
     , m_asciiStartX(0)
 {
-    m_font = QFont(QStringLiteral("monospace"));
-    m_font.setStyleHint(QFont::Monospace);
-    m_font.setPointSize(11);
+    m_font = FontManager::monospaceFont();
 
     setFont(m_font);
     QFontMetrics fm(m_font);
@@ -112,8 +111,6 @@ void LargeFileViewer::ensureLineIndex(qint64 upToLine)
                 m_lineIndex.append(startOffset + BUF_SIZE);
             break;
         }
-
-        QApplication::processEvents();
     }
 
     m_totalLines = m_lineIndex.size();

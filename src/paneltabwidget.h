@@ -21,6 +21,11 @@ public:
     void saveAllPaths();
     void restorePaths();
 
+signals:
+    // Relayed from each PanelWidget so MainWindow can drive the status bar
+    void statusProgress(const QString &text, int done, int total);
+    void statusProgressFinished();
+
 private slots:
     void onTabCloseRequested(int index);
     void onTabBarDoubleClicked(int index);

@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QPushButton>
+#include <QLabel>
 #include <QMap>
 #include <QColor>
 
@@ -26,6 +27,8 @@ private slots:
     void onOkClicked();
     void onApplyClicked();
     void onColorButtonClicked();
+    void onBrowseMonospaceFont();
+    void updateMonospacePreview();
 
 private:
     void setupFontsTab();
@@ -43,6 +46,9 @@ private:
     QCheckBox *m_toolbarFontBold;
     QSpinBox *m_fileListFontSize;
     QCheckBox *m_fileListFontBold;
+    QComboBox *m_monospaceFamilyCombo;
+    QSpinBox *m_monospaceFontSize;
+    QLabel *m_monospacePreview;
 
     // Colors tab
     struct ColorEntry {

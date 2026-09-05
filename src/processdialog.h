@@ -7,7 +7,7 @@
 #include <QLineEdit>
 #include <QLabel>
 #include <QTimer>
-#include <QProcess>
+#include <QMenu>
 
 class ProcessDialog : public QDialog
 {
@@ -20,10 +20,18 @@ private slots:
     void refresh();
     void killSelected();
     void searchFilter();
+    void showContextMenu(const QPoint &pos);
+    void showProcessDetails();
 
 private:
     void setupUI();
     void loadProcesses();
+    int getCurrentPid();
+    bool killProcess(int pid, bool useSudo);
+    QString runCommand(const QString &cmd, const QStringList &args = {});
+    QString runCommandWithSudo(const QString &cmd, const QStringList &args = {});
+    void saveSelection();
+    void restoreSelection();
 
     QTableWidget *m_table;
     QLineEdit *m_searchBox;
@@ -31,6 +39,9 @@ private:
     QPushButton *m_killBtn;
     QLabel *m_statusLabel;
     QTimer *m_timer;
+    QMenu *m_contextMenu;
+    QString m_sudoPassword;
+    int m_lastSelectedPid;
 };
 
 #endif // PROCESSDIALOG_H

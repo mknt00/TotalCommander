@@ -26,9 +26,13 @@
 #include <JlCompress.h>
 #include <QFileDialog>
 #include <QMessageBox>
+#include "fileoperationservice.h"
 
 class FileSystemManager;
 class FileOperationService;
+class FileOpWorker;
+class ArchiveWorker;
+class QThread;
 
 // Custom tree view with drag-and-drop support
 class DragDropTreeView : public QTreeView
@@ -73,9 +77,17 @@ public:
     void selectAllFiles() { m_fileView->selectAll(); }
     QStringList selectedFilePaths() const;
 
+    bool isInTrash() const;
+    static QString trashPath();
+    static QString trashInfoPath();
+    static QString originalPathFromTrashInfo(const QString &trashItemPath);
+
 signals:
     void directoryChanged(const QString &path);
     void fileActivated(const QString &path);
+    // Background task progress, relayed to the main window status bar
+    void statusProgress(const QString &text, int done, int total);
+    void statusProgressFinished();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -88,10 +100,7 @@ private slots:
     void deleteSelected();
     void renameSelected();
     void createDirectory();
-    void sortByName();
-    void sortBySize();
-    void sortByType();
-    void sortByDate();
+    void createFile();
     void navigateBack();
     void navigateForward();
     void openSelected();
@@ -99,7 +108,16 @@ private slots:
     void openInEditor();
     void zipSelected();
     void unzipSelected();
+    void openTrash();
+    void restoreFromTrash();
     void onFilesDropped(const QStringList &paths, const QString &targetDir, Qt::DropAction action);
+    void startFileOp(int mode, const QStringList &sources, const QString &destDir,
+                     bool permanent = false);
+    void askOverwrite(const QString &destPath);
+    void onFileOpFinished(int success, int failed, bool cancelled);
+    void startZipWorker(const QString &zipFileName, const QStringList &filePaths);
+    void startExtractWorker(const QString &filePath, const QString &targetDir,
+                            bool overwrite, const QString &ext, const QString &compoundExt);
 
 public slots:
     void toggleHiddenFiles();
@@ -115,8 +133,6 @@ private:
     void setupContextMenu();
     void setupToolBar();
     void setupColumnHeaders();
-    void setupFileIcons();
-    void setupFileColorCoding();
     void updatePathEdit();
     QString getFileType(const QString &filePath);
     QString getFormattedFileSize(qint64 size);
@@ -128,9 +144,8 @@ private:
     bool canNavigateBack();
     bool canNavigateForward();
     void updateNavButtonState();
-    bool extractZipArchive(const QString &archivePath, const QString &targetDir);
-    void addDirectoryToZip(class QuaZip &zip, const QString &dirPath, const QString &basePath);
     QModelIndex mapToSource(const QModelIndex &proxyIndex) const;
+    void openFile(const QString &path);
 
     DragDropTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
@@ -144,11 +159,8 @@ private:
     QAction *m_deleteAction;
     QAction *m_renameAction;
     QAction *m_createDirAction;
+    QAction *m_createFileAction;
     QAction *m_refreshAction;
-    QAction *m_sortByNameAction;
-    QAction *m_sortBySizeAction;
-    QAction *m_sortByTypeAction;
-    QAction *m_sortByDateAction;
     QAction *m_toggleHiddenAction;
     QAction *m_backAction;
     QAction *m_forwardAction;
@@ -157,24 +169,30 @@ private:
      QAction *m_openInEditorAction;
      QAction *m_zipAction;
      QAction *m_unzipAction;
+     QAction *m_trashAction;
+     QAction *m_restoreAction;
      QVBoxLayout *m_layout;
      FileSystemManager *m_fileSystemManager;
      FileOperationService *m_fileOpService;
-     QMap<QString, QIcon> m_fileIcons;
-     QMap<QString, QColor> m_fileTypeColors;
      bool m_showHiddenFiles;
-     bool m_cutMode;
-     QStringList m_clipboardPaths;
+     static bool s_cutMode;
+     static QStringList s_clipboardPaths;
      QString m_statusMessage;
      QStack<QString> m_navigationBackHistory;
      QStack<QString> m_navigationForwardHistory;
      QHash<QString, qint64> m_dirSizes;
      QHash<QString, qint64> m_sizeCache;
+     QHash<QString, qint64> m_mtimeCache;      // modification time per cached dir
+     QList<QString> m_sizeCacheOrder;           // insertion order for bounded eviction
+     QMap<QString, QColor> m_userColors;        // user-overridden file-type colors
      bool m_showDirSizes;
      class QThread *m_sizeThread;
-     class QProgressDialog *m_sizeProgress;
+     class QThread *m_opThread;
+     class QObject *m_opWorker;
+     QList<FileOpFailure> m_opFailures;
      void loadSizeCache();
      void saveSizeCache();
+     void rememberSize(const QString &dir, qint64 size);
 };
 
 #endif // PANELWIDGET_H

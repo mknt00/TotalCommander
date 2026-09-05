@@ -19,5 +19,6 @@
         <file alias="tool_delete.svg">tool_delete.svg</file>
         <file alias="tool_refresh.svg">tool_refresh.svg</file>
         <file alias="app_icon.png">app_icon.png</file>
+        <file alias="trash.png">trash.png</file>
     </qresource>
 </RCC>
