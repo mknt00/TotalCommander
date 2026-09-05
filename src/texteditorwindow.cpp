@@ -56,6 +56,37 @@ TextEditorWindow::TextEditorWindow(const QString &filePath, QWidget *parent)
 TextEditorWindow::~TextEditorWindow() = default;
 
 // ---------------------------------------------------------------------------
+// Close guard
+// ---------------------------------------------------------------------------
+
+void TextEditorWindow::closeEvent(QCloseEvent *event)
+{
+    if (!m_modified) {
+        event->accept();
+        return;
+    }
+    QMessageBox::StandardButton ans = QMessageBox::question(
+        this, tr("Unsaved Changes"),
+        tr("The document has been modified. Save changes?\n%1").arg(m_filePath),
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
+        QMessageBox::Save);
+    if (ans == QMessageBox::Save) {
+        saveFile();
+        // Still modified (e.g. save failed or user cancelled the file dialog):
+        // keep the window open so the edits are not lost.
+        if (m_modified) {
+            event->ignore();
+            return;
+        }
+        event->accept();
+    } else if (ans == QMessageBox::Cancel) {
+        event->ignore();
+    } else {
+        event->accept();
+    }
+}
+
+// ---------------------------------------------------------------------------
 // UI setup
 // ---------------------------------------------------------------------------
 

@@ -26,6 +26,7 @@
 #include <JlCompress.h>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QAtomicInt>
 #include "fileoperationservice.h"
 
 class FileSystemManager;
@@ -186,6 +187,7 @@ private:
      QList<QString> m_sizeCacheOrder;           // insertion order for bounded eviction
      QMap<QString, QColor> m_userColors;        // user-overridden file-type colors
      bool m_showDirSizes;
+     QAtomicInt m_dirSizeStop;                  // owned by the panel so the destructor can stop DirSizeWorker safely
      class QThread *m_sizeThread;
      class QThread *m_opThread;
      class QObject *m_opWorker;

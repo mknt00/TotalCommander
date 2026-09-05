@@ -18,13 +18,21 @@ FileSearchDialog::FileSearchDialog(const QString &startDir, QWidget *parent)
     setMinimumSize(800, 500);
     resize(900, 600);
     setupUI();
+    m_startDir->setText(startDir);
 }
 
 FileSearchDialog::~FileSearchDialog()
 {
+    // Ask the worker to stop first so wait() returns promptly instead of
+    // blocking until the whole tree walk finishes.
+    if (m_worker)
+        m_worker->m_stop = true;
     if (m_workerThread && m_workerThread->isRunning()) {
         m_workerThread->quit();
-        m_workerThread->wait();
+        if (!m_workerThread->wait(5000)) {
+            m_workerThread->terminate();
+            m_workerThread->wait();
+        }
     }
 }
 
@@ -46,7 +54,7 @@ void FileSearchDialog::setupUI()
 
     QHBoxLayout *dirLayout = new QHBoxLayout;
     dirLayout->addWidget(new QLabel(tr("Start:")));
-    m_startDir = new QLineEdit(m_startDir);
+    m_startDir = new QLineEdit;
     dirLayout->addWidget(m_startDir);
     QPushButton *browseBtn = new QPushButton(tr("Browse"));
     dirLayout->addWidget(browseBtn);
@@ -152,7 +160,10 @@ void FileSearchDialog::startSearch()
 
 void FileSearchDialog::stopSearch()
 {
-    m_worker->m_stop = true;
+    // QPointer: null after the worker's deleteLater, e.g. when a previous
+    // search already completed.
+    if (m_worker)
+        m_worker->m_stop = true;
 }
 
 void FileSearchDialog::onResultFound(const QString &fileName, const QString &path,

@@ -51,6 +51,17 @@ void PanelTabWidget::addPanel(const QString &path)
 
     addTab(panel, tabName);
     setCurrentWidget(panel);
+
+    // Keep the tab label in sync with the panel's current directory
+    connect(panel, &PanelWidget::directoryChanged, this, [this, panel](const QString &path) {
+        int idx = indexOf(panel);
+        if (idx < 0) return;
+        QString name = QFileInfo(path).fileName();
+        if (name.isEmpty()) name = "/";
+        setTabText(idx, name);
+    });
+
+    emit panelCreated(panel);
 }
 
 void PanelTabWidget::closeCurrentTab()

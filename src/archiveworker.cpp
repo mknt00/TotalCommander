@@ -8,7 +8,6 @@
 #include <quazip.h>
 #include <quazipfile.h>
 #include <quazipnewinfo.h>
-#include <JlCompress.h>
 
 ArchiveWorker::ArchiveWorker(QObject *parent)
     : QObject(parent)
@@ -16,12 +15,31 @@ ArchiveWorker::ArchiveWorker(QObject *parent)
 }
 
 // Copy in chunks so huge files never sit fully in memory.
-static bool streamCopy(QIODevice &in, QIODevice &out)
+// Returns an empty string on success, otherwise a description of what failed
+// (read errors vs. write errors are reported separately).
+static QString streamCopy(QIODevice &in, QIODevice &out)
 {
     char buf[256 * 1024];
     while (!in.atEnd()) {
         qint64 n = in.read(buf, sizeof(buf));
-        if (n <= 0 || out.write(buf, n) != n) return false;
+        if (n < 0)
+            return QObject::tr("Failed to read source data: %1").arg(in.errorString());
+        if (out.write(buf, n) != n)
+            return QObject::tr("Failed to write destination data: %1").arg(out.errorString());
+    }
+    return QString();
+}
+
+// A zip entry's relative path must never escape the extraction directory
+// (zip-slip): reject absolute paths, drive letters, and ".." segments.
+static bool isSafeArchivePath(const QString &relPath)
+{
+    if (relPath.startsWith('/') || relPath.startsWith('\\') || relPath.contains(':'))
+        return false;
+    const QStringList parts = relPath.split('/', Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        if (part == "..")
+            return false;
     }
     return true;
 }
@@ -79,10 +97,20 @@ bool ArchiveWorker::createZip()
             if (m_cancel.load()) { cancelled = true; break; }
             QFileInfo fileInfo(filePath);
             if (fileInfo.isDir()) {
-                addDirectoryToZip(zip, filePath, fileInfo.fileName());
+                if (!addDirectoryToZip(zip, filePath, fileInfo.fileName()))
+                    success = false;
             } else {
                 QFile inFile(filePath);
-                if (!inFile.open(QIODevice::ReadOnly)) { done++; continue; }
+                if (!inFile.open(QIODevice::ReadOnly)) {
+                    // A skipped file must not produce a silently incomplete
+                    // archive that is still reported as successful.
+                    success = false;
+                    m_errorDetail = tr("Could not read %1: %2")
+                                        .arg(filePath, inFile.errorString());
+                    done++;
+                    emit progress(done, total, filePath);
+                    continue;
+                }
 
                 QuaZipFile outFile(&zip);
                 QuaZipNewInfo info(fileInfo.fileName(), filePath);
@@ -92,9 +120,14 @@ bool ArchiveWorker::createZip()
                     m_errorDetail = tr("Failed to create ZIP file.");
                     break;
                 }
-                streamCopy(inFile, outFile);
+                QString err = streamCopy(inFile, outFile);
                 outFile.close();
                 inFile.close();
+                if (!err.isEmpty()) {
+                    success = false;
+                    m_errorDetail = err;
+                    break;
+                }
             }
             done++;
             emit progress(done, total, filePath);
@@ -117,10 +150,7 @@ bool ArchiveWorker::extractArchive()
     bool success = false;
 
     if (m_ext == "zip") {
-        QStringList extracted = JlCompress::extractDir(m_archivePath, m_destDir);
-        success = !extracted.isEmpty();
-        if (!success)
-            m_errorDetail = tr("The archive may be corrupted or not a valid ZIP.");
+        success = extractZip();
     } else if (m_ext == "rar" || m_ext == "7z") {
         QString cmd = (m_ext == "rar") ? "unrar" : "7z";
         QStringList args;
@@ -131,17 +161,7 @@ bool ArchiveWorker::extractArchive()
             args << "x" << "-o" + m_destDir
                  << (m_overwrite ? "-aoa" : "-aos") << "-y" << m_archivePath;
         }
-        QProcess proc;
-        proc.start(cmd, args);
-        while (!proc.waitForFinished(100)) {
-            if (m_cancel.load()) { proc.kill(); break; }
-        }
-        success = (proc.exitCode() == 0);
-        if (!success && proc.exitCode() != 0)
-            m_errorDetail = tr("Command \"%1\" failed (exit code %2). "
-                               "The archive may be corrupted or the tool is not installed.")
-                                .arg(cmd)
-                                .arg(proc.exitCode());
+        success = runExternalTool(cmd, args);
     } else if (m_ext == "tar" || m_compoundExt == "tar.gz" || m_compoundExt == "tar.bz2") {
         QStringList args;
         args << "xf" << m_archivePath << "-C" << m_destDir;
@@ -150,14 +170,7 @@ bool ArchiveWorker::extractArchive()
         if (m_compoundExt == "tar.gz") args.prepend("-z");
         else if (m_compoundExt == "tar.bz2") args.prepend("-j");
 
-        QProcess proc;
-        proc.start("tar", args);
-        while (!proc.waitForFinished(100)) {
-            if (m_cancel.load()) { proc.kill(); break; }
-        }
-        success = (proc.exitCode() == 0);
-        if (!success && proc.exitCode() != 0)
-            m_errorDetail = tr("Command \"tar\" failed (exit code %2).").arg(proc.exitCode());
+        success = runExternalTool("tar", args);
     } else {
         m_errorDetail = tr("Unsupported archive format.");
     }
@@ -165,26 +178,165 @@ bool ArchiveWorker::extractArchive()
     return success;
 }
 
-void ArchiveWorker::addDirectoryToZip(QuaZip &zip, const QString &dirPath, const QString &basePath)
+// Per-entry ZIP extraction: honors m_cancel, honors m_overwrite (JlCompress
+// always overwrites), and validates every path so entries cannot escape the
+// destination directory.
+bool ArchiveWorker::extractZip()
 {
-    if (m_cancel.load()) return;
+    QuaZip zip(m_archivePath);
+    if (!zip.open(QuaZip::mdUnzip)) {
+        m_errorDetail = tr("The archive may be corrupted or not a valid ZIP.");
+        return false;
+    }
+    // Our own archives store UTF-8 names; use the same codec here so names
+    // round-trip regardless of what wrote the archive.
+    zip.setFileNameCodec("UTF-8");
+
+    const QStringList names = zip.getFileNameList();
+    const int total = names.size();
+    bool success = true;
+    int done = 0;
+
+    for (bool more = zip.goToFirstFile(); more; more = zip.goToNextFile()) {
+        if (m_cancel.load()) { success = false; break; }
+
+        QString name = zip.getCurrentFileName();
+        bool isDir = name.endsWith('/');
+        while (name.endsWith('/')) name.chop(1);
+        if (name.isEmpty()) { done++; continue; }
+
+        if (!isSafeArchivePath(name)) {
+            success = false;
+            m_errorDetail = tr("Skipping unsafe archive entry: %1").arg(name);
+            done++;
+            emit progress(done, total, name);
+            continue;
+        }
+
+        QString target = QDir(m_destDir).absoluteFilePath(name);
+        if (isDir) {
+            QDir().mkpath(target);
+        } else {
+            QDir().mkpath(QFileInfo(target).absolutePath());
+            if (QFileInfo::exists(target) && !m_overwrite) {
+                done++;
+                emit progress(done, total, name);
+                continue;
+            }
+            QFile dstFile(target);
+            if (!dstFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                success = false;
+                m_errorDetail = tr("Could not write %1: %2").arg(target, dstFile.errorString());
+                done++;
+                emit progress(done, total, name);
+                continue;
+            }
+            QuaZipFile srcFile(&zip);
+            if (!srcFile.open(QIODevice::ReadOnly)) {
+                dstFile.close();
+                success = false;
+                m_errorDetail = tr("The archive may be corrupted (entry %1).").arg(name);
+                done++;
+                emit progress(done, total, name);
+                continue;
+            }
+            QString err = streamCopy(srcFile, dstFile);
+            srcFile.close();
+            dstFile.close();
+            if (!err.isEmpty()) {
+                success = false;
+                m_errorDetail = err;
+                done++;
+                emit progress(done, total, name);
+                continue;
+            }
+        }
+        done++;
+        emit progress(done, total, name);
+    }
+    if (zip.isOpen())
+        zip.close();
+
+    if (m_cancel.load())
+        return false;
+    return success;
+}
+
+// Runs an external extraction tool. Waits on the running state (a missing
+// binary makes waitForFinished return false immediately — looping on it
+// would spin forever) and surfaces stderr in the error detail.
+bool ArchiveWorker::runExternalTool(const QString &cmd, const QStringList &args)
+{
+    QProcess proc;
+    proc.start(cmd, args);
+    if (!proc.waitForStarted(5000)) {
+        m_errorDetail = tr("Could not start \"%1\". Please make sure the tool is installed.")
+                            .arg(cmd);
+        return false;
+    }
+    while (proc.state() == QProcess::Running) {
+        if (m_cancel.load()) {
+            proc.kill();
+            proc.waitForFinished(2000);
+            return false;
+        }
+        proc.waitForFinished(100);
+    }
+    if (proc.exitStatus() != QProcess::NormalExit) {
+        m_errorDetail = tr("Command \"%1\" crashed.").arg(cmd);
+        return false;
+    }
+    if (proc.exitCode() != 0) {
+        QString stderrOut = QString::fromLocal8Bit(proc.readAllStandardError()).simplified();
+        m_errorDetail = tr("Command \"%1\" failed (exit code %2). The archive may be "
+                           "corrupted or the tool is not installed.")
+                            .arg(cmd)
+                            .arg(proc.exitCode());
+        if (!stderrOut.isEmpty())
+            m_errorDetail += "\n" + stderrOut.left(500);
+        return false;
+    }
+    return true;
+}
+
+// Adds a directory tree to the archive. Returns false when any entry could
+// not be read or written, so an incomplete archive is never reported as OK.
+bool ArchiveWorker::addDirectoryToZip(QuaZip &zip, const QString &dirPath, const QString &basePath)
+{
+    if (m_cancel.load()) return false;
     QDir dir(dirPath);
+    bool allOk = true;
     for (const QFileInfo &fileInfo : dir.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
-        if (m_cancel.load()) return;
+        if (m_cancel.load()) return false;
         QString entryPath = basePath + "/" + fileInfo.fileName();
         if (fileInfo.isDir()) {
-            addDirectoryToZip(zip, fileInfo.absoluteFilePath(), entryPath);
+            if (!addDirectoryToZip(zip, fileInfo.absoluteFilePath(), entryPath))
+                allOk = false;
         } else {
             QFile inFile(fileInfo.absoluteFilePath());
-            if (!inFile.open(QIODevice::ReadOnly)) continue;
+            if (!inFile.open(QIODevice::ReadOnly)) {
+                allOk = false;
+                m_errorDetail = tr("Could not read %1: %2")
+                                    .arg(fileInfo.absoluteFilePath(), inFile.errorString());
+                continue;
+            }
 
             QuaZipFile outFile(&zip);
             QuaZipNewInfo info(entryPath, fileInfo.absoluteFilePath());
-            if (outFile.open(QIODevice::WriteOnly, info)) {
-                streamCopy(inFile, outFile);
-                outFile.close();
+            if (!outFile.open(QIODevice::WriteOnly, info)) {
+                inFile.close();
+                allOk = false;
+                m_errorDetail = tr("Failed to create ZIP file.");
+                continue;
             }
+            QString err = streamCopy(inFile, outFile);
+            outFile.close();
             inFile.close();
+            if (!err.isEmpty()) {
+                allOk = false;
+                m_errorDetail = err;
+            }
         }
     }
+    return allOk;
 }

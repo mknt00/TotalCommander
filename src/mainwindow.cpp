@@ -64,9 +64,6 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupComponents()
 {
-    m_fileSystemManager = new FileSystemManager(this);
-    m_networkManager = new NetworkManager(this);
-    m_pluginManager = new PluginManager(this);
     m_localizationManager = new LocalizationManager(this);
     m_settingsManager = new SettingsManager(this);
 }
@@ -127,14 +124,6 @@ void MainWindow::setupUI()
 
     setCentralWidget(centralWidget);
 
-    // Force center the splitter once the window is shown
-    QTimer::singleShot(0, this, [this]() {
-        int total = m_splitter->width();
-        int handle = m_splitter->handleWidth(); // 20px
-        int half = (total - handle) / 2;
-        m_splitter->setSizes({half, total - handle - half});
-    });
-
     // Set initial directories from settings or default
     QString leftPath = m_settingsManager->getLeftPanelPath();
     QString rightPath = m_settingsManager->getRightPanelPath();
@@ -178,12 +167,14 @@ void MainWindow::setupMenuBar()
 
     // View menu actions
     QAction *refreshAction = viewMenu->addAction(tr("&Refresh"));
-    refreshAction->setShortcut(QKeySequence::Refresh);
+    // Ctrl+R (Total Commander convention). F5 stays file-copy in the panels,
+    // so the default QKeySequence::Refresh (F5 on Linux) would conflict.
+    refreshAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
     connect(refreshAction, &QAction::triggered, this, [this](){ activePanel()->refreshDirectory(); });
 
-    // Switch panel action (Tab)
-    QAction *switchPanelAction = viewMenu->addAction(tr("Switch &Panel"));
-    switchPanelAction->setShortcut(QKeySequence(Qt::Key_Tab));
+    // Switch panel action — plain Tab is handled by MainWindow::eventFilter
+    // so text-entry widgets keep using Tab for focus travel/completion.
+    QAction *switchPanelAction = viewMenu->addAction(tr("Switch &Panel\tTab"));
     connect(switchPanelAction, &QAction::triggered, this, &MainWindow::activateNextPanel);
     viewMenu->addSeparator();
     QAction *darkModeAction = viewMenu->addAction(tr("&Dark Mode"));
@@ -253,7 +244,8 @@ void MainWindow::setupMenuBar()
     toolsMenu->addSeparator();
 
     QAction *batchRenameAction = toolsMenu->addAction(tr("&Batch Rename..."));
-    batchRenameAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
+    // Ctrl+M matches the Total Commander multi-rename tool; Ctrl+R is Refresh.
+    batchRenameAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_M));
     connect(batchRenameAction, &QAction::triggered, this, [this](){
         QStringList files = activePanel()->selectedFilePaths();
         if (files.isEmpty()) {
@@ -461,14 +453,20 @@ void MainWindow::setupConnections()
     connect(m_rightPanel, &PanelTabWidget::statusProgressFinished,
             this, &MainWindow::onStatusProgressFinished);
 
-    // Connect panel navigation — use currentPanel() from each tab widget
-    connect(m_leftPanel->currentPanel(), &PanelWidget::directoryChanged, this, [this](const QString &path) {
-        m_settingsManager->setLeftPanelPath(path);
-    });
-
-    connect(m_rightPanel->currentPanel(), &PanelWidget::directoryChanged, this, [this](const QString &path) {
-        m_settingsManager->setRightPanelPath(path);
-    });
+    // Wire every panel — the initial ones and every tab opened or restored
+    // later. Connecting only currentPanel() at startup left new tabs without
+    // settings persistence or column-width sync.
+    auto wireSide = [this](PanelTabWidget *side, bool isLeft) {
+        connect(side, &PanelTabWidget::panelCreated, this, [this, isLeft](PanelWidget *panel) {
+            connectPanel(panel, isLeft);
+        });
+        for (int i = 0; i < side->count(); ++i) {
+            if (auto *p = qobject_cast<PanelWidget *>(side->widget(i)))
+                connectPanel(p, isLeft);
+        }
+    };
+    wireSide(m_leftPanel, true);
+    wireSide(m_rightPanel, false);
 
     // Track active panel via global focus changes
     m_activePanel = m_leftPanel->currentPanel();
@@ -478,24 +476,66 @@ void MainWindow::setupConnections()
         // Walk up to find which panel owns the focused widget
         QWidget *w = now;
         while (w) {
-            if (w == m_leftPanel->currentPanel() || w == m_leftPanel->currentPanel()->getTreeView()) {
+            if (w == m_leftPanel->currentPanel()) {
                 m_activePanel = m_leftPanel->currentPanel(); return;
             }
-            if (w == m_rightPanel->currentPanel() || w == m_rightPanel->currentPanel()->getTreeView()) {
+            if (w == m_rightPanel->currentPanel()) {
                 m_activePanel = m_rightPanel->currentPanel(); return;
             }
             w = w->parentWidget();
         }
     });
 
-    // Connect file operations
-    connect(m_leftPanel->currentPanel(), &PanelWidget::fileActivated, this, [](const QString &path) {
-        // Handle file activation in left panel
+    // Tab switches panels, but only when the focus is on the file lists —
+    // text-entry widgets keep Tab for themselves (completion/focus travel).
+    qApp->installEventFilter(this);
+}
+
+void MainWindow::connectPanel(PanelWidget *panel, bool isLeft)
+{
+    connect(panel, &PanelWidget::directoryChanged, this, [this, isLeft](const QString &path) {
+        if (isLeft) m_settingsManager->setLeftPanelPath(path);
+        else        m_settingsManager->setRightPanelPath(path);
     });
 
-    connect(m_rightPanel->currentPanel(), &PanelWidget::fileActivated, this, [](const QString &path) {
-        // Handle file activation in right panel
+    // Column-width sync between the two visible panels
+    connect(panel->headerView(), &QHeaderView::sectionResized, this,
+            [this, isLeft](int section, int oldSize, int newSize) {
+        Q_UNUSED(oldSize);
+        if (m_syncingColumnWidth) return;
+        m_syncingColumnWidth = true;
+        PanelWidget *other = isLeft ? m_rightPanel->currentPanel()
+                                    : m_leftPanel->currentPanel();
+        if (other) other->setColumnWidth(section, newSize);
+        m_syncingColumnWidth = false;
     });
+}
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event)
+{
+    if (event->type() == QEvent::KeyPress) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        // Plain Tab (no modifiers) in a file panel switches panels; widgets
+        // that need Tab themselves (line edits, editors, dialogs) keep it.
+        if (ke->key() == Qt::Key_Tab && ke->modifiers() == Qt::NoModifier) {
+            QWidget *w = QApplication::focusWidget();
+            if (w && w->window() == this
+                && !qobject_cast<QLineEdit *>(w)
+                && !qobject_cast<QTextEdit *>(w)
+                && !qobject_cast<QPlainTextEdit *>(w)) {
+                QWidget *p = w;
+                while (p) {
+                    if (p == m_leftPanel->currentPanel()
+                        || p == m_rightPanel->currentPanel()) {
+                        activateNextPanel();
+                        return true; // consume the Tab
+                    }
+                    p = p->parentWidget();
+                }
+            }
+        }
+    }
+    return QMainWindow::eventFilter(obj, event);
 }
 
 PanelWidget* MainWindow::activePanel()
@@ -677,6 +717,9 @@ void MainWindow::saveWindowState()
     m_settingsManager->setSetting("window/splitter", m_splitter->saveState());
     m_settingsManager->setSetting("leftPanel/header", m_leftPanel->currentPanel()->headerState());
     m_settingsManager->setSetting("rightPanel/header", m_rightPanel->currentPanel()->headerState());
+    // Persist every open tab's directory (both sides)
+    m_leftPanel->saveAllPaths();
+    m_rightPanel->saveAllPaths();
 }
 
 void MainWindow::restoreWindowState()
@@ -689,7 +732,10 @@ void MainWindow::restoreWindowState()
     if (state.isValid()) restoreState(state.toByteArray());
 
     QVariant splitter = m_settingsManager->getSetting("window/splitter");
-    if (splitter.isValid()) m_splitter->restoreState(splitter.toByteArray());
+    if (splitter.isValid()) {
+        m_splitter->restoreState(splitter.toByteArray());
+        m_splitterRestored = true;
+    }
 
     QVariant leftHeader = m_settingsManager->getSetting("leftPanel/header");
     if (leftHeader.isValid()) m_leftPanel->currentPanel()->restoreHeaderState(leftHeader.toByteArray());
@@ -707,12 +753,16 @@ void MainWindow::closeEvent(QCloseEvent *event)
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
-    // Keep splitter handle centered
-    if (m_splitter) {
-        int total = m_splitter->width();
-        int handle = m_splitter->handleWidth();
-        int half = (total - handle) / 2;
-        m_splitter->setSizes({half, total - handle - half});
+    // Center the splitter exactly once, on the first resize after show —
+    // afterwards the user's divider position (and any restored state) wins.
+    if (m_splitter && !m_initialCenteringDone) {
+        m_initialCenteringDone = true;
+        if (!m_splitterRestored) {
+            int total = m_splitter->width();
+            int handle = m_splitter->handleWidth();
+            int half = (total - handle) / 2;
+            m_splitter->setSizes({half, total - handle - half});
+        }
     }
 }
 

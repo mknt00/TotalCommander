@@ -25,6 +25,9 @@ signals:
     // Relayed from each PanelWidget so MainWindow can drive the status bar
     void statusProgress(const QString &text, int done, int total);
     void statusProgressFinished();
+    // Emitted for every panel, including the initial one and tabs restored
+    // from settings, so MainWindow can wire up per-panel behavior.
+    void panelCreated(PanelWidget *panel);
 
 private slots:
     void onTabCloseRequested(int index);

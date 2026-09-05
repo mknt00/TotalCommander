@@ -13,15 +13,14 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 #include <QLabel>
+#include <QPointer>
 
 class PanelWidget;
 class PanelTabWidget;
-class FileSystemManager;
-class NetworkManager;
-class PluginManager;
 class LocalizationManager;
 class SettingsManager;
 class QProgressBar;
+class QKeyEvent;
 
 class MainWindow : public QMainWindow
 {
@@ -42,6 +41,7 @@ private:
     void setupStatusBar();
     void setupCommandLine(QVBoxLayout *layout);
     void setupConnections();
+    void connectPanel(PanelWidget *panel, bool isLeft);
     QLineEdit* createCommandLineWidget(const QString &placeholderText);
     void setupLocalization();
     void setupComponents();
@@ -56,6 +56,7 @@ private:
 protected:
     void closeEvent(QCloseEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
     void syncColumnWidth(int section, int oldSize, int newSize);
@@ -63,7 +64,7 @@ private:
     QSplitter *m_splitter;
     class PanelTabWidget *m_leftPanel;
     class PanelTabWidget *m_rightPanel;
-    PanelWidget *m_activePanel;
+    QPointer<PanelWidget> m_activePanel;
     QStatusBar *m_statusBar;
     QProgressBar *m_statusProgressBar;
     QLabel *m_statusProgressLabel;
@@ -72,11 +73,10 @@ private:
     QLineEdit *m_commandLine;
     QLineEdit *m_commandLineLeft;
     bool m_syncingColumnWidth;
+    bool m_splitterRestored = false;      // a saved splitter state was applied
+    bool m_initialCenteringDone = false;  // first-show 50/50 centering finished
 
     // Core components
-    FileSystemManager *m_fileSystemManager;
-    NetworkManager *m_networkManager;
-    PluginManager *m_pluginManager;
     LocalizationManager *m_localizationManager;
     SettingsManager *m_settingsManager;
 };

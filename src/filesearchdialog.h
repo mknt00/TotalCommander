@@ -12,6 +12,7 @@
 #include <QThread>
 #include <QRegularExpression>
 #include <QSet>
+#include <QPointer>
 #include <atomic>
 
 class SearchWorker;
@@ -50,8 +51,8 @@ private:
     QTableWidget *m_resultsTable;
     QLabel *m_statusLabel;
 
-    SearchWorker *m_worker;
-    QThread *m_workerThread;
+    QPointer<SearchWorker> m_worker;
+    QPointer<QThread> m_workerThread;
     bool m_searching;
 };
 

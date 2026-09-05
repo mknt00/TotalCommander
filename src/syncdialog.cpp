@@ -14,10 +14,13 @@
 #include <QLabel>
 #include <QApplication>
 #include <QThread>
+#include <QSet>
+#include <QFileInfoList>
 #include <atomic>
+#include <cstring>
 
 // ---------------------------------------------------------------------------
-// SyncCopyWorker — copies files on a background thread.
+// SyncCopyWorker — copies files/directories on a background thread.
 // ---------------------------------------------------------------------------
 class SyncCopyWorker : public QObject
 {
@@ -33,7 +36,7 @@ public slots:
     {
         for (int i = 0; i < pairs.size(); i++) {
             if (stop) break;
-            if (QFile::copy(pairs[i].first, pairs[i].second))
+            if (copyRecursively(pairs[i].first, pairs[i].second))
                 copied++;
             else
                 failed++;
@@ -45,6 +48,38 @@ public slots:
 signals:
     void progress(int done, int total, const QString &currentFile);
     void finished(int copied, int failed, bool canceled);
+
+private:
+    // QFile::copy never overwrites and cannot copy directories, so refreshes
+    // ("newer on the other side") and folders need explicit handling.
+    bool copyRecursively(const QString &src, const QString &dst)
+    {
+        if (stop) return false;
+        QFileInfo sfi(src);
+        if (sfi.isSymLink()) {
+            QFile::remove(dst);
+            return QFile::link(sfi.symLinkTarget(), dst);
+        }
+        if (sfi.isDir()) {
+            if (!QDir().mkpath(dst)) return false;
+            bool allOk = true;
+            const QFileInfoList entries =
+                QDir(src).entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
+            for (const QFileInfo &fi : entries) {
+                if (stop) return false;
+                if (!copyRecursively(fi.absoluteFilePath(),
+                                     QDir(dst).absoluteFilePath(fi.fileName())))
+                    allOk = false;
+            }
+            return allOk;
+        }
+        if (sfi.isFile()) {
+            if (QFile::exists(dst) && !QFile::remove(dst))
+                return false;
+            return QFile::copy(src, dst);
+        }
+        return false;
+    }
 };
 #include "syncdialog.moc"
 
@@ -63,9 +98,16 @@ SyncDialog::SyncDialog(const QString &leftDir, const QString &rightDir, QWidget 
 
 SyncDialog::~SyncDialog()
 {
+    // Stop the worker directly (atomic flag); quit() alone cannot interrupt
+    // run(), and destroying a running QThread aborts the process.
+    if (m_worker)
+        m_worker->stop = true;
     if (m_syncThread && m_syncThread->isRunning()) {
         m_syncThread->quit();
-        m_syncThread->wait(3000);
+        if (!m_syncThread->wait(3000)) {
+            m_syncThread->terminate();
+            m_syncThread->wait();
+        }
     }
 }
 
@@ -139,14 +181,15 @@ void SyncDialog::compare()
     QDir leftDir(left), rightDir(right);
     QStringList leftFiles = leftDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
     QStringList rightFiles = rightDir.entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
-    QSet<QString> allFiles;
-    allFiles.unite(QSet<QString>(leftFiles.begin(), leftFiles.end()));
-    allFiles.unite(QSet<QString>(rightFiles.begin(), rightFiles.end()));
+    // QSet lookups keep the merge loop O(n) instead of O(n²).
+    QSet<QString> leftSet(leftFiles.begin(), leftFiles.end());
+    QSet<QString> rightSet(rightFiles.begin(), rightFiles.end());
+    QSet<QString> allFiles = leftSet | rightSet;
 
     int diffCount = 0;
     for (const QString &name : allFiles) {
-        bool inLeft = leftFiles.contains(name);
-        bool inRight = rightFiles.contains(name);
+        bool inLeft = leftSet.contains(name);
+        bool inRight = rightSet.contains(name);
         QString leftInfo, rightInfo, action;
 
         if (inLeft && !inRight) {
@@ -174,6 +217,10 @@ void SyncDialog::compare()
             } else if (lfi.size() != rfi.size()) {
                 action = tr("Different size");
                 diffCount++;
+            } else if (m_checkContent->isChecked() && lfi.isFile() && rfi.isFile()
+                       && filesDiffer(lfi.absoluteFilePath(), rfi.absoluteFilePath())) {
+                action = tr("Different content");
+                diffCount++;
             }
         }
         if (!action.isEmpty()) {
@@ -182,6 +229,21 @@ void SyncDialog::compare()
         }
     }
     m_statusLabel->setText(tr("%1 differences found.").arg(diffCount));
+}
+
+bool SyncDialog::filesDiffer(const QString &a, const QString &b)
+{
+    QFile fa(a), fb(b);
+    if (!fa.open(QIODevice::ReadOnly) || !fb.open(QIODevice::ReadOnly))
+        return true;
+    char bufA[64 * 1024], bufB[64 * 1024];
+    while (!fa.atEnd() || !fb.atEnd()) {
+        qint64 na = fa.read(bufA, sizeof(bufA));
+        qint64 nb = fb.read(bufB, sizeof(bufB));
+        if (na != nb || memcmp(bufA, bufB, na) != 0)
+            return true;
+    }
+    return false;
 }
 
 // Collect (source, destination) pairs for every diff whose action text contains marker.
@@ -222,6 +284,7 @@ void SyncDialog::runSyncWorker(const QList<QPair<QString,QString>> &pairs, const
     auto *worker = new SyncCopyWorker;
     worker->pairs = pairs;
     worker->moveToThread(m_syncThread);
+    m_worker = worker;
 
     connect(m_syncThread, &QThread::started, worker, &SyncCopyWorker::run);
     connect(worker, &SyncCopyWorker::progress, progress,

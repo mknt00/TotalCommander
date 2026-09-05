@@ -22,6 +22,9 @@ public:
     explicit TextEditorWindow(const QString &filePath, QWidget *parent = nullptr);
     ~TextEditorWindow();
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private slots:
     void saveFile();
     void saveFileAs();

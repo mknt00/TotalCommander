@@ -324,13 +324,16 @@ class DirSizeWorker : public QObject
 public:
     QStringList dirs;
     QHash<QString, qint64> results;
-    QAtomicInt stopFlag;
+    // Points at a QAtomicInt owned by PanelWidget: the worker can be deleted
+    // while a destructor is waiting on the thread, so the stop flag must
+    // outlive it.
+    QAtomicInt *stopFlag = nullptr;
 
 public slots:
     void run()
     {
         for (const QString &dir : dirs) {
-            if (stopFlag.loadRelaxed()) break;
+            if (!stopFlag || stopFlag->loadRelaxed()) break;
             results.insert(dir, computeSize(dir));
             emit dirDone(dir, results.value(dir));
             emit dirProgress(results.size(), dirs.size());
@@ -350,7 +353,7 @@ private:
         QDir d(dir);
         const QFileInfoList entries = d.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
         for (const QFileInfo &fi : entries) {
-            if (stopFlag.loadRelaxed()) return total;
+            if (stopFlag && stopFlag->loadRelaxed()) return total;
             if (fi.isDir() && !fi.isSymLink()) {
                 total += computeSize(fi.absoluteFilePath());
             } else if (fi.isFile()) {
@@ -473,13 +476,20 @@ PanelWidget::~PanelWidget()
     saveSizeCache();
 
     // Safely stop any running background task before its thread is destroyed.
+    // Call cancel() directly — the flag is atomic. A queued invocation would
+    // never be delivered: the worker's event loop only regains control after
+    // run() returns, so wait() would time out and we'd end up terminating a
+    // thread mid file-write.
     if (m_opThread && m_opThread->isRunning()) {
-        if (m_opWorker) {
-            QMetaObject::invokeMethod(m_opWorker, "cancel", Qt::QueuedConnection);
-            // Wake a pending overwrite prompt so the worker can exit its wait loop.
-            QMetaObject::invokeMethod(m_opWorker, "overwriteReply", Qt::QueuedConnection,
-                                      Q_ARG(int, 2));
+        if (auto *fop = qobject_cast<FileOpWorker *>(m_opWorker)) {
+            fop->cancel();
+        } else if (auto *aw = qobject_cast<ArchiveWorker *>(m_opWorker)) {
+            aw->cancel();
         }
+        // Wake a pending overwrite prompt so the worker can exit its wait loop.
+        if (m_opWorker)
+            QMetaObject::invokeMethod(m_opWorker, "overwriteReply",
+                                      Qt::DirectConnection, Q_ARG(int, 2));
         m_opThread->quit();
         if (!m_opThread->wait(3000)) {
             m_opThread->terminate(); // last resort; the panel is going away
@@ -487,6 +497,7 @@ PanelWidget::~PanelWidget()
         }
     }
     if (m_sizeThread && m_sizeThread->isRunning()) {
+        m_dirSizeStop.storeRelaxed(1);
         m_sizeThread->quit();
         if (!m_sizeThread->wait(3000)) {
             m_sizeThread->terminate();
@@ -1426,13 +1437,21 @@ void PanelWidget::toggleHiddenFiles()
 
 void PanelWidget::computeDirSizes()
 {
+    // Real toggle: the second invocation hides the sizes column again.
+    if (m_showDirSizes) {
+        m_showDirSizes = false;
+        m_dirSizes.clear();
+        m_fileView->viewport()->update();
+        emit statusProgressFinished();
+        return;
+    }
+
     // If already running, just refresh the view to show current sizes
     if (m_sizeThread && m_sizeThread->isRunning()) {
         m_fileView->viewport()->update();
         return;
     }
 
-    // Toggle mode: Alt+Shift+Enter toggles showing dir sizes; always recompute
     m_showDirSizes = true;
 
     // Collect immediate subdirectories of the current directory
@@ -1468,6 +1487,8 @@ void PanelWidget::computeDirSizes()
     m_sizeThread = new QThread(this);
     DirSizeWorker *worker = new DirSizeWorker;
     worker->dirs = dirsToCompute;
+    m_dirSizeStop.storeRelaxed(0);
+    worker->stopFlag = &m_dirSizeStop;
     worker->moveToThread(m_sizeThread);
 
     connect(m_sizeThread, &QThread::started, worker, &DirSizeWorker::run);

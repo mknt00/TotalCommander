@@ -39,7 +39,8 @@ signals:
 private:
     bool copyDirRecursive(const QString &src, const QString &dst, int &done, int total);
     void askOverwrite(const QString &destPath);
-    QString copyChunked(const QString &srcPath, const QString &destPath);
+    QString copyChunked(const QString &srcPath, const QString &destPath, bool staged = false);
+    static bool isInsideDir(const QString &child, const QString &parent);
     void reportProgress(int done, int total, const QString &cur);
 
     Mode m_mode;

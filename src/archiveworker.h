@@ -36,7 +36,9 @@ signals:
 private:
     bool createZip();
     bool extractArchive();
-    void addDirectoryToZip(class QuaZip &zip, const QString &dirPath,
+    bool extractZip();
+    bool runExternalTool(const QString &cmd, const QStringList &args);
+    bool addDirectoryToZip(class QuaZip &zip, const QString &dirPath,
                            const QString &basePath);
 
     Mode m_mode;

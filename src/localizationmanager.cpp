@@ -99,7 +99,8 @@ QString LocalizationManager::translate(const QString &sourceText) const
 
 QString LocalizationManager::getLanguageFile(const QString &languageCode) const
 {
-    // This would normally look for translation files in the resources
-    // For now, we'll just return a basic filename
-    return QString("totalcommander_%1").arg(languageCode);
+    // qt6_add_translations embeds the .qm files under the /i18n resource
+    // prefix (see build/.rcc/TotalCommander_translations.qrc), so the bare
+    // filename used to make QTranslator::load() always fail.
+    return QStringLiteral(":/i18n/totalcommander_%1").arg(languageCode);
 }

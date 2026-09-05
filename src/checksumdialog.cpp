@@ -69,7 +69,10 @@ ChecksumDialog::~ChecksumDialog()
     if (m_thread && m_thread->isRunning()) {
         if (m_worker) m_worker->stop = true;
         m_thread->quit();
-        m_thread->wait(3000);
+        if (!m_thread->wait(3000)) {
+            m_thread->terminate();
+            m_thread->wait();
+        }
     }
 }
 
