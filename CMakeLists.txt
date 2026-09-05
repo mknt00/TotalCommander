@@ -27,9 +27,6 @@ qt6_add_executable(TotalCommander
     src/main.cpp
     src/mainwindow.cpp
     src/panelwidget.cpp
-    src/filesystemmanager.cpp
-    src/networkmanager.cpp
-    src/pluginmanager.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
     src/settingsdialog.cpp
@@ -91,9 +88,6 @@ qt6_add_translations(TotalCommander
         src/main.cpp
         src/mainwindow.cpp
         src/panelwidget.cpp
-        src/filesystemmanager.cpp
-        src/networkmanager.cpp
-        src/pluginmanager.cpp
         src/localizationmanager.cpp
         src/settingsmanager.cpp
         src/inputdialog.cpp
@@ -140,9 +134,6 @@ set(TC_APP_SOURCES
     src/main.cpp
     src/mainwindow.cpp
     src/panelwidget.cpp
-    src/filesystemmanager.cpp
-    src/networkmanager.cpp
-    src/pluginmanager.cpp
     src/localizationmanager.cpp
     src/settingsmanager.cpp
     src/settingsdialog.cpp

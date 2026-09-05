@@ -1,5 +1,4 @@
 #include "panelwidget.h"
-#include "filesystemmanager.h"
 #include "texteditorwindow.h"
 #include "fileoperationservice.h"
 #include "renamedialog.h"
@@ -448,7 +447,6 @@ public:
 
 PanelWidget::PanelWidget(QWidget *parent)
     : QWidget(parent)
-    , m_fileSystemManager(new FileSystemManager(this))
     , m_fileOpService(new FileOperationService(this))
     , m_showHiddenFiles(false)
     , m_showDirSizes(false)
@@ -943,7 +941,6 @@ void PanelWidget::openFile(const QString &path)
     }
 }
 
-void PanelWidget::onItemActivated(const QModelIndex &) {}
 void PanelWidget::onContextMenuRequested(const QPoint &point)
 {
     QModelIndex idx = m_fileView->indexAt(point);

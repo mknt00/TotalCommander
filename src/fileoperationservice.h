@@ -22,9 +22,6 @@ class FileOperationService : public QObject
 public:
     explicit FileOperationService(QObject *parent = nullptr);
 
-    // Rename a single file/dir
-    bool rename(const QString &oldPath, const QString &newPath, QWidget *parent = nullptr);
-
     // Create directory
     bool createDirectory(const QString &path, QWidget *parent = nullptr);
 
@@ -34,11 +31,6 @@ public:
     // Count total files in directories (for progress bar)
     static int countFiles(const QStringList &paths);
 
-    // Format size for display
-    static QString formatSize(qint64 bytes);
-
-signals:
-    void progressChanged(int current, int total, const QString &currentFile);
 };
 
 #endif // FILEOPERATIONSERVICE_H

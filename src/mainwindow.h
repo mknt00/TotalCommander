@@ -60,7 +60,6 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
-    void syncColumnWidth(int section, int oldSize, int newSize);
 
     QSplitter *m_splitter;
     class PanelTabWidget *m_leftPanel;

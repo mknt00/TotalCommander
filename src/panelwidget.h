@@ -29,7 +29,6 @@
 #include <QAtomicInt>
 #include "fileoperationservice.h"
 
-class FileSystemManager;
 class FileOperationService;
 class FileOpWorker;
 class ArchiveWorker;
@@ -95,7 +94,6 @@ protected:
 
 private slots:
     void onDirectoryChanged(const QString &path);
-    void onItemActivated(const QModelIndex &index);
     void onItemDoubleClicked(const QModelIndex &index);
     void onContextMenuRequested(const QPoint &point);
     void deleteSelected();
@@ -139,9 +137,6 @@ private:
     QString getFileType(const QString &filePath);
     QString getFormattedFileSize(qint64 size);
     QString getFormattedDateTime(const QDateTime &dateTime);
-    void setupFilePreview();
-    void setupSorting();
-    void setupVisualIndicators();
     void addNavigationHistory(const QString &path);
     bool canNavigateBack();
     bool canNavigateForward();
@@ -174,7 +169,6 @@ private:
      QAction *m_trashAction;
      QAction *m_restoreAction;
      QVBoxLayout *m_layout;
-     FileSystemManager *m_fileSystemManager;
      FileOperationService *m_fileOpService;
      bool m_showHiddenFiles;
      static bool s_cutMode;

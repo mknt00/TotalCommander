@@ -28,6 +28,7 @@ void SystemInfoDialog::setupTabs()
 
 QPlainTextEdit* SystemInfoDialog::infoTab(const QString &title, const QString &command)
 {
+    Q_UNUSED(title);
     QWidget *tab = new QWidget;
     QVBoxLayout *layout = new QVBoxLayout(tab);
     QPlainTextEdit *edit = new QPlainTextEdit;

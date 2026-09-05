@@ -9,19 +9,6 @@ FileOperationService::FileOperationService(QObject *parent) : QObject(parent)
 {
 }
 
-QString FileOperationService::formatSize(qint64 bytes)
-{
-    if (bytes >= 1024LL * 1024 * 1024 * 1024)
-        return QString::number(bytes / (1024.0 * 1024 * 1024 * 1024), 'f', 2) + " TB";
-    if (bytes >= 1024 * 1024 * 1024)
-        return QString::number(bytes / (1024.0 * 1024 * 1024), 'f', 1) + " GB";
-    if (bytes >= 1024 * 1024)
-        return QString::number(bytes / (1024.0 * 1024), 'f', 1) + " MB";
-    if (bytes >= 1024)
-        return QString::number(bytes / 1024.0, 'f', 1) + " KB";
-    return QString::number(bytes) + " B";
-}
-
 int FileOperationService::countFiles(const QStringList &paths)
 {
     int total = 0;
@@ -37,12 +24,6 @@ int FileOperationService::countFiles(const QStringList &paths)
         }
     }
     return total;
-}
-
-bool FileOperationService::rename(const QString &oldPath, const QString &newPath, QWidget *parent)
-{
-    Q_UNUSED(parent);
-    return QFile::rename(oldPath, newPath);
 }
 
 bool FileOperationService::createDirectory(const QString &path, QWidget *parent)
