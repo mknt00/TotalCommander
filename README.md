@@ -10,7 +10,7 @@ Total Commander is a file manager application for Linux with a dual-panel interf
 - ZIP create/extract plus tar/7z/rar extraction (requires unrar/7z for those formats)
 - Built-in text editor, large-file viewer, diff, checksum, batch rename, and split/merge tools
 - Embedded terminal (vendored qtermwidget)
-- Localization support (English, partial Chinese)
+- Localization support (English and complete Chinese)
 - Customizable UI with themes and an enhanced command line bar showing both panel directories
 
 > Note: Network transfer (FTP/SFTP) and the plugin system are **not

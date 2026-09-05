@@ -2,97 +2,2586 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en">
 <context>
+    <name>ArchiveWorker</name>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="89"/>
+        <location filename="../../src/archiveworker.cpp" line="120"/>
+        <location filename="../../src/archiveworker.cpp" line="329"/>
+        <source>Failed to create ZIP file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="108"/>
+        <location filename="../../src/archiveworker.cpp" line="319"/>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="147"/>
+        <source>Extracting archive...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="175"/>
+        <source>Unsupported archive format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="188"/>
+        <source>The archive may be corrupted or not a valid ZIP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="210"/>
+        <source>Skipping unsafe archive entry: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="229"/>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="238"/>
+        <source>The archive may be corrupted (entry %1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="273"/>
+        <source>Could not start &quot;%1&quot;. Please make sure the tool is installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="286"/>
+        <source>Command &quot;%1&quot; crashed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="291"/>
+        <source>Command &quot;%1&quot; failed (exit code %2). The archive may be corrupted or the tool is not installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BatchRenameDialog</name>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="12"/>
+        <source>Batch Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="22"/>
+        <source>Mode:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="24"/>
+        <source>Find &amp;&amp; Replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="24"/>
+        <source>Add Prefix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="24"/>
+        <source>Add Suffix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="25"/>
+        <source>Number Sequence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="25"/>
+        <source>Change Extension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="25"/>
+        <source>Case Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="30"/>
+        <source>Find:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="33"/>
+        <source>Replace:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="39"/>
+        <source>Start #: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="47"/>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="48"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="55"/>
+        <source>Original</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="55"/>
+        <source>New Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="107"/>
+        <source>%1 files to rename.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="121"/>
+        <source>Multiple items would be named &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="130"/>
+        <source>&quot;%1&quot; already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="134"/>
+        <location filename="../../src/batchrenamedialog.cpp" line="152"/>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="135"/>
+        <source>Cannot apply:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="148"/>
+        <source>- %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="152"/>
+        <source>Renamed %1 files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="154"/>
+        <source>Operation incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/batchrenamedialog.cpp" line="155"/>
+        <source>Renamed %1 file(s); could not rename:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BookmarkManager</name>
+    <message>
+        <location filename="../../src/bookmarkmanager.cpp" line="9"/>
+        <source>Add Current Directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/bookmarkmanager.cpp" line="10"/>
+        <source>Remove Bookmark...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/bookmarkmanager.cpp" line="19"/>
+        <source>Remove Bookmark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/bookmarkmanager.cpp" line="20"/>
+        <source>Select bookmark:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChecksumDialog</name>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="62"/>
+        <source>File Checksums</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="84"/>
+        <source>Algorithm:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="88"/>
+        <source>Calculate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="94"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="94"/>
+        <source>Checksum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="94"/>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="99"/>
+        <source>Verify:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="101"/>
+        <source>Paste expected hash here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="103"/>
+        <source>Verify</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="128"/>
+        <source>Calculating checksums...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="128"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="146"/>
+        <source>Unreadable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="146"/>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="157"/>
+        <source>Calculated %1 checksums.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="172"/>
+        <source>MATCH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="174"/>
+        <source>Match found: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/checksumdialog.cpp" line="178"/>
+        <source>No match found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CreateDirDialog</name>
+    <message>
+        <location filename="../../src/createdirdialog.cpp" line="19"/>
+        <source>Create Directory</source>
+        <translation type="unfinished">Create Directory</translation>
+    </message>
+    <message>
+        <location filename="../../src/createdirdialog.cpp" line="30"/>
+        <source>Create new folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/createdirdialog.cpp" line="42"/>
+        <source>In folder:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/createdirdialog.cpp" line="47"/>
+        <source>Folder name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/createdirdialog.cpp" line="88"/>
+        <source>Will create: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DiffDialog</name>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="14"/>
+        <source>File Compare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="27"/>
+        <location filename="../../src/diffdialog.cpp" line="34"/>
+        <source>Browse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="28"/>
+        <source>Left:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="35"/>
+        <source>Right:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="55"/>
+        <source>Select Left File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="59"/>
+        <source>Select Right File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/diffdialog.cpp" line="99"/>
+        <source>%1 differences found in %2 lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExtractDialog</name>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="30"/>
+        <source>Extract Archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="40"/>
+        <source>Extract archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="53"/>
+        <source>Archive: %1
+Size: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="57"/>
+        <source>Destination folder:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="59"/>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="67"/>
+        <source>Extract into a subfolder named after the archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="69"/>
+        <source>Overwrite existing files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="104"/>
+        <source>Select destination folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/extractdialog.cpp" line="124"/>
+        <source>Files will be extracted to: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileOpWorker</name>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="56"/>
+        <source>Could not move to trash. Use Shift+Delete to remove permanently.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="67"/>
+        <location filename="../../src/fileopworker.cpp" line="329"/>
+        <source>The file may be in use or locked by another process.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="68"/>
+        <location filename="../../src/fileopworker.cpp" line="330"/>
+        <source>No write permission for this item.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="98"/>
+        <source>Cannot copy/move a folder into itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="133"/>
+        <location filename="../../src/fileopworker.cpp" line="151"/>
+        <source>Copied, but the original could not be removed (permission denied).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="206"/>
+        <source>Failed to create symbolic link.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="288"/>
+        <source>Cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="295"/>
+        <source>Failed to read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="324"/>
+        <source>Cannot replace folder %1 with a file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="328"/>
+        <source>Cannot replace %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileopworker.cpp" line="334"/>
+        <source>Cannot finalize copy to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileOperationService</name>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="35"/>
+        <location filename="../../src/fileoperationservice.cpp" line="46"/>
+        <source>A file or directory with this name already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="36"/>
+        <location filename="../../src/fileoperationservice.cpp" line="59"/>
+        <source>No write permission in this directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="37"/>
+        <source>Unknown error (permission denied or invalid name).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="38"/>
+        <source>Create Directory</source>
+        <translation type="unfinished">Create Directory</translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="38"/>
+        <source>Failed to create directory.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="45"/>
+        <location filename="../../src/fileoperationservice.cpp" line="61"/>
+        <source>New File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="58"/>
+        <source>Unknown error.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/fileoperationservice.cpp" line="62"/>
+        <source>Failed to create file.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileSearchDialog</name>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="17"/>
+        <source>File Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="45"/>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="47"/>
+        <source>*.txt, *.cpp, etc. (wildcards: * ?)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="49"/>
+        <source>Content:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="51"/>
+        <source>Text to find in files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="56"/>
+        <source>Start:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="59"/>
+        <source>Browse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="62"/>
+        <source>Select Directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="68"/>
+        <source>Regex</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="69"/>
+        <source>Case sensitive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="70"/>
+        <source>Search subdirs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="76"/>
+        <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="78"/>
+        <source>Any</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="78"/>
+        <source>&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="78"/>
+        <source>&lt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="78"/>
+        <source>=</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="91"/>
+        <location filename="../../src/filesearchdialog.cpp" line="130"/>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="92"/>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="101"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="101"/>
+        <source>Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="101"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="101"/>
+        <source>Modified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="109"/>
+        <source>Ready.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="117"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="118"/>
+        <source>Open containing folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="119"/>
+        <source>Copy path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="130"/>
+        <source>Enter a name or content pattern.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="137"/>
+        <source>Searching...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="182"/>
+        <source>Found %1 files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="190"/>
+        <source>Found %1 files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LargeFileViewer</name>
+    <message>
+        <location filename="../../src/largefileviewer.cpp" line="486"/>
+        <location filename="../../src/largefileviewer.cpp" line="496"/>
+        <source>Not found: &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/largefileviewer.cpp" line="493"/>
+        <source>Search wrapped to top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/largefileviewer.cpp" line="511"/>
+        <source>Found at line %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="117"/>
         <source>&amp;File</source>
         <translation>&amp;File</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="124"/>
         <source>E&amp;xit</source>
         <translation>E&amp;xit</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="118"/>
         <source>&amp;Edit</source>
         <translation>&amp;Edit</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="52"/>
+        <source>Total Commander</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="129"/>
         <source>&amp;Copy</source>
         <translation>&amp;Copy</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="133"/>
         <source>&amp;Cut</source>
         <translation>&amp;Cut</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="137"/>
         <source>&amp;Paste</source>
         <translation>&amp;Paste</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="119"/>
         <source>&amp;View</source>
         <translation>&amp;View</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="146"/>
         <source>&amp;Refresh</source>
         <translation>&amp;Refresh</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="120"/>
         <source>&amp;Tools</source>
         <translation>&amp;Tools</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="169"/>
         <source>&amp;Settings</source>
         <translation>&amp;Settings</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="121"/>
         <source>&amp;Help</source>
         <translation>&amp;Help</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="141"/>
+        <source>Select &amp;All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="154"/>
+        <source>Switch &amp;Panel	Tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="157"/>
+        <source>&amp;Dark Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="166"/>
+        <source>&amp;Empty Trash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="179"/>
+        <source>&amp;Search Files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="188"/>
+        <source>&amp;Sync Directories...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="197"/>
+        <source>&amp;Compare Files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="209"/>
+        <source>&amp;Checksum...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="213"/>
+        <source>Checksum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="213"/>
+        <location filename="../../src/mainwindow.cpp" line="229"/>
+        <source>No files selected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="223"/>
+        <source>&amp;Batch Rename...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="229"/>
+        <source>Batch Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="237"/>
+        <source>Split / &amp;Merge...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="246"/>
+        <source>&amp;Permissions...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="250"/>
+        <source>Permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="250"/>
+        <source>No file selected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="260"/>
+        <source>&amp;Process Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="268"/>
+        <source>System &amp;Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="275"/>
+        <source>&amp;Network Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="284"/>
+        <source>&amp;Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="288"/>
+        <source>Terminal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="302"/>
+        <source>&amp;Bookmarks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="307"/>
         <source>&amp;About</source>
         <translation>&amp;About</translation>
     </message>
     <message>
+        <location filename="../../src/mainwindow.cpp" line="309"/>
+        <source>About Total Commander</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="310"/>
+        <source>Total Commander for Linux
+Version 1.0.0
+
+A dual-panel file manager.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="330"/>
+        <source>Left panel command...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="331"/>
+        <source>Right panel command...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="396"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="407"/>
+        <location filename="../../src/mainwindow.cpp" line="435"/>
         <source>Total Commander ready</source>
         <translation>Total Commander ready</translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="748"/>
+        <location filename="../../src/mainwindow.cpp" line="784"/>
+        <source>Trash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="748"/>
+        <source>Trash is already empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="756"/>
+        <source>Empty Trash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="757"/>
+        <source>Permanently delete %1 file(s) and %2 folder(s) from trash?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="759"/>
+        <source>This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/mainwindow.cpp" line="784"/>
+        <source>Trash has been emptied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetworkAdminDialog</name>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="12"/>
+        <source>Network Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="29"/>
+        <source>Administrator Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="30"/>
+        <source>Enter your sudo password to enable full network diagnostics.
+(Leave empty to run without sudo — some features will be limited)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="53"/>
+        <source>Password Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="54"/>
+        <source>Incorrect password. Running without sudo — some features will be limited.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="81"/>
+        <location filename="../../src/networkadmindialog.cpp" line="91"/>
+        <source>Running: %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="88"/>
+        <location filename="../../src/networkadmindialog.cpp" line="98"/>
+        <source>Error:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="89"/>
+        <location filename="../../src/networkadmindialog.cpp" line="99"/>
+        <source>(no output)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="112"/>
+        <location filename="../../src/networkadmindialog.cpp" line="140"/>
+        <location filename="../../src/networkadmindialog.cpp" line="157"/>
+        <location filename="../../src/networkadmindialog.cpp" line="200"/>
+        <source>Refresh</source>
+        <translation type="unfinished">Refresh</translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="131"/>
+        <source>Interfaces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="148"/>
+        <source>Listening Ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="165"/>
+        <source>Connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="175"/>
+        <source>UFW Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="176"/>
+        <source>iptables Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="177"/>
+        <source>nftables Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="178"/>
+        <source>Recent Firewall Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="191"/>
+        <source>Firewall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="219"/>
+        <source>Routing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="229"/>
+        <source>Resolver Config</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="230"/>
+        <location filename="../../src/networkadmindialog.cpp" line="262"/>
+        <source>Host:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="233"/>
+        <location filename="../../src/networkadmindialog.cpp" line="273"/>
+        <source>DNS Lookup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="246"/>
+        <source>DNS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="249"/>
+        <source>Diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="271"/>
+        <source>Ping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="272"/>
+        <source>Traceroute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="274"/>
+        <source>Port Scan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="275"/>
+        <source>WHOIS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="319"/>
+        <source>Pinging %1...
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="328"/>
+        <source>Tracing route to %1 (may take a while)...
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="338"/>
+        <source>(no output — check if mtr or traceroute is installed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="343"/>
+        <source>Looking up %1...
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="348"/>
+        <source>(no result)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="353"/>
+        <source>Scanning common ports on %1...
+</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>PanelWidget</name>
     <message>
+        <location filename="../../src/panelwidget.cpp" line="451"/>
+        <location filename="../../src/panelwidget.cpp" line="520"/>
         <source>Copy</source>
         <translation>Copy</translation>
     </message>
     <message>
         <source>Move</source>
-        <translation>Move</translation>
+        <translation type="vanished">Move</translation>
     </message>
     <message>
+        <location filename="../../src/panelwidget.cpp" line="221"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="222"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="223"/>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="224"/>
+        <source>Date Modified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="341"/>
+        <source>Save ZIP File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="341"/>
+        <source>ZIP Files (*.zip)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="372"/>
+        <source>Invalid File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="372"/>
+        <source>Selected file is not a supported archive format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="434"/>
+        <location filename="../../src/panelwidget.cpp" line="437"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="435"/>
+        <source>Restored %1 file(s), %2 failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="438"/>
+        <source>%1 file(s) restored to original location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="444"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="445"/>
+        <source>Open With...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="446"/>
+        <source>Open in Editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="452"/>
+        <location filename="../../src/panelwidget.cpp" line="522"/>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="453"/>
+        <location filename="../../src/panelwidget.cpp" line="524"/>
+        <source>Paste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="454"/>
+        <location filename="../../src/panelwidget.cpp" line="526"/>
         <source>Delete</source>
         <translation>Delete</translation>
     </message>
     <message>
+        <location filename="../../src/panelwidget.cpp" line="455"/>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="457"/>
+        <source>Compress to ZIP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="458"/>
+        <source>Extract</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="459"/>
+        <source>Restore to Original Location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="462"/>
         <source>New Directory</source>
         <translation>New Directory</translation>
     </message>
     <message>
+        <location filename="../../src/panelwidget.cpp" line="463"/>
+        <location filename="../../src/panelwidget.cpp" line="847"/>
+        <source>New File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="465"/>
+        <source>Toggle Hidden Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="466"/>
+        <location filename="../../src/panelwidget.cpp" line="528"/>
         <source>Refresh</source>
         <translation>Refresh</translation>
     </message>
     <message>
+        <location filename="../../src/panelwidget.cpp" line="500"/>
+        <source>Panel Toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="510"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="514"/>
+        <source>Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="531"/>
+        <source>Trash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="655"/>
+        <source>Choose program</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="771"/>
+        <source>Are you sure you want to permanently delete &quot;%1&quot;?
+This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="774"/>
+        <source>Are you sure you want to move &quot;%1&quot; to trash?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="777"/>
+        <source>
+
+This will permanently delete this folder and all its contents.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="778"/>
+        <source>
+
+This will move this folder and all its contents to trash.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="781"/>
+        <source>Are you sure you want to permanently delete %1 item(s)?
+This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="784"/>
+        <source>Are you sure you want to move %1 item(s) to trash?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="785"/>
+        <source>
+%1 folder(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="786"/>
+        <source>
+%1 file(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="790"/>
+        <source>Permanent Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="790"/>
+        <location filename="../../src/panelwidget.cpp" line="796"/>
+        <source>Move to Trash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="795"/>
+        <source>Delete Permanently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="819"/>
+        <source>The name may already be in use or you lack permission.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="820"/>
+        <location filename="../../src/panelwidget.cpp" line="967"/>
+        <location filename="../../src/panelwidget.cpp" line="1014"/>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="821"/>
+        <source>Failed to rename &quot;%1&quot;.
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="847"/>
+        <source>File name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="861"/>
+        <location filename="../../src/panelwidget.cpp" line="941"/>
+        <location filename="../../src/panelwidget.cpp" line="988"/>
+        <source>Busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="862"/>
+        <location filename="../../src/panelwidget.cpp" line="942"/>
+        <location filename="../../src/panelwidget.cpp" line="989"/>
+        <source>Another operation is already running. Please wait.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="866"/>
+        <source>Copying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="867"/>
+        <source>Moving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="868"/>
+        <source>Deleting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="880"/>
+        <source>%1: %2 (%3/%4)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="897"/>
+        <source>%1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="907"/>
+        <source>Overwrite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="908"/>
+        <source>&quot;%1&quot; already exists. Overwrite?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="930"/>
+        <source>- %1: %2
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="931"/>
+        <source>Operation incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../src/panelwidget.cpp" line="932"/>
+        <source>%n item(s) could not be processed:
+</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="955"/>
+        <source>Creating ZIP: %1 (%2/%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="963"/>
+        <location filename="../../src/panelwidget.cpp" line="1010"/>
+        <source>Cancelled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="963"/>
+        <source>ZIP creation cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="965"/>
+        <location filename="../../src/panelwidget.cpp" line="1012"/>
+        <source>Success</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="965"/>
+        <source>ZIP file created successfully!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="968"/>
+        <source>Failed to create ZIP file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="980"/>
+        <source>Creating ZIP archive...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1010"/>
+        <source>Extraction cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1012"/>
+        <source>Archive extracted successfully!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1015"/>
+        <source>Failed to extract archive.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1027"/>
+        <source>Extracting archive...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1188"/>
+        <source>Calculating directory sizes... (%1/%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1206"/>
+        <source>Calculating directory sizes...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1332"/>
+        <source>Directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1333"/>
+        <source>Image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1334"/>
+        <source>PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1335"/>
+        <source>Document</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1336"/>
+        <source>Archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1337"/>
+        <source>Executable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1338"/>
+        <source>Audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1339"/>
+        <source>Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1340"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="1341"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Create Directory</source>
-        <translation>Create Directory</translation>
+        <translation type="vanished">Create Directory</translation>
     </message>
     <message>
         <source>Directory name:</source>
-        <translation>Directory name:</translation>
+        <translation type="vanished">Directory name:</translation>
     </message>
     <message>
         <source>Directory created successfully</source>
-        <translation>Directory created successfully</translation>
+        <translation type="vanished">Directory created successfully</translation>
     </message>
     <message>
         <source>Failed to create directory</source>
-        <translation>Failed to create directory</translation>
+        <translation type="vanished">Failed to create directory</translation>
+    </message>
+</context>
+<context>
+    <name>PermissionDialog</name>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="10"/>
+        <location filename="../../src/permissiondialog.cpp" line="133"/>
+        <location filename="../../src/permissiondialog.cpp" line="141"/>
+        <source>Permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="21"/>
+        <source>File:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="30"/>
+        <source>Read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="31"/>
+        <source>Write</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="32"/>
+        <source>Execute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="34"/>
+        <location filename="../../src/permissiondialog.cpp" line="61"/>
+        <source>Owner:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="38"/>
+        <location filename="../../src/permissiondialog.cpp" line="64"/>
+        <source>Group:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="42"/>
+        <source>Other:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="46"/>
+        <source>Special:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="47"/>
+        <source>SetUID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="47"/>
+        <source>SetGID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="47"/>
+        <source>Sticky</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="53"/>
+        <source>Octal:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="70"/>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="133"/>
+        <source>Permissions applied.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="138"/>
+        <source>
+- chmod failed (permission denied? Run with sudo or check ownership).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="140"/>
+        <source>
+- chown failed (only root can change ownership).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/permissiondialog.cpp" line="141"/>
+        <source>Failed to apply permissions:%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProcessDialog</name>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="107"/>
+        <source>Process Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="132"/>
+        <source>Search:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="134"/>
+        <source>Filter processes...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="136"/>
+        <source>Refresh</source>
+        <translation type="unfinished">Refresh</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="138"/>
+        <location filename="../../src/processdialog.cpp" line="153"/>
+        <location filename="../../src/processdialog.cpp" line="415"/>
+        <source>Kill Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>PID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>CPU%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>MEM%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>Command</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>Ports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="143"/>
+        <source>Full Command</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="151"/>
+        <source>Process Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="231"/>
+        <source>%1 processes running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="341"/>
+        <source>&lt;h3&gt;Process Details (PID: %1)&lt;/h3&gt;&lt;table cellpadding=&apos;4&apos;&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;User:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;CPU Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Memory Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%4&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Resident Memory:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%5&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Uptime:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%6&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Listening Ports:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Full Command:&lt;/b&gt;&lt;/td&gt;&lt;td style=&apos;max-width:400px; word-wrap:break-word;&apos;&gt;%8&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="355"/>
+        <source>Process %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="366"/>
+        <source>Sudo Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="367"/>
+        <source>Enter your sudo password to kill process %1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="386"/>
+        <source>Permission Denied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="387"/>
+        <source>Failed to kill process %1. Try with sudo?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="393"/>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="394"/>
+        <source>Failed to kill process %1 with sudo. Wrong password?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="416"/>
+        <source>Kill process %1 (%2)?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProgressDialog</name>
+    <message>
+        <location filename="../../src/progressdialog.cpp" line="20"/>
+        <source>Progress</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="26"/>
+        <source>Failed to read source data: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/archiveworker.cpp" line="28"/>
+        <source>Failed to write destination data: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filelistmodels.cpp" line="244"/>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filelistmodels.cpp" line="246"/>
+        <source>Attributes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filelistmodels.cpp" line="286"/>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/filelistmodels.cpp" line="288"/>
+        <source>file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="61"/>
+        <source>Running: %1
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="72"/>
+        <source>Error:
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/networkadmindialog.cpp" line="73"/>
+        <source>(no output)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RenameDialog</name>
+    <message>
+        <location filename="../../src/renamedialog.cpp" line="21"/>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/renamedialog.cpp" line="32"/>
+        <source>Rename item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/renamedialog.cpp" line="45"/>
+        <source>Current location:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/renamedialog.cpp" line="51"/>
+        <source>New name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/renamedialog.cpp" line="95"/>
+        <source>New location: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="20"/>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="52"/>
+        <source>Menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="57"/>
+        <location filename="../../src/settingsdialog.cpp" line="68"/>
+        <location filename="../../src/settingsdialog.cpp" line="79"/>
+        <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="58"/>
+        <location filename="../../src/settingsdialog.cpp" line="69"/>
+        <location filename="../../src/settingsdialog.cpp" line="80"/>
+        <location filename="../../src/settingsdialog.cpp" line="102"/>
+        <source>Font size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="63"/>
+        <source>Toolbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="74"/>
+        <source>File List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="85"/>
+        <source>Monospace (Terminal / Diff / Editor)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="89"/>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="92"/>
+        <source>Font:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="94"/>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="108"/>
+        <source>Preview:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="118"/>
+        <source>Fonts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="126"/>
+        <source>Click a color button to change the text color for each file type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="161"/>
+        <source>Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="170"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="179"/>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="181"/>
+        <source>Show hidden files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="186"/>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="277"/>
+        <source>Select Monospace Font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="309"/>
+        <source>Total Commander 0O il1 | 中文等宽 2:1 对齐 {}[]()&lt;&gt;=+-</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/settingsdialog.cpp" line="321"/>
+        <source>Choose color for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplitMergeDialog</name>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="150"/>
+        <source>Split / Merge Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="171"/>
+        <source>Ready to split/merge: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="179"/>
+        <source>Input:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="182"/>
+        <location filename="../../src/splitmergedialog.cpp" line="190"/>
+        <source>Browse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="187"/>
+        <source>Output:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="195"/>
+        <source>Chunk size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="206"/>
+        <location filename="../../src/splitmergedialog.cpp" line="273"/>
+        <source>Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="207"/>
+        <source>Merge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="216"/>
+        <source>Select a file to split or merge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="227"/>
+        <source>Select File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="233"/>
+        <source>Output File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="242"/>
+        <source>Busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="242"/>
+        <source>An operation is already running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="272"/>
+        <source>Cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="277"/>
+        <source>Split into %1 parts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="278"/>
+        <source>File split into %1 parts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="280"/>
+        <source>Merged %1 parts (%2 bytes).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="282"/>
+        <source>Merged %1 parts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="284"/>
+        <location filename="../../src/splitmergedialog.cpp" line="285"/>
+        <source>Operation failed (check paths and permissions).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SplitMergeWorker</name>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="27"/>
+        <source>Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/splitmergedialog.cpp" line="29"/>
+        <source>Merge</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SyncDialog</name>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="91"/>
+        <source>Directory Synchronization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="119"/>
+        <source>Left:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="122"/>
+        <source>Right:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="125"/>
+        <location filename="../../src/syncdialog.cpp" line="126"/>
+        <source>Browse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="132"/>
+        <source>Copy only newer files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="133"/>
+        <source>Compare by content</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="137"/>
+        <source>Compare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="143"/>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="143"/>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="143"/>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="143"/>
+        <source>Action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="148"/>
+        <source>&lt;&lt; Sync Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="149"/>
+        <source>Sync Right &gt;&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="150"/>
+        <source>Synchronize Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="157"/>
+        <source>Click Compare to start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="165"/>
+        <source>Left Directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="169"/>
+        <source>Right Directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="197"/>
+        <location filename="../../src/syncdialog.cpp" line="202"/>
+        <location filename="../../src/syncdialog.cpp" line="208"/>
+        <location filename="../../src/syncdialog.cpp" line="209"/>
+        <source>Dir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="198"/>
+        <source>&gt;&gt; Copy Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="203"/>
+        <source>&lt;&lt; Copy Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="212"/>
+        <source>&gt;&gt; Newer on Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="215"/>
+        <source>&lt;&lt; Newer on Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="218"/>
+        <source>Different size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="222"/>
+        <source>Different content</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="231"/>
+        <source>%1 differences found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="272"/>
+        <location filename="../../src/syncdialog.cpp" line="276"/>
+        <location filename="../../src/syncdialog.cpp" line="302"/>
+        <location filename="../../src/syncdialog.cpp" line="305"/>
+        <source>Sync</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="272"/>
+        <source>Nothing to synchronize.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="276"/>
+        <source>A sync operation is already running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="280"/>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="294"/>
+        <source>Copying: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="303"/>
+        <source>Copied %1, failed %2 (check permissions).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="306"/>
+        <source>Copied %1 files successfully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="321"/>
+        <source>Synchronizing to left...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="328"/>
+        <source>Synchronizing to right...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/syncdialog.cpp" line="336"/>
+        <source>Synchronizing both sides...</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SystemInfoDialog</name>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="7"/>
+        <source>System Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="19"/>
+        <source>OS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="20"/>
+        <source>CPU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="21"/>
+        <source>Memory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="22"/>
+        <source>Disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="23"/>
+        <source>GPU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="24"/>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="25"/>
+        <source>Uptime</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/systeminfodialog.cpp" line="26"/>
+        <source>Load</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TerminalWidget</name>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="50"/>
+        <source>Copy	Ctrl+Shift+C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="51"/>
+        <source>Paste	Ctrl+Shift+V</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="53"/>
+        <source>Select All	Ctrl+Shift+A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="54"/>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="56"/>
+        <source>Open in File Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/terminalwidget.cpp" line="57"/>
+        <source>Open New Terminal Here</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TextEditorWindow</name>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="69"/>
+        <source>Unsaved Changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="70"/>
+        <source>The document has been modified. Save changes?
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="138"/>
+        <source>&amp;File</source>
+        <translation type="unfinished">&amp;File</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="140"/>
+        <source>&amp;Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="145"/>
+        <source>Save &amp;As...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="151"/>
+        <source>&amp;Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="156"/>
+        <source>&amp;Edit</source>
+        <translation type="unfinished">&amp;Edit</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="158"/>
+        <source>&amp;Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="162"/>
+        <source>&amp;Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="168"/>
+        <source>Select &amp;All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="173"/>
+        <source>&amp;View</source>
+        <translation type="unfinished">&amp;View</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="176"/>
+        <source>Toggle &amp;Raw/Rendered View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="182"/>
+        <source>&amp;Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="184"/>
+        <source>&amp;Find...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="188"/>
+        <source>&amp;Go to Line...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="297"/>
+        <source>Large File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="298"/>
+        <source>This file is %1 MB. Opening it may use a lot of memory.
+Do you want to continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="303"/>
+        <source>(File load cancelled by user.)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="310"/>
+        <source>Error: Cannot open file.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="323"/>
+        <source>Binary file — read-only hex view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="334"/>
+        <source>Hex | %1 lines | %2 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="344"/>
+        <source>Large file — read-only view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="362"/>
+        <source>Line: 1 | %1 lines | %2 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="367"/>
+        <source>Text file — editable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="391"/>
+        <source>Text file (Latin-1) — editable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="411"/>
+        <source>Line: %1, Col: %2 | %3 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="415"/>
+        <source>Line: 1 | %1 bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="448"/>
+        <location filename="../../src/texteditorwindow.cpp" line="451"/>
+        <source>Toggle &amp;Raw/Rendered View (Ctrl+R)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="462"/>
+        <source>Save Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="463"/>
+        <source>Cannot write to file:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="472"/>
+        <source>Saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="480"/>
+        <source>Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="499"/>
+        <source>Find</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="499"/>
+        <source>Find:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="510"/>
+        <source>Find...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="533"/>
+        <source>Not found: &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="558"/>
+        <source>Go to Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="558"/>
+        <source>Line number:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="578"/>
+        <source>Line: %1, Col: %2 | %3 lines | %4 bytes</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

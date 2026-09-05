@@ -98,7 +98,7 @@ CI (GitHub Actions) builds the project and runs ctest on every push.
 
 The application supports multiple languages through Qt's translation system:
 - English (default)
-- Chinese (partial — see `resources/translations/totalcommander_zh.ts`)
+- Chinese (full coverage of all 482 user-facing strings)
 
 Translations are managed through `.ts` files in `resources/translations/`;
 `qt6_add_translations` embeds the compiled `.qm` files under `:/i18n/`.

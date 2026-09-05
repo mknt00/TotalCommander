@@ -90,8 +90,30 @@ qt6_add_translations(TotalCommander
         src/main.cpp
         src/mainwindow.cpp
         src/panelwidget.cpp
+        src/filelistmodels.cpp
+        src/dirsizeworker.cpp
         src/localizationmanager.cpp
         src/settingsmanager.cpp
+        src/settingsdialog.cpp
+        src/texteditorwindow.cpp
+        src/largefileviewer.cpp
+        src/markdownrenderer.cpp
+        src/networkadmindialog.cpp
+        src/filesearchdialog.cpp
+        src/syncdialog.cpp
+        src/batchrenamedialog.cpp
+        src/diffdialog.cpp
+        src/checksumdialog.cpp
+        src/processdialog.cpp
+        src/terminalwidget.cpp
+        src/splitmergedialog.cpp
+        src/permissiondialog.cpp
+        src/systeminfodialog.cpp
+        src/bookmarkmanager.cpp
+        src/thememanager.cpp
+        src/fontmanager.cpp
+        src/fileoperationservice.cpp
+        src/paneltabwidget.cpp
         src/inputdialog.cpp
         src/renamedialog.cpp
         src/createdirdialog.cpp
