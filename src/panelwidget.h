@@ -114,14 +114,13 @@ private:
     void setupContextMenu();
     void setupToolBar();
     void setupColumnHeaders();
-    void updatePathEdit();
     QString getFileType(const QString &filePath);
-    QString getFormattedFileSize(qint64 size);
-    QString getFormattedDateTime(const QDateTime &dateTime);
     void addNavigationHistory(const QString &path);
     bool canNavigateBack();
     bool canNavigateForward();
     void updateNavButtonState();
+    void showDirectory(const QString &path);
+    void goToParent();
     QModelIndex mapToSource(const QModelIndex &proxyIndex) const;
     void openFile(const QString &path);
 

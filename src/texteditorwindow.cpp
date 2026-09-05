@@ -516,6 +516,7 @@ void TextEditorWindow::findText()
         if (layout)
             layout->addWidget(m_findBar);
 
+        // Esc closes the find bar and returns focus to the editor
         connect(m_findBar, &QLineEdit::returnPressed, this, [this]() {
             QString text = m_findBar->text();
             if (text.isEmpty()) return;
@@ -532,6 +533,36 @@ void TextEditorWindow::findText()
             if (!found)
                 statusBar()->showMessage(tr("Not found: \"%1\"").arg(text), 3000);
         });
+
+        // F3 / Shift+F3 / Ctrl+F inside the find bar: next / previous / again
+        m_findNextAction = new QAction(m_findBar);
+        m_findNextAction->setShortcut(QKeySequence(Qt::Key_F3));
+        m_findNextAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+        connect(m_findNextAction, &QAction::triggered, this, [this]() {
+            QString text = m_findBar->text();
+            if (!text.isEmpty() && !m_textEdit->find(text))
+                statusBar()->showMessage(tr("Not found: \"%1\"").arg(text), 3000);
+        });
+        m_findBar->addAction(m_findNextAction);
+
+        m_findPrevAction = new QAction(m_findBar);
+        m_findPrevAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_F3));
+        m_findPrevAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+        connect(m_findPrevAction, &QAction::triggered, this, [this]() {
+            QString text = m_findBar->text();
+            if (!text.isEmpty() && !m_textEdit->find(text, QTextDocument::FindBackward))
+                statusBar()->showMessage(tr("Not found: \"%1\"").arg(text), 3000);
+        });
+        m_findBar->addAction(m_findPrevAction);
+
+        m_findEscAction = new QAction(m_findBar);
+        m_findEscAction->setShortcut(QKeySequence(Qt::Key_Escape));
+        m_findEscAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+        connect(m_findEscAction, &QAction::triggered, this, [this]() {
+            m_findBar->hide();
+            m_textEdit->setFocus();
+        });
+        m_findBar->addAction(m_findEscAction);
 
         connect(m_findBar, &QLineEdit::textChanged, this, [this]() {
             QString text = m_findBar->text();

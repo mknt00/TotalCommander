@@ -536,148 +536,153 @@ Size: %2</source>
         <translation>文件搜索</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="45" />
+        <location filename="../../src/filesearchdialog.cpp" line="47" />
         <source>Name:</source>
         <translation>名称：</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="47" />
+        <location filename="../../src/filesearchdialog.cpp" line="49" />
         <source>*.txt, *.cpp, etc. (wildcards: * ?)</source>
         <translation>*.txt、*.cpp 等（通配符：* ?）</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="49" />
+        <location filename="../../src/filesearchdialog.cpp" line="51" />
         <source>Content:</source>
         <translation>内容：</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="51" />
+        <location filename="../../src/filesearchdialog.cpp" line="53" />
         <source>Text to find in files</source>
         <translation>要在文件中查找的文本</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="56" />
+        <location filename="../../src/filesearchdialog.cpp" line="58" />
         <source>Start:</source>
         <translation>起始位置：</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="59" />
+        <location filename="../../src/filesearchdialog.cpp" line="61" />
         <source>Browse</source>
         <translation>浏览</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="62" />
+        <location filename="../../src/filesearchdialog.cpp" line="64" />
         <source>Select Directory</source>
         <translation>选择目录</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="68" />
+        <location filename="../../src/filesearchdialog.cpp" line="70" />
         <source>Regex</source>
         <translation>正则表达式</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="69" />
+        <location filename="../../src/filesearchdialog.cpp" line="71" />
         <source>Case sensitive</source>
         <translation>区分大小写</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="70" />
+        <location filename="../../src/filesearchdialog.cpp" line="72" />
         <source>Search subdirs</source>
         <translation>搜索子目录</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="76" />
+        <location filename="../../src/filesearchdialog.cpp" line="78" />
         <source>Size:</source>
         <translation>大小：</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="78" />
+        <location filename="../../src/filesearchdialog.cpp" line="80" />
         <source>Any</source>
         <translation>不限</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="78" />
+        <location filename="../../src/filesearchdialog.cpp" line="80" />
         <source>&gt;</source>
         <translation>&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="78" />
+        <location filename="../../src/filesearchdialog.cpp" line="80" />
         <source>&lt;</source>
         <translation>&lt;</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="78" />
+        <location filename="../../src/filesearchdialog.cpp" line="80" />
         <source>=</source>
         <translation>=</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="91" />
-        <location filename="../../src/filesearchdialog.cpp" line="130" />
+        <location filename="../../src/filesearchdialog.cpp" line="93" />
+        <location filename="../../src/filesearchdialog.cpp" line="132" />
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="92" />
+        <location filename="../../src/filesearchdialog.cpp" line="94" />
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="101" />
+        <location filename="../../src/filesearchdialog.cpp" line="103" />
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="101" />
+        <location filename="../../src/filesearchdialog.cpp" line="103" />
         <source>Path</source>
         <translation>路径</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="101" />
+        <location filename="../../src/filesearchdialog.cpp" line="103" />
         <source>Size</source>
         <translation>大小</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="101" />
+        <location filename="../../src/filesearchdialog.cpp" line="103" />
         <source>Modified</source>
         <translation>修改时间</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="109" />
+        <location filename="../../src/filesearchdialog.cpp" line="111" />
         <source>Ready.</source>
         <translation>就绪。</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="117" />
+        <location filename="../../src/filesearchdialog.cpp" line="119" />
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="118" />
+        <location filename="../../src/filesearchdialog.cpp" line="120" />
         <source>Open containing folder</source>
         <translation>打开所在文件夹</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="119" />
+        <location filename="../../src/filesearchdialog.cpp" line="121" />
         <source>Copy path</source>
         <translation>复制路径</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="130" />
+        <location filename="../../src/filesearchdialog.cpp" line="132" />
         <source>Enter a name or content pattern.</source>
         <translation>请输入名称或内容匹配模式。</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="137" />
+        <location filename="../../src/filesearchdialog.cpp" line="139" />
         <source>Searching...</source>
         <translation>正在搜索...</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="182" />
+        <location filename="../../src/filesearchdialog.cpp" line="179" />
+        <source>Result limit (%1) reached — refine the search.</source>
+        <translation>已达结果上限（%1）——请细化搜索条件。</translation>
+    </message>
+    <message>
+        <location filename="../../src/filesearchdialog.cpp" line="194" />
         <source>Found %1 files...</source>
         <translation>已找到 %1 个文件...</translation>
     </message>
     <message>
-        <location filename="../../src/filesearchdialog.cpp" line="190" />
+        <location filename="../../src/filesearchdialog.cpp" line="202" />
         <source>Found %1 files.</source>
         <translation>共找到 %1 个文件。</translation>
     </message>
@@ -1266,7 +1271,7 @@ A dual-panel file manager.</source>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="463" />
-        <location filename="../../src/panelwidget.cpp" line="847" />
+        <location filename="../../src/panelwidget.cpp" line="842" />
         <source>New File</source>
         <translation>新建文件</translation>
     </message>
@@ -1302,24 +1307,24 @@ A dual-panel file manager.</source>
         <translation>回收站</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="655" />
+        <location filename="../../src/panelwidget.cpp" line="650" />
         <source>Choose program</source>
         <translation>选择程序</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="771" />
+        <location filename="../../src/panelwidget.cpp" line="766" />
         <source>Are you sure you want to permanently delete "%1"?
 This cannot be undone.</source>
         <translation>确定要永久删除“%1”吗？
 此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="774" />
+        <location filename="../../src/panelwidget.cpp" line="769" />
         <source>Are you sure you want to move "%1" to trash?</source>
         <translation>确定要将“%1”移入回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="777" />
+        <location filename="../../src/panelwidget.cpp" line="772" />
         <source>
 
 This will permanently delete this folder and all its contents.</source>
@@ -1328,7 +1333,7 @@ This will permanently delete this folder and all its contents.</source>
 将永久删除该文件夹及其全部内容。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="778" />
+        <location filename="../../src/panelwidget.cpp" line="773" />
         <source>
 
 This will move this folder and all its contents to trash.</source>
@@ -1337,255 +1342,257 @@ This will move this folder and all its contents to trash.</source>
 将把该文件夹及其全部内容移入回收站。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="781" />
+        <location filename="../../src/panelwidget.cpp" line="776" />
         <source>Are you sure you want to permanently delete %1 item(s)?
 This cannot be undone.</source>
         <translation>确定要永久删除 %1 个项目吗？
 此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="784" />
+        <location filename="../../src/panelwidget.cpp" line="779" />
         <source>Are you sure you want to move %1 item(s) to trash?</source>
         <translation>确定要将 %1 个项目移入回收站吗？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="785" />
+        <location filename="../../src/panelwidget.cpp" line="780" />
         <source>
 %1 folder(s)</source>
         <translation>
 %1 个文件夹</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="786" />
+        <location filename="../../src/panelwidget.cpp" line="781" />
         <source>
 %1 file(s)</source>
         <translation>
 %1 个文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="790" />
+        <location filename="../../src/panelwidget.cpp" line="785" />
         <source>Permanent Delete</source>
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="790" />
-        <location filename="../../src/panelwidget.cpp" line="796" />
+        <location filename="../../src/panelwidget.cpp" line="785" />
+        <location filename="../../src/panelwidget.cpp" line="791" />
         <source>Move to Trash</source>
         <translation>移入回收站</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="795" />
+        <location filename="../../src/panelwidget.cpp" line="790" />
         <source>Delete Permanently</source>
         <translation>永久删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="819" />
+        <location filename="../../src/panelwidget.cpp" line="814" />
         <source>The name may already be in use or you lack permission.</source>
         <translation>该名称可能已被使用，或您没有相应权限。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="820" />
-        <location filename="../../src/panelwidget.cpp" line="967" />
-        <location filename="../../src/panelwidget.cpp" line="1014" />
+        <location filename="../../src/panelwidget.cpp" line="815" />
+        <location filename="../../src/panelwidget.cpp" line="962" />
+        <location filename="../../src/panelwidget.cpp" line="1009" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="821" />
+        <location filename="../../src/panelwidget.cpp" line="816" />
         <source>Failed to rename "%1".
 %2</source>
         <translation>重命名“%1”失败。
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="847" />
+        <location filename="../../src/panelwidget.cpp" line="842" />
         <source>File name:</source>
         <translation>文件名：</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="861" />
-        <location filename="../../src/panelwidget.cpp" line="941" />
-        <location filename="../../src/panelwidget.cpp" line="988" />
+        <location filename="../../src/panelwidget.cpp" line="856" />
+        <location filename="../../src/panelwidget.cpp" line="936" />
+        <location filename="../../src/panelwidget.cpp" line="983" />
         <source>Busy</source>
         <translation>忙</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="862" />
-        <location filename="../../src/panelwidget.cpp" line="942" />
-        <location filename="../../src/panelwidget.cpp" line="989" />
+        <location filename="../../src/panelwidget.cpp" line="857" />
+        <location filename="../../src/panelwidget.cpp" line="937" />
+        <location filename="../../src/panelwidget.cpp" line="984" />
         <source>Another operation is already running. Please wait.</source>
         <translation>已有操作正在进行，请稍候。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="866" />
+        <location filename="../../src/panelwidget.cpp" line="861" />
         <source>Copying</source>
         <translation>正在复制</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="867" />
+        <location filename="../../src/panelwidget.cpp" line="862" />
         <source>Moving</source>
         <translation>正在移动</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="868" />
+        <location filename="../../src/panelwidget.cpp" line="863" />
         <source>Deleting</source>
         <translation>正在删除</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="880" />
+        <location filename="../../src/panelwidget.cpp" line="875" />
         <source>%1: %2 (%3/%4)</source>
         <translation>%1：%2（%3/%4）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="897" />
+        <location filename="../../src/panelwidget.cpp" line="892" />
         <source>%1...</source>
         <translation>%1...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="907" />
+        <location filename="../../src/panelwidget.cpp" line="902" />
         <source>Overwrite</source>
         <translation>覆盖</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="908" />
+        <location filename="../../src/panelwidget.cpp" line="903" />
         <source>"%1" already exists. Overwrite?</source>
         <translation>“%1”已存在。是否覆盖？</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="930" />
+        <location filename="../../src/panelwidget.cpp" line="925" />
         <source>- %1: %2
 </source>
         <translation>- %1：%2
 </translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="931" />
+        <location filename="../../src/panelwidget.cpp" line="926" />
         <source>Operation incomplete</source>
         <translation>操作未完成</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/panelwidget.cpp" line="932" />
+        <location filename="../../src/panelwidget.cpp" line="927" />
         <source>%n item(s) could not be processed:
 </source>
-        <translation><numerusform>无法处理 %n 个项目：
-</numerusform></translation>
+        <translation>
+            <numerusform>无法处理 %n 个项目：
+</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="955" />
+        <location filename="../../src/panelwidget.cpp" line="950" />
         <source>Creating ZIP: %1 (%2/%3)</source>
         <translation>正在创建 ZIP：%1（%2/%3）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="963" />
-        <location filename="../../src/panelwidget.cpp" line="1010" />
+        <location filename="../../src/panelwidget.cpp" line="958" />
+        <location filename="../../src/panelwidget.cpp" line="1005" />
         <source>Cancelled</source>
         <translation>已取消</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="963" />
+        <location filename="../../src/panelwidget.cpp" line="958" />
         <source>ZIP creation cancelled.</source>
         <translation>ZIP 创建已取消。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="965" />
-        <location filename="../../src/panelwidget.cpp" line="1012" />
+        <location filename="../../src/panelwidget.cpp" line="960" />
+        <location filename="../../src/panelwidget.cpp" line="1007" />
         <source>Success</source>
         <translation>成功</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="965" />
+        <location filename="../../src/panelwidget.cpp" line="960" />
         <source>ZIP file created successfully!</source>
         <translation>ZIP 文件创建成功！</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="968" />
+        <location filename="../../src/panelwidget.cpp" line="963" />
         <source>Failed to create ZIP file.</source>
         <translation>创建 ZIP 文件失败。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="980" />
+        <location filename="../../src/panelwidget.cpp" line="975" />
         <source>Creating ZIP archive...</source>
         <translation>正在创建 ZIP 压缩包...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1010" />
+        <location filename="../../src/panelwidget.cpp" line="1005" />
         <source>Extraction cancelled.</source>
         <translation>解压已取消。</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1012" />
+        <location filename="../../src/panelwidget.cpp" line="1007" />
         <source>Archive extracted successfully!</source>
         <translation>压缩包解压成功！</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1015" />
+        <location filename="../../src/panelwidget.cpp" line="1010" />
         <source>Failed to extract archive.
 %1</source>
         <translation>解压压缩包失败。
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1027" />
+        <location filename="../../src/panelwidget.cpp" line="1022" />
         <source>Extracting archive...</source>
         <translation>正在解压压缩包...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1188" />
+        <location filename="../../src/panelwidget.cpp" line="1186" />
         <source>Calculating directory sizes... (%1/%2)</source>
         <translation>正在计算目录大小...（%1/%2）</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1206" />
+        <location filename="../../src/panelwidget.cpp" line="1204" />
         <source>Calculating directory sizes...</source>
         <translation>正在计算目录大小...</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1332" />
+        <location filename="../../src/panelwidget.cpp" line="1330" />
         <source>Directory</source>
         <translation>目录</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1333" />
+        <location filename="../../src/panelwidget.cpp" line="1331" />
         <source>Image</source>
         <translation>图像</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1334" />
+        <location filename="../../src/panelwidget.cpp" line="1332" />
         <source>PDF</source>
         <translation>PDF</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1335" />
+        <location filename="../../src/panelwidget.cpp" line="1333" />
         <source>Document</source>
         <translation>文档</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1336" />
+        <location filename="../../src/panelwidget.cpp" line="1334" />
         <source>Archive</source>
         <translation>压缩包</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1337" />
+        <location filename="../../src/panelwidget.cpp" line="1335" />
         <source>Executable</source>
         <translation>可执行文件</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1338" />
+        <location filename="../../src/panelwidget.cpp" line="1336" />
         <source>Audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1339" />
+        <location filename="../../src/panelwidget.cpp" line="1337" />
         <source>Video</source>
         <translation>视频</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1340" />
+        <location filename="../../src/panelwidget.cpp" line="1338" />
         <source>Code</source>
         <translation>代码</translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1341" />
+        <location filename="../../src/panelwidget.cpp" line="1339" />
         <source>File</source>
         <translation>文件</translation>
     </message>

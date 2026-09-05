@@ -119,24 +119,42 @@ void PermissionDialog::updateOctal()
 
 void PermissionDialog::apply()
 {
-    QString octal = m_octalEdit->text();
-    int chmodResult = QProcess::execute("chmod", QStringList() << octal << m_filePath);
+    // Map the checkboxes straight to QFile permissions — no chmod subprocess,
+    // no GUI freeze, and errors are reported precisely.
+    QFile::Permissions perm;
+    if (m_ownerRead->isChecked())  perm |= QFileDevice::ReadOwner;
+    if (m_ownerWrite->isChecked()) perm |= QFileDevice::WriteOwner;
+    if (m_ownerExec->isChecked())  perm |= QFileDevice::ExeOwner;
+    if (m_groupRead->isChecked())  perm |= QFileDevice::ReadGroup;
+    if (m_groupWrite->isChecked()) perm |= QFileDevice::WriteGroup;
+    if (m_groupExec->isChecked())  perm |= QFileDevice::ExeGroup;
+    if (m_otherRead->isChecked())  perm |= QFileDevice::ReadOther;
+    if (m_otherWrite->isChecked()) perm |= QFileDevice::WriteOther;
+    if (m_otherExec->isChecked())  perm |= QFileDevice::ExeOther;
+
+    QFile file(m_filePath);
+    bool chmodOk = file.setPermissions(perm);
+    if (!chmodOk)
+        chmodOk = file.permissions() == perm;  // e.g. the mode already matched
 
     bool wantChown = !m_ownerEdit->text().isEmpty() && !m_groupEdit->text().isEmpty();
-    int chownResult = 0;
+    bool chownOk = true;
     if (wantChown) {
-        chownResult = QProcess::execute("chown",
+        // Ownership changes require a subprocess (root); synchronous use is
+        // acceptable here — the command returns quickly.
+        int chownResult = QProcess::execute("chown",
             QStringList() << m_ownerEdit->text() + ":" + m_groupEdit->text() << m_filePath);
+        chownOk = (chownResult == 0);
     }
 
-    if (chmodResult == 0 && (!wantChown || chownResult == 0)) {
+    if (chmodOk && chownOk) {
         QMessageBox::information(this, tr("Permissions"), tr("Permissions applied."));
         accept();
     } else {
         QString errors;
-        if (chmodResult != 0)
+        if (!chmodOk)
             errors += tr("\n- chmod failed (permission denied? Run with sudo or check ownership).");
-        if (wantChown && chownResult != 0)
+        if (wantChown && !chownOk)
             errors += tr("\n- chown failed (only root can change ownership).");
         QMessageBox::warning(this, tr("Permissions"), tr("Failed to apply permissions:%1").arg(errors));
     }

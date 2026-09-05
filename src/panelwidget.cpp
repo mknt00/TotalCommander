@@ -276,7 +276,7 @@ bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
             return true;
         }
         if (keyEvent->key() == Qt::Key_Backspace) {
-            navigateBack(); // Backspace = go to parent directory
+            goToParent(); // Backspace = go to parent directory
             return true;
         }
         if (keyEvent->matches(QKeySequence::Refresh)) {
@@ -553,12 +553,7 @@ void PanelWidget::onItemDoubleClicked(const QModelIndex &index)
     QModelIndex src = mapToSource(index);
     QString path = m_fileModel->filePath(src);
     if (m_fileModel->isDir(src)) {
-        addNavigationHistory(path);
-        m_fileModel->setRootPath(path);
-        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
-        m_pathEdit->setText(path);
-        emit directoryChanged(path);
-        updateNavButtonState();
+        setDirectory(path);
     } else {
         openFile(path);
     }
@@ -1056,31 +1051,35 @@ void PanelWidget::refreshDirectory()
 
 void PanelWidget::navigateBack()
 {
-    // Always go back to parent directory (one level up)
-    QString currentPath = currentDirectory();
-    QDir currentDir(currentPath);
-    
-    // Check if we can go up (i.e., we're not at root)
-    if (currentDir.cdUp()) {
-        QString parentPath = currentDir.absolutePath();
-        // Add current directory to forward history (so we can go forward back)
-        m_navigationForwardHistory.push(currentPath);
-        // Navigate to parent directory
-        m_navigationBackHistory.push(parentPath);
-        m_fileModel->setRootPath(parentPath);
-        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(parentPath)));
-        m_pathEdit->setText(parentPath);
-        emit directoryChanged(parentPath);
-        updateNavButtonState();
-    }
-    // If we're already at root, don't navigate (but button stays enabled)
+    // Real history navigation. addNavigationHistory keeps the current
+    // directory on top of the back stack, so pop it first, then step to the
+    // previous entry (which becomes the current directory).
+    if (!canNavigateBack()) return;
+    m_navigationBackHistory.pop();               // drop the current directory
+    const QString prev = m_navigationBackHistory.pop();
+    m_navigationForwardHistory.push(currentDirectory());
+    showDirectory(prev);
 }
 
 void PanelWidget::navigateForward()
 {
     if (!canNavigateForward()) return;
+    const QString next = m_navigationForwardHistory.pop();
     m_navigationBackHistory.push(currentDirectory());
-    QString path = m_navigationForwardHistory.pop();
+    showDirectory(next);
+}
+
+// Backspace: step up one directory level — a new navigation, so the forward
+// history is discarded.
+void PanelWidget::goToParent()
+{
+    QDir dir(currentDirectory());
+    if (dir.cdUp())
+        setDirectory(dir.absolutePath());
+}
+
+void PanelWidget::showDirectory(const QString &path)
+{
     m_fileModel->setRootPath(path);
     m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
     m_pathEdit->setText(path);
@@ -1090,8 +1089,7 @@ void PanelWidget::navigateForward()
 
 void PanelWidget::updateNavButtonState()
 {
-    // Always enable the back button as per user requirement
-    if (m_backAction) m_backAction->setEnabled(true);
+    if (m_backAction) m_backAction->setEnabled(canNavigateBack());
     if (m_forwardAction) m_forwardAction->setEnabled(canNavigateForward());
 }
 
@@ -1267,6 +1265,9 @@ void PanelWidget::addNavigationHistory(const QString &path)
 {
     if (m_navigationBackHistory.isEmpty() || m_navigationBackHistory.top() != path) {
         m_navigationBackHistory.push(path);
+        // Bound the history so a long session cannot grow it without limit.
+        while (m_navigationBackHistory.size() > 100)
+            m_navigationBackHistory.remove(0);
     }
     m_navigationForwardHistory.clear();
     updateNavButtonState();
@@ -1279,11 +1280,8 @@ void PanelWidget::setDirectory(const QString &path)
 {
     QDir dir(path);
     if (dir.exists()) {
-        m_fileModel->setRootPath(path);
-        m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
-        m_pathEdit->setText(path);
-        emit directoryChanged(path);
-        updateNavButtonState();
+        addNavigationHistory(path);  // new navigation: clears forward history
+        showDirectory(path);
     }
 }
 
@@ -1340,19 +1338,6 @@ QString PanelWidget::getFileType(const QString &filePath)
     case CatCode:    return tr("Code");
     default:         return tr("File");
     }
-}
-
-QString PanelWidget::getFormattedFileSize(qint64 size)
-{
-    if (size < 1024) return QString::number(size) + " B";
-    if (size < 1024*1024) return QString::number(size/1024.0,'f',1)+" KB";
-    if (size < 1024LL*1024*1024) return QString::number(size/(1024.0*1024.0),'f',1)+" MB";
-    return QString::number(size/(1024.0*1024.0*1024.0),'f',1)+" GB";
-}
-
-QString PanelWidget::getFormattedDateTime(const QDateTime &dt)
-{
-    return dt.toString("yyyy-MM-dd hh:mm:ss");
 }
 
 QByteArray PanelWidget::headerState() const

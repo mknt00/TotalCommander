@@ -66,6 +66,9 @@ private:
     QAction *m_findAction;
     QAction *m_gotoAction;
     QAction *m_toggleViewAction;
+    QAction *m_findNextAction = nullptr;
+    QAction *m_findPrevAction = nullptr;
+    QAction *m_findEscAction = nullptr;
 
     QLineEdit *m_findBar;
     int m_fontSize;

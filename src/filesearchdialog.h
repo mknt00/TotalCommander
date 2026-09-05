@@ -22,6 +22,8 @@ class FileSearchDialog : public QDialog
     Q_OBJECT
 
 public:
+    static constexpr int MAX_RESULTS = 10000;  // hard cap to protect the GUI
+
     explicit FileSearchDialog(const QString &startDir, QWidget *parent = nullptr);
     ~FileSearchDialog();
 

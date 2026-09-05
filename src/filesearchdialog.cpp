@@ -21,6 +21,8 @@ FileSearchDialog::FileSearchDialog(const QString &startDir, QWidget *parent)
     m_startDir->setText(startDir);
 }
 
+constexpr int FileSearchDialog::MAX_RESULTS;
+
 FileSearchDialog::~FileSearchDialog()
 {
     // Ask the worker to stop first so wait() returns promptly instead of
@@ -169,6 +171,16 @@ void FileSearchDialog::stopSearch()
 void FileSearchDialog::onResultFound(const QString &fileName, const QString &path,
                                      qint64 size, const QDateTime &modified)
 {
+    // Hard cap: an unbounded table would eat memory and freeze the GUI.
+    if (m_resultsTable->rowCount() >= MAX_RESULTS) {
+        static bool warned = false;
+        if (!warned) {
+            warned = true;
+            m_statusLabel->setText(tr("Result limit (%1) reached — refine the search.").arg(MAX_RESULTS));
+            stopSearch();
+        }
+        return;
+    }
     int row = m_resultsTable->rowCount();
     m_resultsTable->insertRow(row);
     m_resultsTable->setItem(row, 0, new QTableWidgetItem(fileName));
