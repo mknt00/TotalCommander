@@ -239,7 +239,7 @@ QString ThemeManager::lightStyleSheet() const
         QSplitter::handle {
             background: #e5e5e5;
         }
-        QSplitter::handle:horizontal { width: 20px; }
+        QSplitter::handle:horizontal { width: 6px; }
         QSplitter::handle:vertical { height: 4px; }
 
         /* ========== Table Widget ========== */
@@ -497,7 +497,7 @@ QString ThemeManager::darkStyleSheet() const
 
         /* ========== Splitter ========== */
         QSplitter::handle { background: #3c3c3c; }
-        QSplitter::handle:horizontal { width: 20px; }
+        QSplitter::handle:horizontal { width: 6px; }
         QSplitter::handle:vertical { height: 4px; }
 
         /* ========== Table Widget ========== */

@@ -74,11 +74,12 @@ void MainWindow::setupUI()
     centralLayout->setSpacing(0);
 
     m_splitter = new QSplitter(Qt::Horizontal, centralWidget);
-    m_splitter->setHandleWidth(20);
+    m_splitter->setHandleWidth(6);
     m_splitter->setChildrenCollapsible(false);
     m_splitter->setStyleSheet(
         "QSplitter::handle {"
-        "  width: 20px;"
+        "  width: 6px;"
+        "  background: cyan;"
         "}"
     );
 
@@ -618,7 +619,7 @@ void MainWindow::applySettingsToUI()
         "  font-size: 12px;"
         "}"
         "QSplitter::handle {"
-        "  width: 20px;"
+        "  width: 6px;"
         "}"
         "QTreeView {"
         "  font-size: " + QString::number(fileListSize) + "px;"
