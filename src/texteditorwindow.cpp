@@ -36,9 +36,9 @@ TextEditorWindow::TextEditorWindow(const QString &filePath, QWidget *parent)
     , m_isMarkdown(false)
     , m_showRendered(true)
     , m_renderedView(nullptr)
+    , m_toggleViewAction(nullptr)
     , m_findBar(nullptr)
     , m_fontSize(11)
-    , m_toggleViewAction(nullptr)
 {
     QFileInfo fi(filePath);
     m_fileSize = fi.size();
