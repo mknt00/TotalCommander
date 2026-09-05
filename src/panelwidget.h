@@ -141,6 +141,7 @@ private:
     QAction *m_toggleHiddenAction;
     QAction *m_backAction;
     QAction *m_forwardAction;
+    QAction *m_upAction;
     QAction *m_openAction;
     QAction *m_openWithAction;
      QAction *m_openInEditorAction;

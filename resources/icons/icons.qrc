@@ -13,6 +13,7 @@
         <file alias="file.png">file.png</file>
         <file alias="tool_back.svg">tool_back.svg</file>
         <file alias="tool_forward.svg">tool_forward.svg</file>
+        <file alias="tool_up.svg">tool_up.svg</file>
         <file alias="tool_copy.svg">tool_copy.svg</file>
         <file alias="tool_cut.svg">tool_cut.svg</file>
         <file alias="tool_paste.svg">tool_paste.svg</file>

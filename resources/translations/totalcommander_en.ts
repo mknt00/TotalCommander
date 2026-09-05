@@ -1133,7 +1133,7 @@ A dual-panel file manager.</source>
     <name>PanelWidget</name>
     <message>
         <location filename="../../src/panelwidget.cpp" line="451"/>
-        <location filename="../../src/panelwidget.cpp" line="520"/>
+        <location filename="../../src/panelwidget.cpp" line="523"/>
         <source>Copy</source>
         <translation>Copy</translation>
     </message>
@@ -1214,19 +1214,19 @@ A dual-panel file manager.</source>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="452"/>
-        <location filename="../../src/panelwidget.cpp" line="522"/>
+        <location filename="../../src/panelwidget.cpp" line="525"/>
         <source>Cut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="453"/>
-        <location filename="../../src/panelwidget.cpp" line="524"/>
+        <location filename="../../src/panelwidget.cpp" line="527"/>
         <source>Paste</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="454"/>
-        <location filename="../../src/panelwidget.cpp" line="526"/>
+        <location filename="../../src/panelwidget.cpp" line="529"/>
         <source>Delete</source>
         <translation>Delete</translation>
     </message>
@@ -1257,7 +1257,7 @@ A dual-panel file manager.</source>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="463"/>
-        <location filename="../../src/panelwidget.cpp" line="842"/>
+        <location filename="../../src/panelwidget.cpp" line="846"/>
         <source>New File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1268,7 +1268,7 @@ A dual-panel file manager.</source>
     </message>
     <message>
         <location filename="../../src/panelwidget.cpp" line="466"/>
-        <location filename="../../src/panelwidget.cpp" line="528"/>
+        <location filename="../../src/panelwidget.cpp" line="531"/>
         <source>Refresh</source>
         <translation>Refresh</translation>
     </message>
@@ -1288,164 +1288,169 @@ A dual-panel file manager.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="531"/>
+        <location filename="../../src/panelwidget.cpp" line="518"/>
+        <source>Up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/panelwidget.cpp" line="534"/>
         <source>Trash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="650"/>
+        <location filename="../../src/panelwidget.cpp" line="654"/>
         <source>Choose program</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="766"/>
+        <location filename="../../src/panelwidget.cpp" line="770"/>
         <source>Are you sure you want to permanently delete &quot;%1&quot;?
 This cannot be undone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="769"/>
+        <location filename="../../src/panelwidget.cpp" line="773"/>
         <source>Are you sure you want to move &quot;%1&quot; to trash?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="772"/>
+        <location filename="../../src/panelwidget.cpp" line="776"/>
         <source>
 
 This will permanently delete this folder and all its contents.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="773"/>
+        <location filename="../../src/panelwidget.cpp" line="777"/>
         <source>
 
 This will move this folder and all its contents to trash.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="776"/>
+        <location filename="../../src/panelwidget.cpp" line="780"/>
         <source>Are you sure you want to permanently delete %1 item(s)?
 This cannot be undone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="779"/>
+        <location filename="../../src/panelwidget.cpp" line="783"/>
         <source>Are you sure you want to move %1 item(s) to trash?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="780"/>
+        <location filename="../../src/panelwidget.cpp" line="784"/>
         <source>
 %1 folder(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="781"/>
+        <location filename="../../src/panelwidget.cpp" line="785"/>
         <source>
 %1 file(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="785"/>
+        <location filename="../../src/panelwidget.cpp" line="789"/>
         <source>Permanent Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="785"/>
-        <location filename="../../src/panelwidget.cpp" line="791"/>
+        <location filename="../../src/panelwidget.cpp" line="789"/>
+        <location filename="../../src/panelwidget.cpp" line="795"/>
         <source>Move to Trash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="790"/>
+        <location filename="../../src/panelwidget.cpp" line="794"/>
         <source>Delete Permanently</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="814"/>
+        <location filename="../../src/panelwidget.cpp" line="818"/>
         <source>The name may already be in use or you lack permission.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="815"/>
-        <location filename="../../src/panelwidget.cpp" line="962"/>
-        <location filename="../../src/panelwidget.cpp" line="1009"/>
+        <location filename="../../src/panelwidget.cpp" line="819"/>
+        <location filename="../../src/panelwidget.cpp" line="966"/>
+        <location filename="../../src/panelwidget.cpp" line="1013"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="816"/>
+        <location filename="../../src/panelwidget.cpp" line="820"/>
         <source>Failed to rename &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="842"/>
+        <location filename="../../src/panelwidget.cpp" line="846"/>
         <source>File name:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="856"/>
-        <location filename="../../src/panelwidget.cpp" line="936"/>
-        <location filename="../../src/panelwidget.cpp" line="983"/>
+        <location filename="../../src/panelwidget.cpp" line="860"/>
+        <location filename="../../src/panelwidget.cpp" line="940"/>
+        <location filename="../../src/panelwidget.cpp" line="987"/>
         <source>Busy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="857"/>
-        <location filename="../../src/panelwidget.cpp" line="937"/>
-        <location filename="../../src/panelwidget.cpp" line="984"/>
+        <location filename="../../src/panelwidget.cpp" line="861"/>
+        <location filename="../../src/panelwidget.cpp" line="941"/>
+        <location filename="../../src/panelwidget.cpp" line="988"/>
         <source>Another operation is already running. Please wait.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="861"/>
+        <location filename="../../src/panelwidget.cpp" line="865"/>
         <source>Copying</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="862"/>
+        <location filename="../../src/panelwidget.cpp" line="866"/>
         <source>Moving</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="863"/>
+        <location filename="../../src/panelwidget.cpp" line="867"/>
         <source>Deleting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="875"/>
+        <location filename="../../src/panelwidget.cpp" line="879"/>
         <source>%1: %2 (%3/%4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="892"/>
+        <location filename="../../src/panelwidget.cpp" line="896"/>
         <source>%1...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="902"/>
+        <location filename="../../src/panelwidget.cpp" line="906"/>
         <source>Overwrite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="903"/>
+        <location filename="../../src/panelwidget.cpp" line="907"/>
         <source>&quot;%1&quot; already exists. Overwrite?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="925"/>
+        <location filename="../../src/panelwidget.cpp" line="929"/>
         <source>- %1: %2
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="926"/>
+        <location filename="../../src/panelwidget.cpp" line="930"/>
         <source>Operation incomplete</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/panelwidget.cpp" line="927"/>
+        <location filename="../../src/panelwidget.cpp" line="931"/>
         <source>%n item(s) could not be processed:
 </source>
         <translation type="unfinished">
@@ -1454,120 +1459,120 @@ This cannot be undone.</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="950"/>
+        <location filename="../../src/panelwidget.cpp" line="954"/>
         <source>Creating ZIP: %1 (%2/%3)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="958"/>
-        <location filename="../../src/panelwidget.cpp" line="1005"/>
+        <location filename="../../src/panelwidget.cpp" line="962"/>
+        <location filename="../../src/panelwidget.cpp" line="1009"/>
         <source>Cancelled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="958"/>
+        <location filename="../../src/panelwidget.cpp" line="962"/>
         <source>ZIP creation cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="960"/>
-        <location filename="../../src/panelwidget.cpp" line="1007"/>
+        <location filename="../../src/panelwidget.cpp" line="964"/>
+        <location filename="../../src/panelwidget.cpp" line="1011"/>
         <source>Success</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="960"/>
+        <location filename="../../src/panelwidget.cpp" line="964"/>
         <source>ZIP file created successfully!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="963"/>
+        <location filename="../../src/panelwidget.cpp" line="967"/>
         <source>Failed to create ZIP file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="975"/>
+        <location filename="../../src/panelwidget.cpp" line="979"/>
         <source>Creating ZIP archive...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1005"/>
+        <location filename="../../src/panelwidget.cpp" line="1009"/>
         <source>Extraction cancelled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1007"/>
+        <location filename="../../src/panelwidget.cpp" line="1011"/>
         <source>Archive extracted successfully!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1010"/>
+        <location filename="../../src/panelwidget.cpp" line="1014"/>
         <source>Failed to extract archive.
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1022"/>
+        <location filename="../../src/panelwidget.cpp" line="1026"/>
         <source>Extracting archive...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1186"/>
+        <location filename="../../src/panelwidget.cpp" line="1190"/>
         <source>Calculating directory sizes... (%1/%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1204"/>
+        <location filename="../../src/panelwidget.cpp" line="1208"/>
         <source>Calculating directory sizes...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1330"/>
+        <location filename="../../src/panelwidget.cpp" line="1334"/>
         <source>Directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1331"/>
+        <location filename="../../src/panelwidget.cpp" line="1335"/>
         <source>Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1332"/>
+        <location filename="../../src/panelwidget.cpp" line="1336"/>
         <source>PDF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1333"/>
+        <location filename="../../src/panelwidget.cpp" line="1337"/>
         <source>Document</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1334"/>
+        <location filename="../../src/panelwidget.cpp" line="1338"/>
         <source>Archive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1335"/>
+        <location filename="../../src/panelwidget.cpp" line="1339"/>
         <source>Executable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1336"/>
+        <location filename="../../src/panelwidget.cpp" line="1340"/>
         <source>Audio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1337"/>
+        <location filename="../../src/panelwidget.cpp" line="1341"/>
         <source>Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1338"/>
+        <location filename="../../src/panelwidget.cpp" line="1342"/>
         <source>Code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/panelwidget.cpp" line="1339"/>
+        <location filename="../../src/panelwidget.cpp" line="1343"/>
         <source>File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1592,8 +1597,8 @@ This cannot be undone.</source>
     <name>PermissionDialog</name>
     <message>
         <location filename="../../src/permissiondialog.cpp" line="10"/>
-        <location filename="../../src/permissiondialog.cpp" line="133"/>
-        <location filename="../../src/permissiondialog.cpp" line="141"/>
+        <location filename="../../src/permissiondialog.cpp" line="151"/>
+        <location filename="../../src/permissiondialog.cpp" line="159"/>
         <source>Permissions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1665,24 +1670,24 @@ This cannot be undone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/permissiondialog.cpp" line="133"/>
+        <location filename="../../src/permissiondialog.cpp" line="151"/>
         <source>Permissions applied.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/permissiondialog.cpp" line="138"/>
+        <location filename="../../src/permissiondialog.cpp" line="156"/>
         <source>
 - chmod failed (permission denied? Run with sudo or check ownership).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/permissiondialog.cpp" line="140"/>
+        <location filename="../../src/permissiondialog.cpp" line="158"/>
         <source>
 - chown failed (only root can change ownership).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/permissiondialog.cpp" line="141"/>
+        <location filename="../../src/permissiondialog.cpp" line="159"/>
         <source>Failed to apply permissions:%1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2569,22 +2574,24 @@ Do you want to continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="533"/>
+        <location filename="../../src/texteditorwindow.cpp" line="534"/>
+        <location filename="../../src/texteditorwindow.cpp" line="544"/>
+        <location filename="../../src/texteditorwindow.cpp" line="554"/>
         <source>Not found: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="558"/>
+        <location filename="../../src/texteditorwindow.cpp" line="589"/>
         <source>Go to Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="558"/>
+        <location filename="../../src/texteditorwindow.cpp" line="589"/>
         <source>Line number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="578"/>
+        <location filename="../../src/texteditorwindow.cpp" line="609"/>
         <source>Line: %1, Col: %2 | %3 lines | %4 bytes</source>
         <translation type="unfinished"></translation>
     </message>

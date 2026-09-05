@@ -514,6 +514,9 @@ void PanelWidget::setupToolBar()
     m_forwardAction->setToolTip(tr("Forward"));
     m_forwardAction->setEnabled(false);
 
+    m_upAction = m_toolBar->addAction(QIcon(":/icons/tool_up.svg"), QString());
+    m_upAction->setToolTip(tr("Up"));
+
     m_toolBar->addSeparator();
 
     QAction *copyAction = m_toolBar->addAction(QIcon(":/icons/tool_copy.svg"), QString());
@@ -532,6 +535,7 @@ void PanelWidget::setupToolBar()
 
     connect(m_backAction, &QAction::triggered, this, &PanelWidget::navigateBack);
     connect(m_forwardAction, &QAction::triggered, this, &PanelWidget::navigateForward);
+    connect(m_upAction, &QAction::triggered, this, &PanelWidget::goToParent);
     connect(copyAction, &QAction::triggered, this, &PanelWidget::copySelected);
     connect(moveAction, &QAction::triggered, this, &PanelWidget::moveSelected);
     connect(pasteAction, &QAction::triggered, this, &PanelWidget::pasteClipboard);

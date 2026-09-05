@@ -287,10 +287,11 @@ QString ThemeManager::lightStyleSheet() const
 
         /* ========== Tool Tips ========== */
         QToolTip {
+            /* No border/padding here: QTipLabel does not account for
+               stylesheet box properties when computing its size, so the
+               tooltip text gets clipped to a tiny box. */
             background: #ffffff;
-            border: 1px solid #d0d0d0;
             color: #1a1a1a;
-            padding: 4px 8px;
         }
 
         /* ========== Message Box ========== */
@@ -551,10 +552,11 @@ QString ThemeManager::darkStyleSheet() const
 
         /* ========== Tool Tips ========== */
         QToolTip {
+            /* No border/padding here: QTipLabel does not account for
+               stylesheet box properties when computing its size, so the
+               tooltip text gets clipped to a tiny box. */
             background: #2d2d2d;
-            border: 1px solid #555555;
             color: #e0e0e0;
-            padding: 4px 8px;
         }
 
         /* ========== Message Box ========== */
