@@ -1,7 +1,0 @@
-<RCC>
-  <qresource prefix="/i18n">
-    <file alias="totalcommander_en.qm">/home/frank/Public/TotalCommander/build/totalcommander_en.qm</file>
-    <file alias="totalcommander_zh.qm">/home/frank/Public/TotalCommander/build/totalcommander_zh.qm</file>
-  </qresource>
-</RCC>
-

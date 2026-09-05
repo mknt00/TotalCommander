@@ -1,0 +1,14 @@
+# Build directory and outputs
+build/
+TotalCommander
+*.o
+*.so
+*.a
+
+# Vendored archive kept locally; sources live in src/lib
+qtermwidget-master.zip
+
+# Editor / tooling
+*.autosave
+CMakeLists.txt.user
+.directory
