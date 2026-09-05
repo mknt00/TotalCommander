@@ -35,9 +35,9 @@ TextEditorWindow::TextEditorWindow(const QString &filePath, QWidget *parent)
     , m_modified(false)
     , m_isMarkdown(false)
     , m_showRendered(true)
-    , m_fontSize(11)
-    , m_findBar(nullptr)
     , m_renderedView(nullptr)
+    , m_findBar(nullptr)
+    , m_fontSize(11)
     , m_toggleViewAction(nullptr)
 {
     QFileInfo fi(filePath);
@@ -353,6 +353,10 @@ void TextEditorWindow::loadFile()
         // Connect cursor tracking
         connect(m_largeViewer, &LargeFileViewer::cursorPositionChanged,
                 this, &TextEditorWindow::onEditorCursorChanged);
+
+        // Surface find progress/results in the status bar
+        connect(m_largeViewer, &LargeFileViewer::findResult,
+                this, &TextEditorWindow::onFindResult);
 
         // Update status bar
         m_statusLabel->setText(tr("Line: 1 | %1 lines | %2 bytes")

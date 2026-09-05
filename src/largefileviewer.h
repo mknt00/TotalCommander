@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QFile>
 #include <QVector>
+#include <QTimer>
 
 class LargeFileViewer : public QAbstractScrollArea
 {
@@ -45,6 +46,7 @@ private:
     void updateScrollBar();
     QString readLine(qint64 lineNumber);
     QString hexLine(qint64 lineNumber);
+    void searchStep();   // incremental find: scans a batch of lines per tick
 
     QString m_filePath;
     QFile m_file;
@@ -68,6 +70,12 @@ private:
     QString m_findText;
     qint64 m_findStartLine;
     qint64 m_findCurrentLine;
+    // Incremental search: the scan runs in batches on a timer so a huge file
+    // cannot freeze the GUI thread.
+    QTimer *m_searchTimer = nullptr;
+    qint64 m_searchScanLine = 0;
+    bool m_searchForward = true;
+    bool m_searchWrapped = false;
 
     // Layout metrics
     int m_lineNumberWidth;

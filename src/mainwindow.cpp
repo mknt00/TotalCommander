@@ -397,13 +397,26 @@ void MainWindow::setupStatusBar()
     m_statusProgressBar->setRange(0, 0); // indeterminate until first progress
     m_statusProgressBar->setVisible(false);
 
+    m_statusCancelButton = new QPushButton(tr("Cancel"), this);
+    m_statusCancelButton->setFlat(true);
+    m_statusCancelButton->setVisible(false);
+    connect(m_statusCancelButton, &QPushButton::clicked, this, [this]() {
+        if (m_progressSource)
+            m_progressSource->currentPanel()->cancelCurrentOperation();
+    });
+
     m_statusBar->addPermanentWidget(m_statusProgressLabel);
     m_statusBar->addPermanentWidget(m_statusProgressBar);
+    m_statusBar->addPermanentWidget(m_statusCancelButton);
     m_statusBar->showMessage(tr("Total Commander ready"));
 }
 
 void MainWindow::onStatusProgress(const QString &text, int done, int total)
 {
+    // Remember which side's panel is busy so the Cancel button reaches it
+    if (auto *tab = qobject_cast<PanelTabWidget *>(sender()))
+        m_progressSource = tab;
+
     m_statusProgressLabel->setText(text);
     if (total > 0) {
         m_statusProgressBar->setRange(0, total);
@@ -414,12 +427,15 @@ void MainWindow::onStatusProgress(const QString &text, int done, int total)
     }
     m_statusProgressBar->setVisible(true);
     m_statusProgressLabel->setVisible(true);
+    m_statusCancelButton->setVisible(true);
 }
 
 void MainWindow::onStatusProgressFinished()
 {
     m_statusProgressBar->setVisible(false);
     m_statusProgressLabel->setVisible(false);
+    m_statusCancelButton->setVisible(false);
+    m_progressSource = nullptr;
     m_statusBar->showMessage(tr("Total Commander ready"));
 }
 

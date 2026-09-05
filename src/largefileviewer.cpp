@@ -58,7 +58,6 @@ LargeFileViewer::LargeFileViewer(const QString &filePath, Mode mode, QWidget *pa
         // Total width needed
         int addrW = (8 + 2) * m_fontWidth;
         int hexW = (16 * 3 + 1) * m_fontWidth;   // 3 chars per byte (2 hex + space)
-        int asciiW = (2 + 16) * m_fontWidth;      // | + 16 chars + |
 
         m_hexStartX = addrW;
         m_asciiStartX = addrW + hexW;
@@ -441,60 +440,80 @@ void LargeFileViewer::findText(const QString &text)
     findNext();
 }
 
+// The scan runs in batches from a zero-interval timer: a few thousand lines
+// per tick keeps the UI painting while searching files of any size.
 void LargeFileViewer::findNext()
 {
     if (m_findText.isEmpty()) return;
 
-    qint64 start = (m_findCurrentLine >= 0) ? m_findCurrentLine + 1 : m_cursorLine;
-    if (start < 0) start = 0;
-
-    for (qint64 i = start; i < m_totalLines; ++i) {
-        if (m_mode == TextMode) ensureLineIndex(i + 1);
-        QString line = (m_mode == TextMode) ? readLine(i) : hexLine(i);
-        if (line.contains(m_findText, Qt::CaseInsensitive)) {
-            m_findCurrentLine = i;
-            m_cursorLine = i;
-            m_cursorCol = line.indexOf(m_findText, 0, Qt::CaseInsensitive);
-            if (m_cursorLine < m_topLine || m_cursorLine >= m_topLine + m_visibleLines)
-                scrollToLine(qMax((qint64)0, m_cursorLine - m_visibleLines / 3));
-            viewport()->update();
-            emit findResult(tr("Found at line %1").arg(i + 1));
-            emit cursorPositionChanged((int)(m_cursorLine + 1), m_cursorCol + 1);
-            return;
-        }
+    m_searchForward = true;
+    m_searchWrapped = false;
+    m_searchScanLine = (m_findCurrentLine >= 0) ? m_findCurrentLine + 1 : m_cursorLine;
+    if (m_searchScanLine < 0) m_searchScanLine = 0;
+    if (!m_searchTimer) {
+        m_searchTimer = new QTimer(this);
+        m_searchTimer->setInterval(0);
+        connect(m_searchTimer, &QTimer::timeout, this, &LargeFileViewer::searchStep);
     }
-
-    if (m_findStartLine > 0) {
-        m_findCurrentLine = -1;
-        m_cursorLine = 0;
-        m_topLine = 0;
-        m_cursorCol = 0;
-        emit findResult(tr("Search wrapped to top"));
-        findNext();
-        return;
-    }
-
-    emit findResult(tr("Not found: \"%1\"").arg(m_findText));
+    m_searchTimer->start();
 }
 
 void LargeFileViewer::findPrevious()
 {
     if (m_findText.isEmpty()) return;
 
-    for (qint64 i = m_cursorLine - 1; i >= 0; --i) {
-        QString line = (m_mode == TextMode) ? readLine(i) : hexLine(i);
-        if (line.contains(m_findText, Qt::CaseInsensitive)) {
-            m_findCurrentLine = i;
-            m_cursorLine = i;
-            m_cursorCol = line.indexOf(m_findText, 0, Qt::CaseInsensitive);
-            if (m_cursorLine < m_topLine) scrollToLine(m_cursorLine);
+    m_searchForward = false;
+    m_searchWrapped = false;
+    m_searchScanLine = m_cursorLine - 1;
+    if (!m_searchTimer) {
+        m_searchTimer = new QTimer(this);
+        m_searchTimer->setInterval(0);
+        connect(m_searchTimer, &QTimer::timeout, this, &LargeFileViewer::searchStep);
+    }
+    m_searchTimer->start();
+}
+
+void LargeFileViewer::searchStep()
+{
+    constexpr qint64 BATCH = 2000;
+    const qint64 limit = m_searchForward ? m_totalLines : -1;
+
+    for (qint64 i = 0; i < BATCH; ++i) {
+        if (m_searchScanLine == limit) {
+            // Reached the end (or top) of the file in this direction
+            m_searchTimer->stop();
+            if (!m_searchForward) {
+                emit findResult(tr("Not found: \"%1\"").arg(m_findText));
+                return;
+            }
+            if (m_findStartLine > 0 && !m_searchWrapped) {
+                // Wrap once to the top of the file
+                m_searchWrapped = true;
+                m_searchScanLine = 0;
+                emit findResult(tr("Search wrapped to top"));
+                return;  // continue on the next tick
+            }
+            emit findResult(tr("Not found: \"%1\"").arg(m_findText));
+            return;
+        }
+
+        qint64 line = m_searchScanLine;
+        if (m_mode == TextMode) ensureLineIndex(line + 1);
+        QString text = (m_mode == TextMode) ? readLine(line) : hexLine(line);
+        if (text.contains(m_findText, Qt::CaseInsensitive)) {
+            m_searchTimer->stop();
+            m_findCurrentLine = line;
+            m_cursorLine = line;
+            m_cursorCol = text.indexOf(m_findText, 0, Qt::CaseInsensitive);
+            if (m_cursorLine < m_topLine || m_cursorLine >= m_topLine + m_visibleLines)
+                scrollToLine(qMax((qint64)0, m_cursorLine - m_visibleLines / 3));
             viewport()->update();
-            emit findResult(tr("Found at line %1").arg(i + 1));
+            emit findResult(tr("Found at line %1").arg(line + 1));
             emit cursorPositionChanged((int)(m_cursorLine + 1), m_cursorCol + 1);
             return;
         }
+        m_searchScanLine += m_searchForward ? 1 : -1;
     }
-    emit findResult(tr("Not found: \"%1\"").arg(m_findText));
 }
 
 // ---------------------------------------------------------------------------

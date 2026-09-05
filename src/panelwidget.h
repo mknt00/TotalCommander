@@ -126,6 +126,7 @@ public slots:
     void moveSelected();
     void pasteClipboard();
     void refreshDirectory();
+    void cancelCurrentOperation();  // stop copy/move/delete/archive/dir-size work
     void computeDirSizes();
 
 private:

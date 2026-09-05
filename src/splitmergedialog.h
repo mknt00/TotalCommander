@@ -9,6 +9,10 @@
 #include <QComboBox>
 #include <QFile>
 #include <QFileInfo>
+#include <QPointer>
+#include <QThread>
+
+class SplitMergeWorker;
 
 class SplitMergeDialog : public QDialog
 {
@@ -17,6 +21,7 @@ class SplitMergeDialog : public QDialog
 public:
     explicit SplitMergeDialog(QWidget *parent = nullptr);
     void setInputFile(const QString &path);
+    ~SplitMergeDialog();
 
 private slots:
     void splitFile();
@@ -25,7 +30,9 @@ private slots:
     void browseOutput();
 
 private:
+    enum OpMode { SplitOp, MergeOp };
     void setupUI();
+    void runWorker(OpMode mode);
 
     QLineEdit *m_inputPath;
     QLineEdit *m_outputPath;
@@ -35,6 +42,9 @@ private:
     QPushButton *m_mergeBtn;
     QProgressBar *m_progress;
     QLabel *m_statusLabel;
+
+    QPointer<SplitMergeWorker> m_worker;
+    QThread *m_thread = nullptr;
 };
 
 #endif // SPLITMERGEDIALOG_H

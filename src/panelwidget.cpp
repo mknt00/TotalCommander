@@ -1256,11 +1256,15 @@ void PanelWidget::askOverwrite(const QString &destPath)
 void PanelWidget::onFileOpFinished(int success, int failed, bool cancelled)
 {
     Q_UNUSED(success);
-    Q_UNUSED(failed);
-    Q_UNUSED(cancelled);
     emit statusProgressFinished();
     m_opWorker = nullptr;
+    if (cancelled && m_opFailures.isEmpty()) {
+        // The user cancelled a still-clean operation — no failure report.
+        refreshDirectory();
+        return;
+    }
     if (!m_opFailures.isEmpty()) {
+        Q_UNUSED(failed);
         int n = m_opFailures.size();
         QString detail;
         for (const FileOpFailure &fr : m_opFailures)
@@ -1368,14 +1372,26 @@ void PanelWidget::startExtractWorker(const QString &filePath, const QString &tar
 void PanelWidget::refreshDirectory()
 {
     QString currentPath = currentDirectory();
-    // Clear size caches so directory sizes are re-computed
-    m_dirSizes.clear();
-    m_sizeCache.clear();
-    m_sizeCacheOrder.clear();
-    m_mtimeCache.clear();
-    // Force QFileSystemModel to invalidate its cache by resetting root path
-    m_fileModel->setRootPath("");
-    m_fileModel->setRootPath(currentPath);
+
+    // QFileSystemModel watches the filesystem and re-reads changed
+    // directories on its own, so the old forced re-population
+    // (setRootPath("") round-trip) — a full re-scan after every operation —
+    // is unnecessary. Only the size caches need attention: evict entries
+    // whose directory changed since they were computed.
+    const QFileInfoList subdirs = QDir(currentPath)
+        .entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QFileInfo &fi : subdirs) {
+        const QString path = fi.absoluteFilePath();
+        auto mt = m_mtimeCache.constFind(path);
+        if (mt != m_mtimeCache.constEnd()
+            && fi.lastModified().toMSecsSinceEpoch() != *mt) {
+            m_sizeCache.remove(path);
+            m_mtimeCache.erase(mt);
+            m_sizeCacheOrder.removeAll(path);
+            m_dirSizes.remove(path);
+        }
+    }
+
     m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(currentPath)));
 }
 
@@ -1433,6 +1449,17 @@ void PanelWidget::toggleHiddenFiles()
     m_fileModel->setRootPath("");
     m_fileModel->setRootPath(path);
     m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
+}
+
+// Directly sets the workers' atomic cancel flags — safe to call from the
+// GUI thread while the workers are running.
+void PanelWidget::cancelCurrentOperation()
+{
+    if (auto *fop = qobject_cast<FileOpWorker *>(m_opWorker))
+        fop->cancel();
+    else if (auto *aw = qobject_cast<ArchiveWorker *>(m_opWorker))
+        aw->cancel();
+    m_dirSizeStop.storeRelaxed(1);
 }
 
 void PanelWidget::computeDirSizes()

@@ -8,6 +8,11 @@
 #include <QLabel>
 #include <QTimer>
 #include <QMenu>
+#include <QThread>
+#include <QPointer>
+#include <atomic>
+
+class ProcessWorker;
 
 class ProcessDialog : public QDialog
 {
@@ -15,6 +20,7 @@ class ProcessDialog : public QDialog
 
 public:
     explicit ProcessDialog(QWidget *parent = nullptr);
+    ~ProcessDialog() override;
 
 private slots:
     void refresh();
@@ -25,7 +31,8 @@ private slots:
 
 private:
     void setupUI();
-    void loadProcesses();
+    void startWorker();
+    void applyResults(const QList<QStringList> &rows);
     int getCurrentPid();
     bool killProcess(int pid, bool useSudo);
     QString runCommand(const QString &cmd, const QStringList &args = {});
@@ -42,6 +49,12 @@ private:
     QMenu *m_contextMenu;
     QString m_sudoPassword;
     int m_lastSelectedPid;
+
+    // Data collection runs on a worker so the 3-second auto refresh never
+    // blocks the GUI thread.
+    QThread *m_workerThread = nullptr;
+    QPointer<ProcessWorker> m_worker;
+    std::atomic_bool m_refreshPending{false};
 };
 
 #endif // PROCESSDIALOG_H

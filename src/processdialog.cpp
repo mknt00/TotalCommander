@@ -8,13 +8,120 @@
 #include <QFile>
 #include <QRegularExpression>
 
+// ---------------------------------------------------------------------------
+// ProcessWorker — collects process/port data on a background thread.
+// ---------------------------------------------------------------------------
+class ProcessWorker : public QObject
+{
+    Q_OBJECT
+public:
+    std::atomic_bool stop{false};
+
+public slots:
+    void run()
+    {
+        const QList<QStringList> rows = collect();
+        if (!stop)
+            emit ready(rows);
+        emit done();
+    }
+
+signals:
+    void ready(const QList<QStringList> &rows);
+    void done();
+
+private:
+    QString runCmd(const QString &cmd, const QStringList &args)
+    {
+        QProcess proc;
+        proc.start(cmd, args);
+        if (!proc.waitForStarted(3000)) return QString();
+        while (proc.state() == QProcess::Running && !stop)
+            proc.waitForFinished(100);
+        return QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed();
+    }
+
+    QList<QStringList> collect()
+    {
+        // Build port map: ss once, parse PIDs from users:(("name",pid=NNN,fd=M))
+        QMap<int, QString> portMap;
+        const QString ssOutput = runCmd("ss", {"-tlnp"});
+        QRegularExpression pidRe("pid=(\\d+)");
+        for (const QString &line : ssOutput.split('\n', Qt::SkipEmptyParts)) {
+            if (!line.contains("LISTEN")) continue;
+            QStringList fields = line.split(' ', Qt::SkipEmptyParts);
+            if (fields.size() < 4) continue;
+            QString localAddr = fields[3];
+            int lastColon = localAddr.lastIndexOf(':');
+            if (lastColon < 0) continue;
+            QString port = localAddr.mid(lastColon + 1).trimmed();
+            if (port.isEmpty() || port == "*") continue;
+            QRegularExpressionMatchIterator it = pidRe.globalMatch(line);
+            while (it.hasNext()) {
+                int pid = it.next().captured(1).toInt();
+                if (pid <= 0) continue;
+                QString existing = portMap.value(pid);
+                if (existing.isEmpty())
+                    portMap[pid] = port;
+                else if (!existing.contains(port))
+                    portMap[pid] = existing + ", " + port;
+            }
+        }
+
+        // Full command lines
+        QMap<int, QString> cmdlineMap;
+        const QString psArgs = runCmd("ps", {"-eo", "pid,args", "--no-headers"});
+        for (const QString &line : psArgs.split('\n', Qt::SkipEmptyParts)) {
+            QString trimmed = line.trimmed();
+            int spaceIdx = trimmed.indexOf(' ');
+            if (spaceIdx < 0) continue;
+            int pid = trimmed.left(spaceIdx).toInt();
+            if (pid <= 0) continue;
+            QString cmd = trimmed.mid(spaceIdx + 1).trimmed();
+            if (!cmd.isEmpty())
+                cmdlineMap[pid] = cmd;
+        }
+
+        // Basic listing
+        QList<QStringList> rows;
+        const QString output = runCmd("ps", {"-eo", "pid,user,pcpu,pmem,comm", "--no-headers"});
+        for (const QString &line : output.split('\n', Qt::SkipEmptyParts)) {
+            QStringList parts = line.split(' ', Qt::SkipEmptyParts);
+            if (parts.size() < 5) continue;
+            int pid = parts[0].toInt();
+            rows << QStringList{parts[0], parts[1], parts[2], parts[3],
+                                parts.mid(4).join(' '),
+                                portMap.value(pid, "-"),
+                                cmdlineMap.value(pid, "-")};
+        }
+        return rows;
+    }
+};
+#include "processdialog.moc"
+
+// ---------------------------------------------------------------------------
+
 ProcessDialog::ProcessDialog(QWidget *parent) : QDialog(parent)
     , m_lastSelectedPid(-1)
 {
     setWindowTitle(tr("Process Manager"));
     setMinimumSize(900, 500);
     setupUI();
+    startWorker();
     refresh();
+}
+
+ProcessDialog::~ProcessDialog()
+{
+    if (m_worker)
+        m_worker->stop = true;
+    if (m_workerThread && m_workerThread->isRunning()) {
+        m_workerThread->quit();
+        if (!m_workerThread->wait(3000)) {
+            m_workerThread->terminate();
+            m_workerThread->wait();
+        }
+    }
 }
 
 void ProcessDialog::setupUI()
@@ -61,15 +168,76 @@ void ProcessDialog::setupUI()
 void ProcessDialog::refresh()
 {
     saveSelection();
-    loadProcesses();
-    restoreSelection();
+    startWorker();
     m_timer->start(3000);
+}
+
+// Collect process data on the worker thread; the table is rebuilt from the
+// result when the worker reports back.
+void ProcessDialog::startWorker()
+{
+    if (!m_workerThread) {
+        m_workerThread = new QThread(this);
+        auto *worker = new ProcessWorker;
+        worker->moveToThread(m_workerThread);
+        m_worker = worker;
+
+        connect(m_workerThread, &QThread::started, worker, &ProcessWorker::run);
+        connect(worker, &ProcessWorker::ready, this, &ProcessDialog::applyResults);
+        connect(worker, &ProcessWorker::done, this, [this]() { m_refreshPending = false; });
+        connect(worker, &ProcessWorker::done, m_workerThread, &QThread::quit);
+        connect(m_workerThread, &QThread::finished, this, [this]() { m_refreshPending = false; });
+    }
+    if (m_refreshPending.exchange(true))
+        return;  // previous collection still in flight — keep showing data
+    m_workerThread->start();
+}
+
+void ProcessDialog::applyResults(const QList<QStringList> &rows)
+{
+    m_table->setSortingEnabled(false);
+    m_table->setRowCount(0);
+    for (const QStringList &r : rows) {
+        int pid = r[0].toInt();
+        int row = m_table->rowCount();
+        m_table->insertRow(row);
+
+        QTableWidgetItem *pidItem = new QTableWidgetItem(r[0]);
+        pidItem->setData(Qt::UserRole, pid);
+        pidItem->setTextAlignment(Qt::AlignCenter);
+        m_table->setItem(row, 0, pidItem);
+
+        m_table->setItem(row, 1, new QTableWidgetItem(r[1]));
+
+        QTableWidgetItem *cpuItem = new QTableWidgetItem(r[2]);
+        cpuItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 2, cpuItem);
+
+        QTableWidgetItem *memItem = new QTableWidgetItem(r[3]);
+        memItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 3, memItem);
+
+        m_table->setItem(row, 4, new QTableWidgetItem(r[4]));
+
+        QTableWidgetItem *portItem = new QTableWidgetItem(r[5]);
+        portItem->setTextAlignment(Qt::AlignCenter);
+        m_table->setItem(row, 5, portItem);
+
+        QTableWidgetItem *cmdItem = new QTableWidgetItem(r[6]);
+        cmdItem->setToolTip(r[6]);
+        m_table->setItem(row, 6, cmdItem);
+    }
+    m_table->setSortingEnabled(true);
+    m_statusLabel->setText(tr("%1 processes running.").arg(m_table->rowCount()));
+    restoreSelection();
+    searchFilter();
 }
 
 QString ProcessDialog::runCommand(const QString &cmd, const QStringList &args)
 {
     QProcess proc;
     proc.start(cmd, args);
+    if (!proc.waitForStarted(3000)) return QString();
     proc.waitForFinished(5000);
     return QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed();
 }
@@ -85,127 +253,6 @@ QString ProcessDialog::runCommandWithSudo(const QString &cmd, const QStringList 
         proc.waitForFinished(5000);
     }
     return QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed();
-}
-
-static QMap<int, QString> buildPortMap()
-{
-    QMap<int, QString> portMap;
-
-    // Run ss once, parse all PIDs from users:(("name",pid=NNN,fd=M))
-    QProcess ssProc;
-    ssProc.start("ss", QStringList() << "-tlnp");
-    ssProc.waitForFinished(5000);
-    QString ssOutput = QString::fromLocal8Bit(ssProc.readAllStandardOutput());
-
-    QRegularExpression pidRe("pid=(\\d+)");
-    QRegularExpression portRe(":(\\d+)\\s*$");
-
-    for (const QString &line : ssOutput.split('\n', Qt::SkipEmptyParts)) {
-        if (!line.contains("LISTEN")) continue;
-
-        // Extract port from the local address column (4th field)
-        QStringList fields = line.split(' ', Qt::SkipEmptyParts);
-        QString localAddr;
-        if (fields.size() >= 4)
-            localAddr = fields[3];
-
-        // Port is after the last colon: *:8080 or 0.0.0.0:22 or [::]:80
-        int lastColon = localAddr.lastIndexOf(':');
-        if (lastColon < 0) continue;
-        QString port = localAddr.mid(lastColon + 1).trimmed();
-        if (port.isEmpty() || port == "*") continue;
-
-        // Extract all PIDs from this line
-        QRegularExpressionMatchIterator it = pidRe.globalMatch(line);
-        while (it.hasNext()) {
-            int pid = it.next().captured(1).toInt();
-            if (pid <= 0) continue;
-            QString existing = portMap.value(pid);
-            if (existing.isEmpty())
-                portMap[pid] = port;
-            else if (!existing.contains(port))
-                portMap[pid] = existing + ", " + port;
-        }
-    }
-
-    // Also check /proc/net/tcp6 for additional listening sockets
-    // (less common but covers IPv6-only setups)
-    return portMap;
-}
-
-static QMap<int, QString> buildCmdlineMap()
-{
-    QMap<int, QString> map;
-    QProcess psProc;
-    psProc.start("ps", QStringList() << "-eo" << "pid,args" << "--no-headers");
-    psProc.waitForFinished(5000);
-    QString output = QString::fromLocal8Bit(psProc.readAllStandardOutput());
-
-    for (const QString &line : output.split('\n', Qt::SkipEmptyParts)) {
-        QString trimmed = line.trimmed();
-        int spaceIdx = trimmed.indexOf(' ');
-        if (spaceIdx < 0) continue;
-        int pid = trimmed.left(spaceIdx).toInt();
-        if (pid <= 0) continue;
-        QString cmd = trimmed.mid(spaceIdx + 1).trimmed();
-        if (!cmd.isEmpty())
-            map[pid] = cmd;
-    }
-    return map;
-}
-
-void ProcessDialog::loadProcesses()
-{
-    m_table->setSortingEnabled(false);
-    m_table->setRowCount(0);
-
-    // Build port map and cmdline map ONCE (not per-process)
-    QMap<int, QString> portMap = buildPortMap();
-    QMap<int, QString> cmdlineMap = buildCmdlineMap();
-
-    QProcess proc;
-    proc.start("ps", QStringList() << "-eo" << "pid,user,pcpu,pmem,comm" << "--no-headers");
-    proc.waitForFinished(5000);
-    QString output = proc.readAllStandardOutput();
-    QStringList lines = output.split('\n', Qt::SkipEmptyParts);
-
-    for (const QString &line : lines) {
-        QStringList parts = line.split(' ', Qt::SkipEmptyParts);
-        if (parts.size() < 5) continue;
-        int pid = parts[0].toInt();
-        int row = m_table->rowCount();
-        m_table->insertRow(row);
-
-        QTableWidgetItem *pidItem = new QTableWidgetItem(parts[0]);
-        pidItem->setData(Qt::UserRole, pid);
-        pidItem->setTextAlignment(Qt::AlignCenter);
-        m_table->setItem(row, 0, pidItem);
-
-        m_table->setItem(row, 1, new QTableWidgetItem(parts[1]));
-
-        QTableWidgetItem *cpuItem = new QTableWidgetItem(parts[2]);
-        cpuItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        m_table->setItem(row, 2, cpuItem);
-
-        QTableWidgetItem *memItem = new QTableWidgetItem(parts[3]);
-        memItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        m_table->setItem(row, 3, memItem);
-
-        m_table->setItem(row, 4, new QTableWidgetItem(parts.mid(4).join(' ')));
-
-        QString cmdline = cmdlineMap.value(pid, "-");
-        QString ports = portMap.value(pid, "-");
-
-        QTableWidgetItem *portItem = new QTableWidgetItem(ports);
-        portItem->setTextAlignment(Qt::AlignCenter);
-        m_table->setItem(row, 5, portItem);
-
-        QTableWidgetItem *cmdItem = new QTableWidgetItem(cmdline);
-        cmdItem->setToolTip(cmdline);
-        m_table->setItem(row, 6, cmdItem);
-    }
-    m_table->setSortingEnabled(true);
-    m_statusLabel->setText(tr("%1 processes running.").arg(m_table->rowCount()));
 }
 
 void ProcessDialog::searchFilter()

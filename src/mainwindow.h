@@ -69,6 +69,8 @@ private:
     QStatusBar *m_statusBar;
     QProgressBar *m_statusProgressBar;
     QLabel *m_statusProgressLabel;
+    class QPushButton *m_statusCancelButton = nullptr;
+    QPointer<class PanelTabWidget> m_progressSource;
     QMenuBar *m_menuBar;
     QToolBar *m_toolBar;
     QLineEdit *m_commandLine;
