@@ -45,10 +45,6 @@ public:
 
     void setDirectory(const QString &path);
     QString currentDirectory() const;
-    QStringList getClipboardPaths() const;
-    bool isCutMode() const;
-    void clearClipboard();
-    QFileInfo getFileInfoForIndex(const QModelIndex &index) const;
     QColor getFileColor(const QString &filePath);
     QIcon getFileIcon(const QString &filePath);
     QByteArray headerState() const;

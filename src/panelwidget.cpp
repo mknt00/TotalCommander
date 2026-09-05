@@ -634,8 +634,10 @@ void PanelWidget::onContextMenuRequested(const QPoint &point)
     m_moveAction->setEnabled(hasSelection);
     m_deleteAction->setEnabled(hasSelection);
 
-    // Paste: enabled if clipboard has paths
-    m_pasteAction->setEnabled(!s_clipboardPaths.isEmpty());
+    // Paste: enabled if our clipboard or the system clipboard has file paths
+    const QMimeData *sysClip = QApplication::clipboard()->mimeData();
+    m_pasteAction->setEnabled(!s_clipboardPaths.isEmpty()
+                              || (sysClip && sysClip->hasFormat("text/uri-list")));
 
     m_contextMenu->popup(m_fileView->mapToGlobal(point));
 }
@@ -678,15 +680,26 @@ QStringList PanelWidget::selectedFilePaths() const
     return paths;
 }
 
-QFileInfo PanelWidget::getFileInfoForIndex(const QModelIndex &index) const
-{
-    if (!index.isValid()) return QFileInfo();
-    return m_fileModel->fileInfo(mapToSource(index));
-}
-
 QModelIndex PanelWidget::mapToSource(const QModelIndex &proxyIndex) const
 {
     return m_proxyModel ? m_proxyModel->mapToSource(proxyIndex) : proxyIndex;
+}
+
+// Build a system-clipboard payload that other file managers understand:
+// standard text/uri-list plus the KDE and GNOME cut conventions.
+static QMimeData *makeClipboardMime(const QStringList &paths, bool cut)
+{
+    auto *mime = new QMimeData();
+    QList<QUrl> urls;
+    for (const QString &path : paths)
+        urls.append(QUrl::fromLocalFile(path));
+    mime->setUrls(urls);
+    mime->setData("application/x-kde-cutselection", cut ? "1" : "0");
+    QByteArray gnome = cut ? "cut" : "copy";
+    for (const QUrl &url : urls)
+        gnome += '\n' + url.toString(QUrl::FullyEncoded).toUtf8();
+    mime->setData("x-special/gnome-copied-files", gnome);
+    return mime;
 }
 
 void PanelWidget::copySelected()
@@ -697,15 +710,7 @@ void PanelWidget::copySelected()
     s_cutMode = false;
     for (const QModelIndex &idx : selected)
         s_clipboardPaths.append(m_fileModel->filePath(mapToSource(idx)));
-    QClipboard *clipboard = QApplication::clipboard();
-    QMimeData *mimeData = new QMimeData();
-    QList<QUrl> urls;
-    for (const QString &path : s_clipboardPaths)
-        urls.append(QUrl::fromLocalFile(path));
-    mimeData->setUrls(urls);
-    // Store cut-mode flag in custom MIME type for cross-panel paste
-    mimeData->setData("application/x-totalcommander-cut", "0");
-    clipboard->setMimeData(mimeData);
+    QApplication::clipboard()->setMimeData(makeClipboardMime(s_clipboardPaths, false));
 }
 
 void PanelWidget::moveSelected()
@@ -716,28 +721,32 @@ void PanelWidget::moveSelected()
     s_cutMode = true;
     for (const QModelIndex &idx : selected)
         s_clipboardPaths.append(m_fileModel->filePath(mapToSource(idx)));
-    QClipboard *clipboard = QApplication::clipboard();
-    QMimeData *mimeData = new QMimeData();
-    QList<QUrl> urls;
-    for (const QString &path : s_clipboardPaths)
-        urls.append(QUrl::fromLocalFile(path));
-    mimeData->setUrls(urls);
-    // Store cut-mode flag — "1" so the other panel knows this is a cut operation
-    mimeData->setData("application/x-totalcommander-cut", "1");
-    clipboard->setMimeData(mimeData);
+    QApplication::clipboard()->setMimeData(makeClipboardMime(s_clipboardPaths, true));
 }
 
 void PanelWidget::pasteClipboard()
 {
-    if (s_clipboardPaths.isEmpty()) return;
+    QStringList paths = s_clipboardPaths;
+    bool cut = s_cutMode;
+
+    // Nothing internal? Fall back to the system clipboard so files copied
+    // from other file managers can be pasted here.
+    if (paths.isEmpty()) {
+        const QMimeData *mime = QApplication::clipboard()->mimeData();
+        if (mime && mime->hasFormat("text/uri-list")) {
+            for (const QUrl &url : mime->urls())
+                if (url.isLocalFile()) paths.append(url.toLocalFile());
+            if (mime->hasFormat("application/x-kde-cutselection"))
+                cut = mime->data("application/x-kde-cutselection") == "1";
+            else if (mime->hasFormat("x-special/gnome-copied-files"))
+                cut = mime->data("x-special/gnome-copied-files").startsWith("cut");
+        }
+    }
+    if (paths.isEmpty()) return;
 
     QString destDir = currentDirectory();
-    if (s_cutMode) {
-        startFileOp(FileOpWorker::Move, s_clipboardPaths, destDir);
-    } else {
-        startFileOp(FileOpWorker::Copy, s_clipboardPaths, destDir);
-    }
-    if (s_cutMode) { s_clipboardPaths.clear(); s_cutMode = false; }
+    startFileOp(cut ? FileOpWorker::Move : FileOpWorker::Copy, paths, destDir);
+    if (cut) { s_clipboardPaths.clear(); s_cutMode = false; }
 }
 
 void PanelWidget::deleteSelected()
@@ -1282,9 +1291,6 @@ void PanelWidget::setDirectory(const QString &path)
 }
 
 QString PanelWidget::currentDirectory() const { return m_pathEdit->text(); }
-QStringList PanelWidget::getClipboardPaths() const { return s_clipboardPaths; }
-bool PanelWidget::isCutMode() const { return s_cutMode; }
-void PanelWidget::clearClipboard() { s_clipboardPaths.clear(); s_cutMode = false; }
 
 QIcon PanelWidget::getFileIcon(const QString &filePath)
 {
