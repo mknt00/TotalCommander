@@ -17,6 +17,7 @@
 
 class PanelWidget;
 class PanelTabWidget;
+class QuickViewWidget;
 class BookmarkManager;
 class LocalizationManager;
 class SettingsManager;
@@ -50,6 +51,8 @@ private:
     void saveWindowState();
     void restoreWindowState();
     void updateSplitterInset();
+    void toggleQuickView();
+    void closeQuickView(int side);
     void applySettingsToUI();
     PanelWidget *activePanel();
     void activateNextPanel();
@@ -78,6 +81,8 @@ private:
     bool m_syncingColumnWidth;
     bool m_initialCenteringDone = false;  // first-show 50/50 centering finished
     int m_splitterTopInset = 0;           // handle paint starts at the file-list header row
+    QPointer<QuickViewWidget> m_quickView[2];  // per side (0=left, 1=right)
+    QPointer<QWidget> m_tabBeforeQuickView[2]; // tab to restore on close
 
     // Core components
     LocalizationManager *m_localizationManager;

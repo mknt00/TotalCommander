@@ -15,6 +15,7 @@
 #include "permissiondialog.h"
 #include "systeminfodialog.h"
 #include "bookmarkmanager.h"
+#include "quickviewwidget.h"
 #include "thememanager.h"
 #include "paneltabwidget.h"
 #include <QSplitter>
@@ -154,6 +155,10 @@ void MainWindow::setupMenuBar()
     // so text-entry widgets keep using Tab for focus travel/completion.
     QAction *switchPanelAction = viewMenu->addAction(tr("Switch &Panel\tTab"));
     connect(switchPanelAction, &QAction::triggered, this, &MainWindow::activateNextPanel);
+
+    QAction *quickViewAction = viewMenu->addAction(tr("&Quick View\tF3"));
+    quickViewAction->setStatusTip(tr("Show the focused file in the opposite panel (Esc to close)"));
+    connect(quickViewAction, &QAction::triggered, this, &MainWindow::toggleQuickView);
     viewMenu->addSeparator();
     QAction *darkModeAction = viewMenu->addAction(tr("&Dark Mode"));
     darkModeAction->setCheckable(true);
@@ -545,6 +550,18 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
                 }
             }
         }
+        if (ke->key() == Qt::Key_F3 && !ke->modifiers()) {
+            // F3: quick view of the focused file in the opposite panel
+            QWidget *w = QApplication::focusWidget();
+            while (w && w->window() == this) {
+                if (w == m_leftPanel->currentPanel()
+                    || w == m_rightPanel->currentPanel()) {
+                    toggleQuickView();
+                    return true;
+                }
+                w = w->parentWidget();
+            }
+        }
     }
     return QMainWindow::eventFilter(obj, event);
 }
@@ -570,6 +587,48 @@ void MainWindow::activateNextPanel()
     m_activePanel = (m_activePanel == m_leftPanel->currentPanel())
         ? m_rightPanel->currentPanel() : m_leftPanel->currentPanel();
     if (m_activePanel) m_activePanel->getTreeView()->setFocus();
+}
+
+// F3: show the focused file in the opposite panel (as an extra tab) or, if
+// that side already shows a quick view, close it again.
+void MainWindow::toggleQuickView()
+{
+    PanelWidget *src = activePanel();
+    if (!src) return;
+    const int targetSide = (src == m_leftPanel->currentPanel()) ? 1 : 0;
+    PanelTabWidget *target = targetSide ? m_rightPanel : m_leftPanel;
+
+    if (m_quickView[targetSide]) {
+        closeQuickView(targetSide);
+        return;
+    }
+
+    const QString path = src->currentFilePath();
+    if (path.isEmpty()) {
+        statusBar()->showMessage(tr("No file to preview"), 3000);
+        return;
+    }
+
+    auto *view = new QuickViewWidget(path);
+    m_tabBeforeQuickView[targetSide] = target->currentWidget();
+    m_quickView[targetSide] = view;
+    const int idx = target->addTab(view, tr("Quick View"));
+    target->setCurrentIndex(idx);
+    connect(view, &QuickViewWidget::closeRequested, this,
+            [this, targetSide]() { closeQuickView(targetSide); });
+    view->setFocus();
+}
+
+void MainWindow::closeQuickView(int side)
+{
+    PanelTabWidget *target = side ? m_rightPanel : m_leftPanel;
+    if (m_quickView[side]) {
+        if (m_tabBeforeQuickView[side])
+            target->setCurrentWidget(m_tabBeforeQuickView[side]);
+        target->closeTabWidget(m_quickView[side]);
+        m_quickView[side] = nullptr;
+        m_tabBeforeQuickView[side] = nullptr;
+    }
 }
 
 void MainWindow::setupLocalization()

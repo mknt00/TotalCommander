@@ -49,6 +49,8 @@ QStringList PanelWidget::s_clipboardPaths;
 #include <QDrag>
 #include <QAbstractItemView>
 #include <QSortFilterProxyModel>
+#include <QItemSelectionModel>
+#include <QRegularExpression>
 #include <QProgressDialog>
 #include <QSet>
 #include <QThread>
@@ -210,11 +212,18 @@ void PanelWidget::setupUI()
         "QLineEdit { border:1px solid; border-radius:4px; padding:4px 8px; font-size:14px; }"
     );
 
+    m_filterEdit = new QLineEdit(this);
+    m_filterEdit->setPlaceholderText(tr("Filter (Esc to clear)"));
+    m_filterEdit->setClearButtonEnabled(true);
+    m_filterEdit->setMaximumHeight(26);
+    m_filterEdit->setVisible(false);
+
     m_layout = new QVBoxLayout(this);
     m_layout->setContentsMargins(0, 0, 0, 0);
     m_layout->setSpacing(0);
     m_layout->addWidget(m_pathEdit);
     m_layout->addWidget(m_fileView);
+    m_layout->addWidget(m_filterEdit);
     setLayout(m_layout);
 }
 
@@ -239,6 +248,22 @@ void PanelWidget::setupColumnHeaders()
 
 bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
 {
+    // Filter box: Esc clears and hides, Backspace on empty hides.
+    if (watched == m_filterEdit && event->type() == QEvent::KeyPress) {
+        auto *ke = static_cast<QKeyEvent *>(event);
+        if (ke->key() == Qt::Key_Escape) {
+            m_filterEdit->clear();
+            m_filterEdit->hide();
+            m_fileView->setFocus();
+            return true;
+        }
+        if (ke->key() == Qt::Key_Backspace && m_filterEdit->text().isEmpty()) {
+            m_filterEdit->hide();
+            m_fileView->setFocus();
+            return true;
+        }
+        return false;
+    }
     if (watched == m_fileView && event->type() == QEvent::KeyPress) {
         QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
         if (keyEvent->matches(QKeySequence::Copy)) {
@@ -279,6 +304,26 @@ bool PanelWidget::eventFilter(QObject *watched, QEvent *event)
         }
         if (keyEvent->key() == Qt::Key_Backspace) {
             goToParent(); // Backspace = go to parent directory
+            return true;
+        }
+        // Numpad +/-: select/deselect by wildcard mask (Total Commander)
+        if (keyEvent->key() == Qt::Key_Plus
+            && (keyEvent->modifiers() & Qt::KeypadModifier)) {
+            selectByMask(true);
+            return true;
+        }
+        if (keyEvent->key() == Qt::Key_Minus
+            && (keyEvent->modifiers() & Qt::KeypadModifier)) {
+            selectByMask(false);
+            return true;
+        }
+        // Any printable character starts type-to-filter
+        if (!keyEvent->text().isEmpty()
+            && keyEvent->text().front().isPrint()
+            && (keyEvent->modifiers() & ~(Qt::ShiftModifier | Qt::KeypadModifier)) == 0) {
+            m_filterEdit->setVisible(true);
+            m_filterEdit->setFocus();
+            m_filterEdit->setText(keyEvent->text());
             return true;
         }
         if (keyEvent->matches(QKeySequence::Refresh)) {
@@ -478,6 +523,14 @@ void PanelWidget::setupContextMenu()
     m_fileView->addAction(m_pasteAction);
     m_fileView->addAction(m_deleteAction);
     m_fileView->addAction(m_renameAction);
+
+    // Filter box behavior: Enter returns to the tree keeping the filter,
+    // Esc clears and hides, Backspace on empty hides. Watched by eventFilter.
+    m_filterEdit->installEventFilter(this);
+    connect(m_filterEdit, &QLineEdit::textChanged, this, &PanelWidget::applyFilter);
+    connect(m_filterEdit, &QLineEdit::returnPressed, this, [this]() {
+        m_fileView->setFocus();
+    });
 
     connect(m_openAction, &QAction::triggered, this, &PanelWidget::openSelected);
     connect(m_openWithAction, &QAction::triggered, this, &PanelWidget::openSelectedWith);
@@ -1081,6 +1134,42 @@ void PanelWidget::navigateForward()
     showDirectory(next);
 }
 
+// Type-to-filter: empty text clears the filter and hides the box.
+void PanelWidget::applyFilter(const QString &text)
+{
+    m_proxyModel->setFilterText(text);
+    if (text.isEmpty())
+        m_filterEdit->hide();
+}
+
+// Numpad +/-: select (or deselect) every entry matching a wildcard mask.
+void PanelWidget::selectByMask(bool select)
+{
+    QSettings settings("TotalCommander", "TotalCommander");
+    const QString lastMask = settings.value("ui/selectMask", "*").toString();
+    bool ok = false;
+    const QString mask = InputDialog::getText(
+        select ? tr("Select by Mask") : tr("Deselect by Mask"),
+        tr("Mask (wildcards, e.g. *.jpg):"),
+        lastMask, &ok, this);
+    if (!ok || mask.isEmpty()) return;
+    settings.setValue("ui/selectMask", mask);
+
+    const QRegularExpression re =
+        QRegularExpression::fromWildcard(mask, Qt::CaseInsensitive);
+    QItemSelectionModel *sel = m_fileView->selectionModel();
+    const QItemSelectionModel::SelectionFlags flags =
+        select ? QItemSelectionModel::Select : QItemSelectionModel::Deselect;
+    int matched = 0;
+    for (int r = 0; r < m_proxyModel->rowCount(); ++r) {
+        const QModelIndex proxyIdx = m_proxyModel->index(r, 0);
+        const QString name = m_fileModel->fileName(mapToSource(proxyIdx));
+        if (!re.match(name).hasMatch()) continue;
+        sel->select(proxyIdx, flags | QItemSelectionModel::Rows);
+        matched++;
+    }
+}
+
 // Backspace: step up one directory level — a new navigation, so the forward
 // history is discarded.
 void PanelWidget::goToParent()
@@ -1092,6 +1181,14 @@ void PanelWidget::goToParent()
 
 void PanelWidget::showDirectory(const QString &path)
 {
+    // Filters do not survive a directory change.
+    if (m_filterEdit) {
+        m_filterEdit->blockSignals(true);
+        m_filterEdit->clear();
+        m_filterEdit->blockSignals(false);
+        m_filterEdit->hide();
+        m_proxyModel->setFilterText(QString());
+    }
     m_fileModel->setRootPath(path);
     m_fileView->setRootIndex(m_proxyModel->mapFromSource(m_fileModel->index(path)));
     m_pathEdit->setText(path);
@@ -1298,6 +1395,17 @@ void PanelWidget::setDirectory(const QString &path)
 }
 
 QString PanelWidget::currentDirectory() const { return m_pathEdit->text(); }
+
+QString PanelWidget::currentFilePath() const
+{
+    const QModelIndexList sel = m_fileView->selectionModel()->selectedRows(0);
+    const QModelIndex proxyIdx = sel.isEmpty()
+        ? m_fileView->selectionModel()->currentIndex() : sel.first();
+    if (!proxyIdx.isValid()) return QString();
+    const QModelIndex src = mapToSource(proxyIdx);
+    if (m_fileModel->isDir(src)) return QString();
+    return m_fileModel->filePath(src);
+}
 
 QIcon PanelWidget::getFileIcon(const QString &filePath)
 {

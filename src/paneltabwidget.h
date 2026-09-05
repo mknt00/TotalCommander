@@ -16,6 +16,7 @@ public:
 
     void addPanel(const QString &path = QString());
     void closeCurrentTab();
+    void closeTabWidget(QWidget *w);   // remove and delete an arbitrary tab (e.g. quick view)
     PanelWidget *currentPanel() const;
 
     // The array name distinguishes the left side from the right side in the

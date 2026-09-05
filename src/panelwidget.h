@@ -57,6 +57,7 @@ public:
     QTreeView *getTreeView() const { return m_fileView; }
     void selectAllFiles() { m_fileView->selectAll(); }
     QStringList selectedFilePaths() const;
+    QString currentFilePath() const;   // selection first, else item under cursor; files only
 
     bool isInTrash() const;
     static QString trashPath();
@@ -78,6 +79,7 @@ private slots:
     void onItemDoubleClicked(const QModelIndex &index);
     void onContextMenuRequested(const QPoint &point);
     void deleteSelected();
+    void selectByMask(bool select);
     void renameSelected();
     void createDirectory();
     void createFile();
@@ -121,12 +123,14 @@ private:
     void updateNavButtonState();
     void showDirectory(const QString &path);
     void goToParent();
+    void applyFilter(const QString &text);
     QModelIndex mapToSource(const QModelIndex &proxyIndex) const;
     void openFile(const QString &path);
 
+    QLineEdit *m_filterEdit = nullptr;   // type-to-filter box (hidden until used)
     DragDropTreeView *m_fileView;
     QFileSystemModel *m_fileModel;
-    class QSortFilterProxyModel *m_proxyModel;
+    DirFirstProxyModel *m_proxyModel;
     QLineEdit *m_pathEdit;
     QToolBar *m_toolBar;
     QMenu *m_contextMenu;

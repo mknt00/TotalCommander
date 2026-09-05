@@ -58,15 +58,24 @@ public:
                const QModelIndex &index) const override;
 };
 
-// Proxy model that always sorts directories first, then files
+// Proxy model that always sorts directories first, then files. Also carries
+// the type-to-filter text for the panel (directories stay visible so the
+// folder tree remains navigable).
 class DirFirstProxyModel : public QSortFilterProxyModel
 {
 public:
     explicit DirFirstProxyModel(QObject *parent = nullptr)
         : QSortFilterProxyModel(parent) {}
 
+    void setFilterText(const QString &text);
+    QString filterText() const { return m_filter; }
+
 protected:
+    bool filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const override;
     bool lessThan(const QModelIndex &left, const QModelIndex &right) const override;
+
+private:
+    QString m_filter;
 };
 
 // Model with icon provider + foreground colors + permissions column

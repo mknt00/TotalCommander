@@ -72,6 +72,14 @@ void PanelTabWidget::closeCurrentTab()
     w->deleteLater();
 }
 
+void PanelTabWidget::closeTabWidget(QWidget *w)
+{
+    const int idx = indexOf(w);
+    if (idx < 0) return;
+    removeTab(idx);
+    w->deleteLater();
+}
+
 PanelWidget *PanelTabWidget::currentPanel() const
 {
     return qobject_cast<PanelWidget *>(currentWidget());

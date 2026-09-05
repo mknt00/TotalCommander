@@ -5,6 +5,7 @@
 #include <QStyle>
 #include <QFileInfo>
 #include <QHash>
+#include <QRegularExpression>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
@@ -189,6 +190,34 @@ void FileViewDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opti
 // ============================================================
 // DirFirstProxyModel
 // ============================================================
+
+void DirFirstProxyModel::setFilterText(const QString &text)
+{
+    if (m_filter == text) return;
+    m_filter = text;
+    invalidateFilter();
+}
+
+bool DirFirstProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const
+{
+    if (m_filter.isEmpty())
+        return QSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent);
+
+    QFileSystemModel *fsModel = qobject_cast<QFileSystemModel *>(sourceModel());
+    if (!fsModel)
+        return QSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent);
+
+    const QModelIndex idx = sourceModel()->index(sourceRow, 0, sourceParent);
+    // Directories always stay visible so the tree remains navigable.
+    if (fsModel->isDir(idx))
+        return true;
+
+    const QString name = fsModel->fileName(idx);
+    if (m_filter.contains('*') || m_filter.contains('?'))
+        return QRegularExpression::fromWildcard(m_filter, Qt::CaseInsensitive)
+            .match(name).hasMatch();
+    return name.contains(m_filter, Qt::CaseInsensitive);
+}
 
 bool DirFirstProxyModel::lessThan(const QModelIndex &left, const QModelIndex &right) const
 {
