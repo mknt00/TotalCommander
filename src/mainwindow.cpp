@@ -107,8 +107,8 @@ void MainWindow::setupUI()
 
     m_leftPanel->currentPanel()->setDirectory(leftPath);
     m_rightPanel->currentPanel()->setDirectory(rightPath);
-    m_leftPanel->restorePaths();
-    m_rightPanel->restorePaths();
+    m_leftPanel->restorePaths(QStringLiteral("leftPanelTabs"));
+    m_rightPanel->restorePaths(QStringLiteral("rightPanelTabs"));
 }
 
 void MainWindow::setupMenuBar()
@@ -685,12 +685,11 @@ void MainWindow::saveWindowState()
 {
     m_settingsManager->setSetting("window/geometry", saveGeometry());
     m_settingsManager->setSetting("window/state", saveState());
-    m_settingsManager->setSetting("window/splitter", m_splitter->saveState());
     m_settingsManager->setSetting("leftPanel/header", m_leftPanel->currentPanel()->headerState());
     m_settingsManager->setSetting("rightPanel/header", m_rightPanel->currentPanel()->headerState());
-    // Persist every open tab's directory (both sides)
-    m_leftPanel->saveAllPaths();
-    m_rightPanel->saveAllPaths();
+    // Persist every open tab's directory — each side under its own key
+    m_leftPanel->saveAllPaths(QStringLiteral("leftPanelTabs"));
+    m_rightPanel->saveAllPaths(QStringLiteral("rightPanelTabs"));
 }
 
 void MainWindow::restoreWindowState()
@@ -701,12 +700,6 @@ void MainWindow::restoreWindowState()
 
     QVariant state = m_settingsManager->getSetting("window/state");
     if (state.isValid()) restoreState(state.toByteArray());
-
-    QVariant splitter = m_settingsManager->getSetting("window/splitter");
-    if (splitter.isValid()) {
-        m_splitter->restoreState(splitter.toByteArray());
-        m_splitterRestored = true;
-    }
 
     QVariant leftHeader = m_settingsManager->getSetting("leftPanel/header");
     if (leftHeader.isValid()) m_leftPanel->currentPanel()->restoreHeaderState(leftHeader.toByteArray());
@@ -724,16 +717,14 @@ void MainWindow::closeEvent(QCloseEvent *event)
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
-    // Center the splitter exactly once, on the first resize after show —
-    // afterwards the user's divider position (and any restored state) wins.
+    // Center the splitter exactly once, on the first resize after show, so
+    // both panels start out strictly symmetric (50/50).
     if (m_splitter && !m_initialCenteringDone) {
         m_initialCenteringDone = true;
-        if (!m_splitterRestored) {
-            int total = m_splitter->width();
-            int handle = m_splitter->handleWidth();
-            int half = (total - handle) / 2;
-            m_splitter->setSizes({half, total - handle - half});
-        }
+        int total = m_splitter->width();
+        int handle = m_splitter->handleWidth();
+        int half = (total - handle) / 2;
+        m_splitter->setSizes({half, total - handle - half});
     }
 }
 

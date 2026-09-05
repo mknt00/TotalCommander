@@ -18,8 +18,10 @@ public:
     void closeCurrentTab();
     PanelWidget *currentPanel() const;
 
-    void saveAllPaths();
-    void restorePaths();
+    // The array name distinguishes the left side from the right side in the
+    // shared settings file, so each side restores its own tabs.
+    void saveAllPaths(const QString &arrayName);
+    void restorePaths(const QString &arrayName);
 
 signals:
     // Relayed from each PanelWidget so MainWindow can drive the status bar

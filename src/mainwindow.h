@@ -75,7 +75,6 @@ private:
     QLineEdit *m_commandLine;
     QLineEdit *m_commandLineLeft;
     bool m_syncingColumnWidth;
-    bool m_splitterRestored = false;      // a saved splitter state was applied
     bool m_initialCenteringDone = false;  // first-show 50/50 centering finished
 
     // Core components

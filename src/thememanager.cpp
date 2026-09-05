@@ -1,5 +1,9 @@
 #include "thememanager.h"
 
+#include <QApplication>
+#include <QPalette>
+#include <QStyleFactory>
+
 ThemeManager* ThemeManager::instance()
 {
     static ThemeManager inst;
@@ -13,14 +17,31 @@ ThemeManager::ThemeManager(QObject *parent)
 
 void ThemeManager::setTheme(Theme theme)
 {
-    if (m_currentTheme == theme) return;
+    const bool changed = (m_currentTheme != theme);
     m_currentTheme = theme;
 
+    // Always apply, including the default light theme on startup: widget
+    // rules elsewhere assume the theme stylesheet provides the menu/item
+    // highlight states.
     qApp->setStyle(QStyleFactory::create("Fusion"));
     qApp->setStyleSheet(theme == WindowsDark ? darkStyleSheet() : lightStyleSheet());
 
+    // Theme tooltips via the palette, not the stylesheet: QTipLabel does not
+    // account for stylesheet box properties when computing its size, which
+    // clips the text (first tooltip fine, reused ones broken when moving
+    // between widgets).
+    QPalette pal = qApp->palette();
+    if (theme == WindowsDark) {
+        pal.setColor(QPalette::ToolTipBase, QColor(0x2d, 0x2d, 0x2d));
+        pal.setColor(QPalette::ToolTipText, QColor(0xe0, 0xe0, 0xe0));
+    } else {
+        pal.setColor(QPalette::ToolTipBase, QColor(0xff, 0xff, 0xff));
+        pal.setColor(QPalette::ToolTipText, QColor(0x1a, 0x1a, 0x1a));
+    }
+    qApp->setPalette(pal);
+
     saveSettings();
-    emit themeChanged(theme);
+    if (changed) emit themeChanged(theme);
 }
 
 void ThemeManager::loadSettings()
@@ -285,14 +306,8 @@ QString ThemeManager::lightStyleSheet() const
             border-radius: 2px;
         }
 
-        /* ========== Tool Tips ========== */
-        QToolTip {
-            /* No border/padding here: QTipLabel does not account for
-               stylesheet box properties when computing its size, so the
-               tooltip text gets clipped to a tiny box. */
-            background: #ffffff;
-            color: #1a1a1a;
-        }
+        /* Tooltips are themed via QPalette in setTheme() — stylesheet
+           box properties on QToolTip clip the tooltip text. */
 
         /* ========== Message Box ========== */
         QMessageBox { background: #f3f3f3; }
@@ -550,14 +565,8 @@ QString ThemeManager::darkStyleSheet() const
             border-radius: 2px;
         }
 
-        /* ========== Tool Tips ========== */
-        QToolTip {
-            /* No border/padding here: QTipLabel does not account for
-               stylesheet box properties when computing its size, so the
-               tooltip text gets clipped to a tiny box. */
-            background: #2d2d2d;
-            color: #e0e0e0;
-        }
+        /* Tooltips are themed via QPalette in setTheme() — stylesheet
+           box properties on QToolTip clip the tooltip text. */
 
         /* ========== Message Box ========== */
         QMessageBox { background: #252526; }

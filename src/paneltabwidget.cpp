@@ -92,11 +92,11 @@ void PanelTabWidget::onTabBarDoubleClicked(int index)
     addPanel(QDir::homePath());
 }
 
-void PanelTabWidget::saveAllPaths()
+void PanelTabWidget::saveAllPaths(const QString &arrayName)
 {
     QSettings settings("TotalCommander", "TotalCommander");
-    settings.remove("panelTabs");
-    settings.beginWriteArray("panelTabs");
+    settings.remove(arrayName);
+    settings.beginWriteArray(arrayName);
     for (int i = 0; i < count(); ++i) {
         PanelWidget *panel = qobject_cast<PanelWidget *>(widget(i));
         if (panel) {
@@ -107,10 +107,10 @@ void PanelTabWidget::saveAllPaths()
     settings.endArray();
 }
 
-void PanelTabWidget::restorePaths()
+void PanelTabWidget::restorePaths(const QString &arrayName)
 {
     QSettings settings("TotalCommander", "TotalCommander");
-    int size = settings.beginReadArray("panelTabs");
+    int size = settings.beginReadArray(arrayName);
     if (size == 0) { settings.endArray(); return; }
 
     // Remove default tab
