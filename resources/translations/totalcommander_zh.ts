@@ -1886,121 +1886,201 @@ This cannot be undone.</source>
 <context>
     <name>ProcessDialog</name>
     <message>
-        <location filename="../../src/processdialog.cpp" line="107" />
+        <location filename="../../src/processdialog.cpp" line="192" />
         <source>Process Manager</source>
         <translation>进程管理器</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="132" />
+        <location filename="../../src/processdialog.cpp" line="235" />
         <source>Search:</source>
         <translation>搜索：</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="134" />
+        <location filename="../../src/processdialog.cpp" line="237" />
         <source>Filter processes...</source>
         <translation>筛选进程...</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="136" />
+        <location filename="../../src/processdialog.cpp" line="239" />
+        <source>Tree View</source>
+        <translation>树形视图</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="241" />
+        <source>Group processes by parent (flat list / tree)</source>
+        <translation>按父进程分组（平铺列表/树形）</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="243" />
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="138" />
-        <location filename="../../src/processdialog.cpp" line="153" />
-        <location filename="../../src/processdialog.cpp" line="415" />
+        <location filename="../../src/processdialog.cpp" line="245" />
+        <location filename="../../src/processdialog.cpp" line="275" />
+        <location filename="../../src/processdialog.cpp" line="660" />
+        <location filename="../../src/processdialog.cpp" line="683" />
         <source>Kill Process</source>
         <translation>结束进程</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>PID</source>
         <translation>PID</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>User</source>
         <translation>用户</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>CPU%</source>
         <translation>CPU%</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>MEM%</source>
         <translation>内存%</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>Command</source>
         <translation>命令</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
+        <location filename="../../src/processdialog.cpp" line="262" />
         <source>Ports</source>
         <translation>端口</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143" />
+        <location filename="../../src/processdialog.cpp" line="250" />
         <source>Full Command</source>
         <translation>完整命令</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="151" />
+        <location filename="../../src/processdialog.cpp" line="273" />
         <source>Process Details</source>
         <translation>进程详情</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="231" />
+        <location filename="../../src/processdialog.cpp" line="310" />
+        <source> (%1 unavailable — related columns are limited)</source>
+        <translation>（%1 不可用——相关列受限）</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="343" />
         <source>%1 processes running.</source>
         <translation>共 %1 个进程。</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="341" />
+        <location filename="../../src/processdialog.cpp" line="622" />
         <source>&lt;h3&gt;Process Details (PID: %1)&lt;/h3&gt;&lt;table cellpadding='4'&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;User:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;CPU Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Memory Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%4&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Resident Memory:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%5&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Uptime:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%6&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Listening Ports:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Full Command:&lt;/b&gt;&lt;/td&gt;&lt;td style='max-width:400px; word-wrap:break-word;'&gt;%8&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</source>
         <translation>&lt;h3&gt;进程详情（PID: %1）&lt;/h3&gt;&lt;table cellpadding='4'&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;用户：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;CPU 占用：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;内存占用：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%4&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;常驻内存：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%5&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;运行时间：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%6&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;监听端口：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;完整命令：&lt;/b&gt;&lt;/td&gt;&lt;td style='max-width:400px; word-wrap:break-word;'&gt;%8&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="355" />
+        <location filename="../../src/processdialog.cpp" line="636" />
         <source>Process %1</source>
         <translation>进程 %1</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="366" />
+        <location filename="../../src/processdialog.cpp" line="654" />
+        <source>%1 (%2)
+</source>
+        <translation>%1（%2）
+</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="657" />
+        <source>…and %1 more
+</source>
+        <translation>…以及另外 %1 个
+</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="662" />
+        <source>Terminate process %1?</source>
+        <translation>要结束进程 %1 吗？</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="663" />
+        <source>Terminate %1 processes?</source>
+        <translation>要结束 %1 个进程吗？</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="684" />
+        <source>%1 process(es) are still running after SIGTERM.</source>
+        <translation>%1 个进程在 SIGTERM 后仍在运行。</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="686" />
+        <source>Force kill (SIGKILL) them? Unsaved data may be lost.</source>
+        <translation>强制结束（SIGKILL）它们？未保存的数据可能丢失。</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="687" />
+        <source>Force Kill</source>
+        <translation>强制结束</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="688" />
+        <source>Use sudo</source>
+        <translation>使用 sudo</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="700" />
         <source>Sudo Password</source>
         <translation>Sudo 密码</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="367" />
+        <location filename="../../src/processdialog.cpp" line="701" />
+        <source>Enter your sudo password to kill the remaining processes:</source>
+        <translation>输入 sudo 密码以结束剩余进程：</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="704" />
+        <source>Killing aborted.</source>
+        <translation>已中止结束操作。</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="712" />
+        <source>%1 process(es) left running.</source>
+        <translation>%1 个进程仍在运行。</translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="721" />
+        <source>Killed: %1, still running: %2</source>
+        <translation>已结束：%1，仍在运行：%2</translation>
+    </message>
+    <message>
         <source>Enter your sudo password to kill process %1:</source>
-        <translation>输入 sudo 密码以结束进程 %1：</translation>
+        <translation type="vanished">输入 sudo 密码以结束进程 %1：</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="386" />
         <source>Permission Denied</source>
-        <translation>权限不足</translation>
+        <translation type="vanished">权限不足</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="387" />
         <source>Failed to kill process %1. Try with sudo?</source>
-        <translation>结束进程 %1 失败。要尝试使用 sudo 吗？</translation>
+        <translation type="vanished">结束进程 %1 失败。要尝试使用 sudo 吗？</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="393" />
         <source>Error</source>
-        <translation>错误</translation>
+        <translation type="vanished">错误</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="394" />
         <source>Failed to kill process %1 with sudo. Wrong password?</source>
-        <translation>使用 sudo 结束进程 %1 失败。密码是否错误？</translation>
+        <translation type="vanished">使用 sudo 结束进程 %1 失败。密码是否错误？</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="416" />
         <source>Kill process %1 (%2)?</source>
-        <translation>要结束进程 %1（%2）吗？</translation>
+        <translation type="vanished">要结束进程 %1（%2）吗？</translation>
     </message>
 </context>
 <context>
@@ -2662,210 +2742,314 @@ This cannot be undone.</source>
 <context>
     <name>TextEditorWindow</name>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="69" />
+        <location filename="../../src/texteditorwindow.cpp" line="88" />
         <source>Unsaved Changes</source>
         <translation>未保存的更改</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="70" />
+        <location filename="../../src/texteditorwindow.cpp" line="89" />
         <source>The document has been modified. Save changes?
 %1</source>
         <translation>文档已被修改。是否保存更改？
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="138" />
+        <location filename="../../src/texteditorwindow.cpp" line="157" />
         <source>&amp;File</source>
         <translation>文件(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="140" />
+        <location filename="../../src/texteditorwindow.cpp" line="159" />
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="145" />
+        <location filename="../../src/texteditorwindow.cpp" line="164" />
         <source>Save &amp;As...</source>
         <translation>另存为(&amp;A)...</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="151" />
+        <location filename="../../src/texteditorwindow.cpp" line="170" />
         <source>&amp;Close</source>
         <translation>关闭(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="156" />
+        <location filename="../../src/texteditorwindow.cpp" line="175" />
         <source>&amp;Edit</source>
         <translation>编辑(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="158" />
+        <location filename="../../src/texteditorwindow.cpp" line="177" />
         <source>&amp;Undo</source>
         <translation>撤销(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="162" />
+        <location filename="../../src/texteditorwindow.cpp" line="181" />
         <source>&amp;Redo</source>
         <translation>重做(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="168" />
+        <location filename="../../src/texteditorwindow.cpp" line="187" />
         <source>Select &amp;All</source>
         <translation>全选(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="173" />
+        <location filename="../../src/texteditorwindow.cpp" line="192" />
         <source>&amp;View</source>
         <translation>视图(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="176" />
+        <location filename="../../src/texteditorwindow.cpp" line="195" />
         <source>Toggle &amp;Raw/Rendered View</source>
         <translation>切换 源码/渲染 视图(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="182" />
+        <location filename="../../src/texteditorwindow.cpp" line="229" />
         <source>&amp;Search</source>
         <translation>搜索(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="184" />
+        <location filename="../../src/texteditorwindow.cpp" line="231" />
         <source>&amp;Find...</source>
         <translation>查找(&amp;F)...</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="188" />
+        <location filename="../../src/texteditorwindow.cpp" line="235" />
         <source>&amp;Go to Line...</source>
         <translation>跳转到行(&amp;G)...</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="297" />
+        <location filename="../../src/texteditorwindow.cpp" line="438" />
         <source>Large File</source>
         <translation>大文件</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="298" />
+        <location filename="../../src/texteditorwindow.cpp" line="439" />
         <source>This file is %1 MB. Opening it may use a lot of memory.
 Do you want to continue?</source>
         <translation>该文件大小为 %1 MB，打开可能占用大量内存。
 要继续吗？</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="303" />
+        <location filename="../../src/texteditorwindow.cpp" line="444" />
         <source>(File load cancelled by user.)</source>
         <translation>（用户已取消加载文件。）</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="310" />
+        <location filename="../../src/texteditorwindow.cpp" line="451" />
+        <location filename="../../src/texteditorwindow.cpp" line="574" />
         <source>Error: Cannot open file.
 %1</source>
         <translation>错误：无法打开文件。
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="323" />
+        <location filename="../../src/texteditorwindow.cpp" line="464" />
         <source>Binary file — read-only hex view</source>
         <translation>二进制文件——只读十六进制视图</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="334" />
+        <location filename="../../src/texteditorwindow.cpp" line="477" />
         <source>Hex | %1 lines | %2 bytes</source>
         <translation>十六进制 | %1 行 | %2 字节</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="344" />
+        <location filename="../../src/texteditorwindow.cpp" line="487" />
         <source>Large file — read-only view</source>
         <translation>大文件——只读视图</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="362" />
+        <location filename="../../src/texteditorwindow.cpp" line="507" />
         <source>Line: 1 | %1 lines | %2 bytes</source>
         <translation>行：1 | %1 行 | %2 字节</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="367" />
+        <location filename="../../src/texteditorwindow.cpp" line="512" />
         <source>Text file — editable</source>
         <translation>文本文件——可编辑</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="391" />
         <source>Text file (Latin-1) — editable</source>
-        <translation>文本文件（Latin-1）——可编辑</translation>
+        <translation type="vanished">文本文件（Latin-1）——可编辑</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="411" />
+        <location filename="../../src/texteditorwindow.cpp" line="528" />
         <source>Line: %1, Col: %2 | %3 bytes</source>
         <translation>行：%1，列：%2 | %3 字节</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="415" />
+        <location filename="../../src/texteditorwindow.cpp" line="532" />
         <source>Line: 1 | %1 bytes</source>
         <translation>行：1 | %1 字节</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="448" />
-        <location filename="../../src/texteditorwindow.cpp" line="451" />
+        <location filename="../../src/texteditorwindow.cpp" line="657" />
+        <location filename="../../src/texteditorwindow.cpp" line="660" />
         <source>Toggle &amp;Raw/Rendered View (Ctrl+R)</source>
         <translation>切换 源码/渲染 视图(&amp;R)（Ctrl+R）</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="462" />
+        <location filename="../../src/texteditorwindow.cpp" line="676" />
+        <location filename="../../src/texteditorwindow.cpp" line="683" />
+        <location filename="../../src/texteditorwindow.cpp" line="695" />
+        <location filename="../../src/texteditorwindow.cpp" line="702" />
         <source>Save Error</source>
         <translation>保存错误</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="463" />
+        <location filename="../../src/texteditorwindow.cpp" line="696" />
         <source>Cannot write to file:
 %1</source>
         <translation>无法写入文件：
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="472" />
+        <location filename="../../src/texteditorwindow.cpp" line="708" />
         <source>Saved</source>
         <translation>已保存</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="480" />
+        <location filename="../../src/texteditorwindow.cpp" line="716" />
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="499" />
+        <location filename="../../src/texteditorwindow.cpp" line="735" />
         <source>Find</source>
         <translation>查找</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="499" />
+        <location filename="../../src/texteditorwindow.cpp" line="735" />
         <source>Find:</source>
         <translation>查找：</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="510" />
+        <location filename="../../src/texteditorwindow.cpp" line="746" />
         <source>Find...</source>
         <translation>查找...</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="534" />
-        <location filename="../../src/texteditorwindow.cpp" line="544" />
-        <location filename="../../src/texteditorwindow.cpp" line="554" />
+        <location filename="../../src/texteditorwindow.cpp" line="770" />
+        <location filename="../../src/texteditorwindow.cpp" line="780" />
+        <location filename="../../src/texteditorwindow.cpp" line="790" />
         <source>Not found: "%1"</source>
         <translation>未找到：“%1”</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="589" />
+        <location filename="../../src/texteditorwindow.cpp" line="825" />
         <source>Go to Line</source>
         <translation>跳转到行</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="589" />
+        <location filename="../../src/texteditorwindow.cpp" line="825" />
         <source>Line number:</source>
         <translation>行号：</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="609" />
+        <location filename="../../src/texteditorwindow.cpp" line="845" />
         <source>Line: %1, Col: %2 | %3 lines | %4 bytes</source>
         <translation>行：%1，列：%2 | %3 行 | %4 字节</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="34" />
+        <source>UTF-8</source>
+        <translation>UTF-8</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="35" />
+        <source>UTF-8 with BOM</source>
+        <translation>UTF-8 带 BOM</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="36" />
+        <source>UTF-16 LE</source>
+        <translation>UTF-16 LE</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="37" />
+        <source>UTF-16 BE</source>
+        <translation>UTF-16 BE</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="38" />
+        <source>GB18030 (Simplified Chinese)</source>
+        <translation>GB18030（简体中文）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="39" />
+        <source>GBK (Simplified Chinese)</source>
+        <translation>GBK（简体中文）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="40" />
+        <source>Big5 (Traditional Chinese)</source>
+        <translation>Big5（繁体中文）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="41" />
+        <source>Shift-JIS (Japanese)</source>
+        <translation>Shift-JIS（日语）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="42" />
+        <source>EUC-KR (Korean)</source>
+        <translation>EUC-KR（韩语）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="43" />
+        <source>Windows-1252 (Western)</source>
+        <translation>Windows-1252（西欧语言）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="44" />
+        <source>ISO-8859-1 (Latin-1)</source>
+        <translation>ISO-8859-1（拉丁-1）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="201" />
+        <source>&amp;Encoding</source>
+        <translation>编码(&amp;E)</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="206" />
+        <source>&amp;Auto Detect</source>
+        <translation>自动检测(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="595" />
+        <source>Reload File</source>
+        <translation>重新加载文件</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="596" />
+        <source>Switching the encoding reloads the file from disk and discards unsaved changes.
+Continue?</source>
+        <translation>切换编码将从磁盘重新加载文件，并丢弃未保存的更改。
+是否继续？</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="630" />
+        <source>%1 (detected)</source>
+        <translation>%1（自动检测）</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="677" />
+        <source>Unsupported encoding: %1</source>
+        <translation>不支持的编码：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="684" />
+        <source>The document contains characters that cannot be represented in %1.
+Pick a different encoding (e.g. UTF-8) from the Encoding menu first.</source>
+        <translation>文档中包含无法以 %1 编码表示的字符。
+请先在“编码”菜单中选择其他编码（如 UTF-8）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="703" />
+        <source>Failed to write the file:
+%1</source>
+        <translation>写入文件失败：
+%1</translation>
     </message>
 </context>
 </TS>

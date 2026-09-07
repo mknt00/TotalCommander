@@ -10,10 +10,20 @@
 #include <QMenu>
 #include <QThread>
 #include <QPointer>
+#include <QTreeWidget>
+#include <QStackedWidget>
 #include <atomic>
 
 class ProcessWorker;
 
+/**
+ * @brief Process manager: flat table or parent-child tree, live CPU% per
+ *        refresh interval, listening ports + established connection counts,
+ *        multi-process termination (SIGTERM → optional SIGKILL/sudo).
+ *
+ * Data collection runs on a persistent worker thread; the GUI only applies
+ * the resulting rows (diff update, no flicker).
+ */
 class ProcessDialog : public QDialog
 {
     Q_OBJECT
@@ -21,6 +31,12 @@ class ProcessDialog : public QDialog
 public:
     explicit ProcessDialog(QWidget *parent = nullptr);
     ~ProcessDialog() override;
+
+    int rowCount() const;   // flat-table row count (tests / status)
+
+protected:
+    void hideEvent(QHideEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
 private slots:
     void refresh();
@@ -31,27 +47,39 @@ private slots:
 
 private:
     void setupUI();
-    void startWorker();
+    void createWorker();
+    void startWorkerTick();
     void applyResults(const QList<QStringList> &rows);
-    int getCurrentPid();
-    bool killProcess(int pid, bool useSudo);
+    void applyTableRows(const QList<QStringList> &rows);
+    void populateTree(const QList<QStringList> &rows);
+    int currentPid() const;
+    QList<int> selectedPids() const;
+    QString processName(int pid) const;
+    static bool alive(int pid);
+    void sendSignal(int pid, const QString &signalName, bool useSudo);
     QString runCommand(const QString &cmd, const QStringList &args = {});
     QString runCommandWithSudo(const QString &cmd, const QStringList &args = {});
     void saveSelection();
     void restoreSelection();
+    void applyTreeFilter();
 
-    QTableWidget *m_table;
-    QLineEdit *m_searchBox;
-    QPushButton *m_refreshBtn;
-    QPushButton *m_killBtn;
-    QLabel *m_statusLabel;
-    QTimer *m_timer;
-    QMenu *m_contextMenu;
+    QStackedWidget *m_stack = nullptr;
+    QTableWidget *m_table = nullptr;
+    QTreeWidget *m_tree = nullptr;
+    QPushButton *m_treeBtn = nullptr;
+    QLineEdit *m_searchBox = nullptr;
+    QPushButton *m_refreshBtn = nullptr;
+    QPushButton *m_killBtn = nullptr;
+    QLabel *m_statusLabel = nullptr;
+    QTimer *m_timer = nullptr;
+    QMenu *m_contextMenu = nullptr;
     QString m_sudoPassword;
-    int m_lastSelectedPid;
+    int m_lastSelectedPid = -1;
 
-    // Data collection runs on a worker so the 3-second auto refresh never
-    // blocks the GUI thread.
+    QList<QStringList> m_lastRows;      // pid, ppid, user, cpu, mem, comm, ports, cmdline
+    QString m_toolNotes;                // e.g. ss unavailable
+    bool m_treeMode = false;
+
     QThread *m_workerThread = nullptr;
     QPointer<ProcessWorker> m_worker;
     std::atomic_bool m_refreshPending{false};

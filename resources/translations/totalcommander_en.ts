@@ -1859,120 +1859,174 @@ This cannot be undone.</source>
 <context>
     <name>ProcessDialog</name>
     <message>
-        <location filename="../../src/processdialog.cpp" line="107"/>
+        <location filename="../../src/processdialog.cpp" line="192"/>
         <source>Process Manager</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="132"/>
+        <location filename="../../src/processdialog.cpp" line="235"/>
         <source>Search:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="134"/>
+        <location filename="../../src/processdialog.cpp" line="237"/>
         <source>Filter processes...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="136"/>
+        <location filename="../../src/processdialog.cpp" line="239"/>
+        <source>Tree View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="241"/>
+        <source>Group processes by parent (flat list / tree)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="243"/>
         <source>Refresh</source>
         <translation type="unfinished">Refresh</translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="138"/>
-        <location filename="../../src/processdialog.cpp" line="153"/>
-        <location filename="../../src/processdialog.cpp" line="415"/>
+        <location filename="../../src/processdialog.cpp" line="245"/>
+        <location filename="../../src/processdialog.cpp" line="275"/>
+        <location filename="../../src/processdialog.cpp" line="660"/>
+        <location filename="../../src/processdialog.cpp" line="683"/>
         <source>Kill Process</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>PID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>User</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>CPU%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>MEM%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>Command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
+        <location filename="../../src/processdialog.cpp" line="262"/>
         <source>Ports</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="143"/>
+        <location filename="../../src/processdialog.cpp" line="250"/>
         <source>Full Command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="151"/>
+        <location filename="../../src/processdialog.cpp" line="273"/>
         <source>Process Details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="231"/>
+        <location filename="../../src/processdialog.cpp" line="310"/>
+        <source> (%1 unavailable — related columns are limited)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="343"/>
         <source>%1 processes running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="341"/>
+        <location filename="../../src/processdialog.cpp" line="622"/>
         <source>&lt;h3&gt;Process Details (PID: %1)&lt;/h3&gt;&lt;table cellpadding=&apos;4&apos;&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;User:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;CPU Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Memory Usage:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%4&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Resident Memory:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%5&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Uptime:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%6&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Listening Ports:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Full Command:&lt;/b&gt;&lt;/td&gt;&lt;td style=&apos;max-width:400px; word-wrap:break-word;&apos;&gt;%8&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="355"/>
+        <location filename="../../src/processdialog.cpp" line="636"/>
         <source>Process %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="366"/>
+        <location filename="../../src/processdialog.cpp" line="654"/>
+        <source>%1 (%2)
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="657"/>
+        <source>…and %1 more
+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="662"/>
+        <source>Terminate process %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="663"/>
+        <source>Terminate %1 processes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="684"/>
+        <source>%1 process(es) are still running after SIGTERM.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="686"/>
+        <source>Force kill (SIGKILL) them? Unsaved data may be lost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="687"/>
+        <source>Force Kill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="688"/>
+        <source>Use sudo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/processdialog.cpp" line="700"/>
         <source>Sudo Password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="367"/>
-        <source>Enter your sudo password to kill process %1:</source>
+        <location filename="../../src/processdialog.cpp" line="701"/>
+        <source>Enter your sudo password to kill the remaining processes:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="386"/>
-        <source>Permission Denied</source>
+        <location filename="../../src/processdialog.cpp" line="704"/>
+        <source>Killing aborted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="387"/>
-        <source>Failed to kill process %1. Try with sudo?</source>
+        <location filename="../../src/processdialog.cpp" line="712"/>
+        <source>%1 process(es) left running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/processdialog.cpp" line="393"/>
-        <source>Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/processdialog.cpp" line="394"/>
-        <source>Failed to kill process %1 with sudo. Wrong password?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/processdialog.cpp" line="416"/>
-        <source>Kill process %1 (%2)?</source>
+        <location filename="../../src/processdialog.cpp" line="721"/>
+        <source>Killed: %1, still running: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2633,204 +2687,301 @@ This cannot be undone.</source>
 <context>
     <name>TextEditorWindow</name>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="69"/>
+        <location filename="../../src/texteditorwindow.cpp" line="34"/>
+        <source>UTF-8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="35"/>
+        <source>UTF-8 with BOM</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="36"/>
+        <source>UTF-16 LE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="37"/>
+        <source>UTF-16 BE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="38"/>
+        <source>GB18030 (Simplified Chinese)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="39"/>
+        <source>GBK (Simplified Chinese)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="40"/>
+        <source>Big5 (Traditional Chinese)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="41"/>
+        <source>Shift-JIS (Japanese)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="42"/>
+        <source>EUC-KR (Korean)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="43"/>
+        <source>Windows-1252 (Western)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="44"/>
+        <source>ISO-8859-1 (Latin-1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="88"/>
         <source>Unsaved Changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="70"/>
+        <location filename="../../src/texteditorwindow.cpp" line="89"/>
         <source>The document has been modified. Save changes?
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="138"/>
+        <location filename="../../src/texteditorwindow.cpp" line="157"/>
         <source>&amp;File</source>
         <translation type="unfinished">&amp;File</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="140"/>
+        <location filename="../../src/texteditorwindow.cpp" line="159"/>
         <source>&amp;Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="145"/>
+        <location filename="../../src/texteditorwindow.cpp" line="164"/>
         <source>Save &amp;As...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="151"/>
+        <location filename="../../src/texteditorwindow.cpp" line="170"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="156"/>
+        <location filename="../../src/texteditorwindow.cpp" line="175"/>
         <source>&amp;Edit</source>
         <translation type="unfinished">&amp;Edit</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="158"/>
+        <location filename="../../src/texteditorwindow.cpp" line="177"/>
         <source>&amp;Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="162"/>
+        <location filename="../../src/texteditorwindow.cpp" line="181"/>
         <source>&amp;Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="168"/>
+        <location filename="../../src/texteditorwindow.cpp" line="187"/>
         <source>Select &amp;All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="173"/>
+        <location filename="../../src/texteditorwindow.cpp" line="192"/>
         <source>&amp;View</source>
         <translation type="unfinished">&amp;View</translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="176"/>
+        <location filename="../../src/texteditorwindow.cpp" line="195"/>
         <source>Toggle &amp;Raw/Rendered View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="182"/>
+        <location filename="../../src/texteditorwindow.cpp" line="201"/>
+        <source>&amp;Encoding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="206"/>
+        <source>&amp;Auto Detect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="229"/>
         <source>&amp;Search</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="184"/>
+        <location filename="../../src/texteditorwindow.cpp" line="231"/>
         <source>&amp;Find...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="188"/>
+        <location filename="../../src/texteditorwindow.cpp" line="235"/>
         <source>&amp;Go to Line...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="297"/>
+        <location filename="../../src/texteditorwindow.cpp" line="438"/>
         <source>Large File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="298"/>
+        <location filename="../../src/texteditorwindow.cpp" line="439"/>
         <source>This file is %1 MB. Opening it may use a lot of memory.
 Do you want to continue?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="303"/>
+        <location filename="../../src/texteditorwindow.cpp" line="444"/>
         <source>(File load cancelled by user.)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="310"/>
+        <location filename="../../src/texteditorwindow.cpp" line="451"/>
+        <location filename="../../src/texteditorwindow.cpp" line="574"/>
         <source>Error: Cannot open file.
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="323"/>
+        <location filename="../../src/texteditorwindow.cpp" line="464"/>
         <source>Binary file — read-only hex view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="334"/>
+        <location filename="../../src/texteditorwindow.cpp" line="477"/>
         <source>Hex | %1 lines | %2 bytes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="344"/>
+        <location filename="../../src/texteditorwindow.cpp" line="487"/>
         <source>Large file — read-only view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="362"/>
+        <location filename="../../src/texteditorwindow.cpp" line="507"/>
         <source>Line: 1 | %1 lines | %2 bytes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="367"/>
+        <location filename="../../src/texteditorwindow.cpp" line="512"/>
         <source>Text file — editable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="391"/>
-        <source>Text file (Latin-1) — editable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../src/texteditorwindow.cpp" line="411"/>
+        <location filename="../../src/texteditorwindow.cpp" line="528"/>
         <source>Line: %1, Col: %2 | %3 bytes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="415"/>
+        <location filename="../../src/texteditorwindow.cpp" line="532"/>
         <source>Line: 1 | %1 bytes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="448"/>
-        <location filename="../../src/texteditorwindow.cpp" line="451"/>
+        <location filename="../../src/texteditorwindow.cpp" line="595"/>
+        <source>Reload File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="596"/>
+        <source>Switching the encoding reloads the file from disk and discards unsaved changes.
+Continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="630"/>
+        <source>%1 (detected)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="657"/>
+        <location filename="../../src/texteditorwindow.cpp" line="660"/>
         <source>Toggle &amp;Raw/Rendered View (Ctrl+R)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="462"/>
+        <location filename="../../src/texteditorwindow.cpp" line="676"/>
+        <location filename="../../src/texteditorwindow.cpp" line="683"/>
+        <location filename="../../src/texteditorwindow.cpp" line="695"/>
+        <location filename="../../src/texteditorwindow.cpp" line="702"/>
         <source>Save Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="463"/>
+        <location filename="../../src/texteditorwindow.cpp" line="677"/>
+        <source>Unsupported encoding: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="684"/>
+        <source>The document contains characters that cannot be represented in %1.
+Pick a different encoding (e.g. UTF-8) from the Encoding menu first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="696"/>
         <source>Cannot write to file:
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="472"/>
+        <location filename="../../src/texteditorwindow.cpp" line="703"/>
+        <source>Failed to write the file:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../src/texteditorwindow.cpp" line="708"/>
         <source>Saved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="480"/>
+        <location filename="../../src/texteditorwindow.cpp" line="716"/>
         <source>Save As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="499"/>
+        <location filename="../../src/texteditorwindow.cpp" line="735"/>
         <source>Find</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="499"/>
+        <location filename="../../src/texteditorwindow.cpp" line="735"/>
         <source>Find:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="510"/>
+        <location filename="../../src/texteditorwindow.cpp" line="746"/>
         <source>Find...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="534"/>
-        <location filename="../../src/texteditorwindow.cpp" line="544"/>
-        <location filename="../../src/texteditorwindow.cpp" line="554"/>
+        <location filename="../../src/texteditorwindow.cpp" line="770"/>
+        <location filename="../../src/texteditorwindow.cpp" line="780"/>
+        <location filename="../../src/texteditorwindow.cpp" line="790"/>
         <source>Not found: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="589"/>
+        <location filename="../../src/texteditorwindow.cpp" line="825"/>
         <source>Go to Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="589"/>
+        <location filename="../../src/texteditorwindow.cpp" line="825"/>
         <source>Line number:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../src/texteditorwindow.cpp" line="609"/>
+        <location filename="../../src/texteditorwindow.cpp" line="845"/>
         <source>Line: %1, Col: %2 | %3 lines | %4 bytes</source>
         <translation type="unfinished"></translation>
     </message>

@@ -10,7 +10,6 @@
 #include <QStatusBar>
 #include <QFile>
 #include <QFileInfo>
-#include <QTextStream>
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QScrollBar>
@@ -20,11 +19,31 @@
 #include <QTextCursor>
 #include <QTextBlock>
 #include <QInputDialog>
+#include <QActionGroup>
+#include <QStringDecoder>
+#include <QStringEncoder>
 #include "inputdialog.h"
 
-static constexpr qint64 CHUNK_SIZE = 1024 * 1024;          // 1 MB per chunk
 static constexpr qint64 BINARY_CHECK_SIZE = 4096;           // first 4 KB for binary detection
 static constexpr qint64 MAX_WARN_SIZE = 500LL * 1024 * 1024; // 500 MB warning
+
+namespace {
+struct EncodingEntry { const char *id; const char *label; };
+// Encodings offered in the Encoding menu, in display order.
+const EncodingEntry kEncodings[] = {
+    { "UTF-8",        QT_TRANSLATE_NOOP("TextEditorWindow", "UTF-8") },
+    { "UTF-8-BOM",    QT_TRANSLATE_NOOP("TextEditorWindow", "UTF-8 with BOM") },
+    { "UTF-16LE",     QT_TRANSLATE_NOOP("TextEditorWindow", "UTF-16 LE") },
+    { "UTF-16BE",     QT_TRANSLATE_NOOP("TextEditorWindow", "UTF-16 BE") },
+    { "GB18030",      QT_TRANSLATE_NOOP("TextEditorWindow", "GB18030 (Simplified Chinese)") },
+    { "GBK",          QT_TRANSLATE_NOOP("TextEditorWindow", "GBK (Simplified Chinese)") },
+    { "Big5",         QT_TRANSLATE_NOOP("TextEditorWindow", "Big5 (Traditional Chinese)") },
+    { "Shift-JIS",    QT_TRANSLATE_NOOP("TextEditorWindow", "Shift-JIS (Japanese)") },
+    { "EUC-KR",       QT_TRANSLATE_NOOP("TextEditorWindow", "EUC-KR (Korean)") },
+    { "windows-1252", QT_TRANSLATE_NOOP("TextEditorWindow", "Windows-1252 (Western)") },
+    { "ISO-8859-1",   QT_TRANSLATE_NOOP("TextEditorWindow", "ISO-8859-1 (Latin-1)") },
+};
+} // namespace
 
 TextEditorWindow::TextEditorWindow(const QString &filePath, QWidget *parent)
     : QMainWindow(parent)
@@ -178,6 +197,34 @@ void TextEditorWindow::setupMenuBar()
         connect(m_toggleViewAction, &QAction::triggered, this, &TextEditorWindow::toggleView);
     }
 
+    // --- Encoding menu ---
+    m_encodingMenu = menuBar()->addMenu(tr("&Encoding"));
+
+    QActionGroup *encGroup = new QActionGroup(this);
+    encGroup->setExclusive(true);
+
+    m_autoDetectAction = m_encodingMenu->addAction(tr("&Auto Detect"));
+    m_autoDetectAction->setCheckable(true);
+    m_autoDetectAction->setChecked(true);
+    encGroup->addAction(m_autoDetectAction);
+    connect(m_autoDetectAction, &QAction::triggered, this, [this]() {
+        setEncoding(QString());
+    });
+
+    m_encodingMenu->addSeparator();
+
+    for (const auto &e : kEncodings) {
+        const QString id = QString::fromLatin1(e.id);
+        QAction *action = m_encodingMenu->addAction(tr(e.label));
+        action->setCheckable(true);
+        action->setData(id);
+        encGroup->addAction(action);
+        m_encodingActions.insert(id, action);
+        connect(action, &QAction::triggered, this, [this, id]() {
+            setEncoding(id);
+        });
+    }
+
     // --- Search menu ---
     QMenu *searchMenu = menuBar()->addMenu(tr("&Search"));
 
@@ -192,6 +239,9 @@ void TextEditorWindow::setupMenuBar()
 
 void TextEditorWindow::setupStatusBar()
 {
+    m_encodingLabel = new QLabel(this);
+    statusBar()->addPermanentWidget(m_encodingLabel);
+
     m_statusLabel = new QLabel(this);
     statusBar()->addPermanentWidget(m_statusLabel);
 }
@@ -289,6 +339,97 @@ QString TextEditorWindow::hexDump(const QByteArray &data)
     return result;
 }
 
+// ---------------------------------------------------------------------------
+// Encoding detection / conversion
+// ---------------------------------------------------------------------------
+
+QString TextEditorWindow::decodeWithEncoding(const QByteArray &data, const QString &encoding, bool *ok)
+{
+    // "UTF-8-BOM" is a save-side variant of UTF-8: identical for decoding.
+    const QString codecName = (encoding == QLatin1String("UTF-8-BOM"))
+                                  ? QStringLiteral("UTF-8") : encoding;
+
+    QStringDecoder decoder(codecName.toUtf8().constData(), QStringConverter::Flag::Stateless);
+    if (!decoder.isValid()) {
+        if (ok) *ok = false;
+        return QString::fromLatin1(data);
+    }
+
+    QString text = decoder(QByteArrayView(data));
+    // Strip a decoded leading BOM (covers UTF-8/UTF-16/UTF-32 BOMs alike).
+    if (text.startsWith(QChar(0xFEFF)))
+        text.remove(0, 1);
+    if (ok) *ok = !decoder.hasError();
+    return text;
+}
+
+QString TextEditorWindow::detectEncoding(const QByteArray &data, QByteArray *bom)
+{
+    static const QByteArray utf32BeBom = QByteArrayLiteral("\x00\x00\xFE\xFF");
+    static const QByteArray utf32LeBom = QByteArrayLiteral("\xFF\xFE\x00\x00");
+    static const QByteArray utf8Bom    = QByteArrayLiteral("\xEF\xBB\xBF");
+    static const QByteArray utf16LeBom = QByteArrayLiteral("\xFF\xFE");
+    static const QByteArray utf16BeBom = QByteArrayLiteral("\xFE\xFF");
+
+    // Check UTF-32 BOMs before UTF-16: UTF-32LE starts with the UTF-16LE BOM.
+    if (bom) bom->clear();
+    if (data.startsWith(utf32BeBom)) {
+        if (bom) *bom = utf32BeBom;
+        return QStringLiteral("UTF-32BE");
+    }
+    if (data.startsWith(utf32LeBom)) {
+        if (bom) *bom = utf32LeBom;
+        return QStringLiteral("UTF-32LE");
+    }
+    if (data.startsWith(utf8Bom)) {
+        if (bom) *bom = utf8Bom;
+        return QStringLiteral("UTF-8");
+    }
+    if (data.startsWith(utf16LeBom)) {
+        if (bom) *bom = utf16LeBom;
+        return QStringLiteral("UTF-16LE");
+    }
+    if (data.startsWith(utf16BeBom)) {
+        if (bom) *bom = utf16BeBom;
+        return QStringLiteral("UTF-16BE");
+    }
+
+    // No BOM: strict trial decoding. UTF-8 first (most common), then the
+    // common East-Asian legacy encodings (GB18030 is a superset of
+    // GBK/GB2312), and finally Latin-1, which accepts any byte sequence.
+    bool ok = false;
+    decodeWithEncoding(data, QStringLiteral("UTF-8"), &ok);
+    if (ok) return QStringLiteral("UTF-8");
+
+    decodeWithEncoding(data, QStringLiteral("GB18030"), &ok);
+    if (ok) return QStringLiteral("GB18030");
+
+    decodeWithEncoding(data, QStringLiteral("Big5"), &ok);
+    if (ok) return QStringLiteral("Big5");
+
+    return QStringLiteral("ISO-8859-1");
+}
+
+QByteArray TextEditorWindow::bomForEncoding(const QString &encoding)
+{
+    if (encoding == QLatin1String("UTF-8-BOM"))
+        return QByteArrayLiteral("\xEF\xBB\xBF");
+    if (encoding == QLatin1String("UTF-16LE"))
+        return QByteArrayLiteral("\xFF\xFE");
+    if (encoding == QLatin1String("UTF-16BE"))
+        return QByteArrayLiteral("\xFE\xFF");
+    return QByteArray();
+}
+
+QString TextEditorWindow::encodingDisplayName(const QString &encoding) const
+{
+    for (const EncodingEntry &e : kEncodings) {
+        if (encoding == QLatin1String(e.id))
+            return tr(e.label);
+    }
+    return encoding;
+}
+
 void TextEditorWindow::loadFile()
 {
     // --- Warn for huge files ---
@@ -323,6 +464,8 @@ void TextEditorWindow::loadFile()
         statusBar()->showMessage(tr("Binary file — read-only hex view"));
         m_textEdit->setVisible(false);
         m_saveAction->setEnabled(false);
+        if (m_encodingMenu)
+            m_encodingMenu->setEnabled(false);
 
         m_largeViewer = new LargeFileViewer(m_filePath, LargeFileViewer::HexMode, this);
         m_stack->addWidget(m_largeViewer);
@@ -342,6 +485,8 @@ void TextEditorWindow::loadFile()
         // --- Large file: use virtual viewer (read-only) ---
         setWindowTitle(windowTitle() + QStringLiteral(" [large file — view only]"));
         statusBar()->showMessage(tr("Large file — read-only view"));
+        if (m_encodingMenu)
+            m_encodingMenu->setEnabled(false);
 
         m_largeViewer = new LargeFileViewer(m_filePath, LargeFileViewer::TextMode, this);
         m_stack->addWidget(m_largeViewer);
@@ -370,39 +515,11 @@ void TextEditorWindow::loadFile()
         m_saveAction->setEnabled(false);
         m_stack->setCurrentWidget(m_textEdit);
 
-        // Chunked reading. No processEvents() between chunks: loading is quick
-        // and skipping it avoids re-entrancy while the document is half-built.
-        char buf[CHUNK_SIZE];
-        qint64 n;
-
-        n = file.read(buf, CHUNK_SIZE);
-        QByteArray firstChunkData(buf, n);
-        QString text = QString::fromUtf8(firstChunkData);
-
-        bool isLatin1 = text.contains(QChar(0xFFFD));
-
-        if (!isLatin1) {
-            m_textEdit->setPlainText(text);
-            while ((n = file.read(buf, CHUNK_SIZE)) > 0)
-                m_textEdit->appendPlainText(QString::fromUtf8(QByteArray(buf, n)));
-        } else {
-            file.close();
-            file.open(QIODevice::ReadOnly);
-            statusBar()->showMessage(tr("Text file (Latin-1) — editable"));
-
-            n = file.read(buf, CHUNK_SIZE);
-            m_textEdit->setPlainText(QString::fromLatin1(QByteArray(buf, n)));
-            while ((n = file.read(buf, CHUNK_SIZE)) > 0)
-                m_textEdit->appendPlainText(QString::fromLatin1(QByteArray(buf, n)));
-        }
+        // Read the whole file and decode it in one pass: the file is below
+        // the large-file threshold, and decoding in fixed-size chunks could
+        // split a multi-byte character across a chunk boundary.
+        applyTextData(file.readAll());
         file.close();
-        m_textEdit->document()->setModified(false);
-
-        // Position cursor at the beginning of the file
-        QTextCursor cursor = m_textEdit->textCursor();
-        cursor.movePosition(QTextCursor::Start);
-        m_textEdit->setTextCursor(cursor);
-        m_textEdit->verticalScrollBar()->setValue(0);
 
         // Connect cursor tracking for QPlainTextEdit
         connect(m_textEdit, &QPlainTextEdit::cursorPositionChanged, this, [this]() {
@@ -419,6 +536,98 @@ void TextEditorWindow::loadFile()
             toggleView();
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Encoding selection / reload
+// ---------------------------------------------------------------------------
+
+void TextEditorWindow::applyTextData(const QByteArray &data)
+{
+    if (m_autoDetect) {
+        m_encoding = detectEncoding(data, &m_bom);
+    } else {
+        m_bom = bomForEncoding(m_encoding);
+    }
+
+    m_textEdit->setPlainText(decodeWithEncoding(data, m_encoding));
+    m_textEdit->document()->setModified(false);
+
+    // Position cursor at the beginning of the file
+    QTextCursor cursor = m_textEdit->textCursor();
+    cursor.movePosition(QTextCursor::Start);
+    m_textEdit->setTextCursor(cursor);
+    m_textEdit->verticalScrollBar()->setValue(0);
+
+    updateEncodingStatus();
+
+    // Refresh the rendered Markdown view if it is the visible one
+    if (m_isMarkdown && m_renderedView && m_showRendered && m_stack->currentWidget() == m_renderedView) {
+        m_renderedView->setHtml(MarkdownRenderer::toHtml(m_textEdit->toPlainText()));
+    }
+}
+
+void TextEditorWindow::reloadFromDisk()
+{
+    QFile file(m_filePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        statusBar()->showMessage(tr("Error: Cannot open file.\n%1").arg(file.errorString()), 5000);
+        updateEncodingMenu();
+        return;
+    }
+    applyTextData(file.readAll());
+    updateEncodingMenu();
+}
+
+void TextEditorWindow::setEncoding(const QString &encoding)
+{
+    if (m_binary || m_largeFile)
+        return;
+
+    const bool autoMode = encoding.isEmpty();
+    if (autoMode == m_autoDetect && (autoMode || m_encoding == encoding)) {
+        updateEncodingMenu(); // nothing to change; restore the check marks
+        return;
+    }
+
+    if (m_textEdit->document()->isModified()) {
+        QMessageBox::StandardButton ans = QMessageBox::question(
+            this, tr("Reload File"),
+            tr("Switching the encoding reloads the file from disk and discards unsaved changes.\n"
+               "Continue?"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (ans != QMessageBox::Yes) {
+            updateEncodingMenu();
+            return;
+        }
+    }
+
+    m_autoDetect = autoMode;
+    if (!autoMode)
+        m_encoding = encoding;
+    reloadFromDisk();
+}
+
+void TextEditorWindow::updateEncodingMenu()
+{
+    if (!m_encodingMenu)
+        return;
+    if (m_autoDetectAction)
+        m_autoDetectAction->setChecked(m_autoDetect);
+    for (auto it = m_encodingActions.constBegin(); it != m_encodingActions.constEnd(); ++it)
+        it.value()->setChecked(!m_autoDetect && it.key() == m_encoding);
+}
+
+void TextEditorWindow::updateEncodingStatus()
+{
+    if (!m_encodingLabel)
+        return;
+    if (m_binary || m_largeFile) {
+        m_encodingLabel->clear();
+        return;
+    }
+    const QString name = encodingDisplayName(m_encoding);
+    m_encodingLabel->setText(m_autoDetect ? tr("%1 (detected)").arg(name) : name);
 }
 
 // ---------------------------------------------------------------------------
@@ -457,16 +666,43 @@ void TextEditorWindow::saveFile()
     if (m_binary || m_largeFile)
         return;
 
+    // Encode with the encoding the document was loaded with, so opening a
+    // GB18030 file and saving keeps it GB18030 instead of silently
+    // converting it to UTF-8.
+    const QString codecName = (m_encoding == QLatin1String("UTF-8-BOM"))
+                                  ? QStringLiteral("UTF-8") : m_encoding;
+    QStringEncoder encoder(codecName.toUtf8().constData(), QStringConverter::Flag::Stateless);
+    if (!encoder.isValid()) {
+        QMessageBox::critical(this, tr("Save Error"),
+                              tr("Unsupported encoding: %1").arg(m_encoding));
+        return;
+    }
+
+    QByteArray out = encoder(m_textEdit->toPlainText());
+    if (encoder.hasError()) {
+        QMessageBox::warning(this, tr("Save Error"),
+                             tr("The document contains characters that cannot be represented "
+                                "in %1.\nPick a different encoding (e.g. UTF-8) from the "
+                                "Encoding menu first.")
+                                 .arg(encodingDisplayName(m_encoding)));
+        return;
+    }
+    if (!m_bom.isEmpty())
+        out.prepend(m_bom);
+
     QFile file(m_filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         QMessageBox::critical(this, tr("Save Error"),
                               tr("Cannot write to file:\n%1").arg(file.errorString()));
         return;
     }
-
-    QTextStream out(&file);
-    out << m_textEdit->toPlainText();
+    const qint64 written = file.write(out);
     file.close();
+    if (written != out.size()) {
+        QMessageBox::critical(this, tr("Save Error"),
+                              tr("Failed to write the file:\n%1").arg(file.errorString()));
+        return;
+    }
 
     m_textEdit->document()->setModified(false);
     statusBar()->showMessage(tr("Saved"), 3000);
