@@ -44,7 +44,9 @@ private:
 //
 // A single `ps` supplies pid/ppid/user/mem/args; real-time CPU% comes from
 // /proc/<pid>/stat deltas between ticks (ps pcpu is a lifetime average).
-// `ss -tnp` provides listening ports plus established-connection counts.
+// `ss -tunlp` provides listening ports (TCP LISTEN + UDP UNCONN) plus
+// established-connection (TCP ESTAB) counts. Note: `-l` is required —
+// without it `ss` lists only connected sockets and never the listeners.
 // ---------------------------------------------------------------------------
 class ProcessWorker : public QObject
 {
@@ -94,17 +96,28 @@ private:
 
     QList<QStringList> buildRows()
     {
-        // --- ports: LISTEN ports and ESTABLISHED counts per PID ---
+        // --- ports: listening ports (TCP LISTEN / UDP UNCONN) and
+        //     established-connection (TCP ESTAB) counts per PID ---
         QMap<int, QString> portMap;
         QMap<int, int> estCount;
-        const QString ssOutput = runCmd("ss", {"-tnp"});
+        const QString ssOutput = runCmd("ss", {"-tunlp"});
         static const QRegularExpression pidRe("pid=(\\d+)");
         for (const QString &line : ssOutput.split('\n', Qt::SkipEmptyParts)) {
             const QStringList fields = line.split(' ', Qt::SkipEmptyParts);
             if (fields.size() < 4) continue;
-            const QString state = fields[0];
-            if (state != "LISTEN" && state != "ESTAB") continue;
-            QString localAddr = fields[3];
+            // `ss` prepends a "Netid" column (tcp/udp/...) when more than one
+            // address family is requested (-t -u together); with a single
+            // family the first column is the state. Normalize both layouts.
+            const bool hasNetid = (fields[0] == "tcp" || fields[0] == "udp"
+                                    || fields[0] == "raw" || fields[0] == "sctp");
+            const int o = hasNetid ? 1 : 0;
+            const QString state = fields[o];
+            // LISTEN (TCP) and UNCONN (UDP) are listening sockets whose local
+            // port we surface; ESTAB connections are only counted.
+            const bool listening = (state == "LISTEN" || state == "UNCONN");
+            const bool established = (state == "ESTAB");
+            if (!listening && !established) continue;
+            QString localAddr = fields[o + 3];
             const int lastColon = localAddr.lastIndexOf(':');
             if (lastColon < 0) continue;
             const QString port = localAddr.mid(lastColon + 1).trimmed();
@@ -113,7 +126,7 @@ private:
             while (it.hasNext()) {
                 int pid = it.next().captured(1).toInt();
                 if (pid <= 0) continue;
-                if (state == "LISTEN") {
+                if (listening) {
                     QString existing = portMap.value(pid);
                     if (existing.isEmpty())
                         portMap[pid] = port;
