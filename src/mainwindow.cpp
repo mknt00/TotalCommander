@@ -35,6 +35,7 @@
 #include <QHeaderView>
 #include <QPainter>
 #include <QResizeEvent>
+#include <QShowEvent>
 #include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
@@ -525,7 +526,13 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
     if (obj == m_splitter->handle(1) && event->type() == QEvent::Paint) {
         QWidget *handle = m_splitter->handle(1);
         QPainter p(handle);
-        p.fillRect(handle->rect().adjusted(0, m_splitterTopInset, 0, 0),
+        // Bottom-anchored bar: the bottom edge stays fixed at the handle
+        // bottom, so adjusting m_splitterBarHeight only changes its height
+        // (and therefore where the top sits). Never paint above the header.
+        const int maxH = qMax(1, handle->height() - m_splitterTopInset);
+        const int barHeight = qBound(1, m_splitterBarHeight, maxH);
+        const int barTop = handle->height() - barHeight;
+        p.fillRect(QRect(0, barTop, handle->width(), barHeight),
                    QColor(0x60, 0x7d, 0x8b));  // muted gray-blue
         return true;  // fully custom paint
     }
@@ -794,6 +801,21 @@ void MainWindow::resizeEvent(QResizeEvent *event)
         m_splitter->setSizes({half, total - handle - half});
     }
     updateSplitterInset();
+}
+
+void MainWindow::showEvent(QShowEvent *event)
+{
+    QMainWindow::showEvent(event);
+    // The handle's first paint can run before the layout settles, so
+    // handle->height() and the header inset are momentarily stale — the
+    // bar then looks too tall until the next resize. Defer a recompute +
+    // repaint to the next event-loop turn, once everything is laid out.
+    QTimer::singleShot(0, this, [this] {
+        if (!m_splitter) return;
+        updateSplitterInset();
+        if (QWidget *handle = m_splitter->handle(1))
+            handle->update();
+    });
 }
 
 // Vertical distance from the splitter top down to the file-list header row

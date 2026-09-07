@@ -61,6 +61,7 @@ private:
 protected:
     void closeEvent(QCloseEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
@@ -81,6 +82,9 @@ private:
     bool m_syncingColumnWidth;
     bool m_initialCenteringDone = false;  // first-show 50/50 centering finished
     int m_splitterTopInset = 0;           // handle paint starts at the file-list header row
+    int m_splitterBarHeight = 1000000;    // visible bar height; bottom-anchored so the
+                                          // bottom edge stays fixed. Set smaller to make
+                                          // the bar shorter; a huge value = full height.
     QPointer<QuickViewWidget> m_quickView[2];  // per side (0=left, 1=right)
     QPointer<QWidget> m_tabBeforeQuickView[2]; // tab to restore on close
 
